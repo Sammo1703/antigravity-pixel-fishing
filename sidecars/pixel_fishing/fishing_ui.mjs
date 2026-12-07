@@ -375,6 +375,20 @@ export const FISHING_UI_CSS = `
   letter-spacing: 0.2px;
   pointer-events: none;
 }
+.pf-dex-shiny-mark {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  font-size: 10px;
+  line-height: 1;
+  color: #e69d24;
+  text-shadow: 0 1px 0 #1c2330;
+  pointer-events: none;
+}
+.pf-dex-card.shiny-view {
+  background: #fff9e3;
+  box-shadow: inset 0 -2px 0 #e6c36e;
+}
 .pf-dex-name {
   font-size: 11px;
   font-weight: 700;
@@ -1566,14 +1580,23 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
       const hasShiny = Boolean(rec && rec.shinyCount > 0);
       const r = RARITIES[fish.rarity];
 
+      const showCardShiny = dexFilter === 'shiny' && hasShiny;
       const card = document.createElement('button');
       card.type = 'button';
-      card.className = `pf-dex-card${unlocked ? '' : ' locked'}${selectedFishId === fish.id ? ' selected' : ''}`;
+      card.className = `pf-dex-card${unlocked ? '' : ' locked'}${showCardShiny ? ' shiny-view' : ''}${selectedFishId === fish.id ? ' selected' : ''}`;
 
       const bar = document.createElement('span');
       bar.className = `pf-dex-bar ${fish.rarity}`;
       bar.setAttribute('aria-hidden', 'true');
       card.appendChild(bar);
+
+      if (unlocked && hasShiny) {
+        const sm = document.createElement('span');
+        sm.className = 'pf-dex-shiny-mark';
+        sm.textContent = '✦';
+        sm.title = '已解锁闪光异色';
+        card.appendChild(sm);
+      }
 
       if (unlocked && rec.unseen) {
         const nb = document.createElement('span');
@@ -1588,7 +1611,7 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
       cv.setAttribute('aria-hidden', 'true');
       const c2 = cv.getContext('2d');
       c2.imageSmoothingEnabled = false;
-      renderFishToCanvas(c2, fish, { x: 0, y: 0, scale: 2, shiny: hasShiny, silhouette: !unlocked });
+      renderFishToCanvas(c2, fish, { x: 0, y: 0, scale: 2, shiny: showCardShiny, silhouette: !unlocked });
       card.appendChild(cv);
 
       const nm = document.createElement('span');
@@ -1611,7 +1634,7 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
           selectedFishId = null;
         } else {
           selectedFishId = fish.id;
-          previewShiny = hasShiny;
+          previewShiny = showCardShiny;
         }
         renderDexGrid();
         renderDexDetail();
