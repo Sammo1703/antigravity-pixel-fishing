@@ -2,5 +2,6 @@
 Thumbs.db
 node_modules/
 state.json
+state.json.bak
 *.log
 .hallmark/

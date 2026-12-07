@@ -1,6 +1,6 @@
 // Sidecar backend engine: persistent save state, strict auto-fishing scheduler (90-180s),
 // manual catch validation/recording, and snapshot builder for both CDP overlay & Aux Pane.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { createFishCatalog } from './fish_catalog.mjs';
 
@@ -52,10 +52,31 @@ export function createFishingEngine({ stateFile, onChange }) {
     return { x, y, w, h };
   }
 
+  const backupFile = `${stateFile}.bak`;
+
+  function parseStateFile(filePath) {
+    const text = readFileSync(filePath, 'utf8').replace(/^\uFEFF/, '');
+    return JSON.parse(text);
+  }
+
   function loadState() {
+    let raw = null;
     try {
-      const raw = JSON.parse(readFileSync(stateFile, 'utf8'));
-      const base = defaults();
+      raw = parseStateFile(stateFile);
+    } catch (err) {
+      if (existsSync(stateFile)) {
+        console.error('[pixel-fishing] failed to parse state.json, trying backup:', err.message);
+      }
+      try {
+        if (existsSync(backupFile)) raw = parseStateFile(backupFile);
+      } catch (bakErr) {
+        console.error('[pixel-fishing] failed to parse state.json.bak:', bakErr.message);
+      }
+    }
+    if (!raw || typeof raw !== 'object') {
+      return defaults();
+    }
+    try {
       const dex = {};
       if (raw.dex && typeof raw.dex === 'object') {
         for (const [id, entry] of Object.entries(raw.dex)) {
@@ -132,6 +153,12 @@ export function createFishingEngine({ stateFile, onChange }) {
   function saveState() {
     try {
       mkdirSync(dirname(stateFile), { recursive: true });
+      if (existsSync(stateFile)) {
+        try {
+          parseStateFile(stateFile);
+          copyFileSync(stateFile, backupFile);
+        } catch {}
+      }
       writeFileSync(stateFile, JSON.stringify(state, null, 2) + '\n', 'utf8');
     } catch (err) {
       console.error('[pixel-fishing] failed to save state:', err.message);
