@@ -261,7 +261,9 @@ export const FISHING_UI_CSS = `
   gap: 6px;
   flex-shrink: 0;
   padding-right: 62px;
+  cursor: grab;
 }
+.pf-dex-head:active { cursor: grabbing; }
 .pf-dex-title {
   font-size: 13px;
   font-weight: 800;

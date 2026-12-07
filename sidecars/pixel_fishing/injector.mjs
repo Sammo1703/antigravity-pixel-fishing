@@ -111,14 +111,14 @@ const WINDOW_CSS = `
   overflow: hidden;
 }
 
-/* Invisible top center drag strip (leaves room for 3 left buttons and 2 right buttons) */
+/* Invisible top center drag strip (above overlays so pond & dex top bar stay draggable, leaves room for corner & mute buttons) */
 .pf-drag-strip {
   position: absolute;
   top: 0;
   left: 112px;
-  right: 72px;
+  right: 106px;
   height: 36px;
-  z-index: 10;
+  z-index: 15;
   cursor: grab;
 }
 .pf-drag-strip:active { cursor: grabbing; }
@@ -273,7 +273,7 @@ function buildPageBundle(owner) {
     const dragStrip = winShadow?.querySelector('.pf-drag-strip');
     if (dragStrip) {
       dragStrip.style.left = Math.round(112 * s) + 'px';
-      dragStrip.style.right = Math.round(72 * s) + 'px';
+      dragStrip.style.right = Math.round(106 * s) + 'px';
       dragStrip.style.height = Math.max(24, Math.round(36 * s)) + 'px';
     }
   }
@@ -349,21 +349,25 @@ function buildPageBundle(owner) {
       winFocused = true;
     }, true);
 
-    const dragStrip = winShadow.querySelector('[data-el="drag-strip"]');
-    dragStrip.addEventListener('pointerdown', ev => {
+    function startWindowDrag(ev, captureEl) {
       if (ev.button !== 0) return;
       ev.preventDefault();
       dragging = true;
+      let moved = false;
       const startX = ev.clientX;
       const startY = ev.clientY;
       const base = clampRect(rect);
-      dragStrip.setPointerCapture?.(ev.pointerId);
+      captureEl?.setPointerCapture?.(ev.pointerId);
 
       const onMove = me => {
         if (!dragging) return;
+        const dx = me.clientX - startX;
+        const dy = me.clientY - startY;
+        if (!moved && Math.abs(dx) + Math.abs(dy) >= 3) moved = true;
+        if (!moved) return;
         rect = clampRect({
-          x: base.x + (me.clientX - startX),
-          y: base.y + (me.clientY - startY),
+          x: base.x + dx,
+          y: base.y + dy,
           w: base.w,
           h: base.h,
         });
@@ -374,10 +378,24 @@ function buildPageBundle(owner) {
         dragging = false;
         window.removeEventListener('pointermove', onMove, true);
         window.removeEventListener('pointerup', onUp, true);
-        queueAction({ type: 'set_window_rect', rect: { ...rect } });
+        if (moved) {
+          queueAction({ type: 'set_window_rect', rect: { ...rect } });
+        }
       };
       window.addEventListener('pointermove', onMove, true);
       window.addEventListener('pointerup', onUp, true);
+    }
+
+    const dragStrip = winShadow.querySelector('[data-el="drag-strip"]');
+    dragStrip.addEventListener('pointerdown', ev => startWindowDrag(ev, dragStrip));
+
+    // Also allow dragging anywhere along the Encyclopedia / Auto-Loot header bar (outside buttons)
+    contentEl.addEventListener('pointerdown', ev => {
+      if (ev.button !== 0) return;
+      if (ev.target.closest?.('button')) return;
+      if (ev.target.closest?.('.pf-dex-head, .pf-loot-head')) {
+        startWindowDrag(ev, contentEl);
+      }
     });
 
     for (const handle of winShadow.querySelectorAll('.pf-rz')) {

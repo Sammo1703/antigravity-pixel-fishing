@@ -1,7 +1,7 @@
 {
   "name": "pixel-fishing",
   "displayName": "Pixel Fishing · 像素垂钓",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "内置在 Antigravity 的像素风休闲钓鱼插件：底栏透明蓝色小鱼一键开关，3:2 等比缩放页内浮窗，Tiny Swords 像素池塘场景，支持自动挂机与手动时机垂钓、106 种水生与海洋图鉴、6 款彩蛋鱼竿属性加成、闪光切换、NEW 角标与挂机收获鱼篓。",
   "logo": "assets/logo.svg"
 }
