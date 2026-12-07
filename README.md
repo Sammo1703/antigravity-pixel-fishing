@@ -38,7 +38,7 @@
   - 图鉴整页随 `3:2` 窗口严格等比缩放（固定每行 4 列不重排），支持按稀有度 / 闪光筛选，点击空白处或 `Esc` 收起详情抽屉。
 - **彩蛋鱼竿 & 属性加成（图鉴「彩蛋」分类）**
   - 钓鱼过程中（自动挂机与手动垂钓均有几率）可意外钓起 **5 款彩蛋鱼竿**（连同初始**原木老竿**共 6 款）：**微风竹竿**（挂机/咬钩提速）、**深海碳素竿**（大体型银/金冠加成）、**星辉水晶竿**（闪光异色爆率 ×1.6）、**秘境黄金竿**（稀有/史诗/传说权重加成）、**星海大师竿**（全属性小幅加成）。
-  - 在图鉴顶部 **`彩蛋`** 分类中可随时查看并一键切换装备，池塘里小渔夫手上的鱼竿颜色、鱼线、浮漂配色与竿尖星光会实时同步变化。
+  - 在图鉴顶部 **`彩蛋`** 分类中可随时查看并一键切换装备，池塘里小渔夫手上的像素鱼竿握把、绕线轮、渐变竿身、导环、鱼线与专属造型浮漂都会实时同步变化。
 - **内置 8-bit 音效 & 侧边栏面板**
   - Web Audio 实时合成 8-bit 音效（默认静音，可在图鉴右上角一键切换），同时提供 Antigravity 官方 Aux Pane 侧边栏兜底面板。
 
@@ -84,7 +84,7 @@ A cozy, completely offline 2D pixel fishing mini-game plugin that lives directly
   - Scales proportionally as a fixed 4-column layout with the `3:2` window; filter by rarity or shiny, and click any blank area or press `Esc` to collapse the detail drawer.
 - **Easter-Egg Fishing Rods & Perks (Encyclopedia "彩蛋" Tab)**
   - Fishing (both auto-idle and manual) has a random chance to reel in **5 collectible Easter-Egg rods** (6 total with the starter **Old Wooden Rod**): **Breeze Bamboo Rod** (faster idle/bite), **Deep Carbon Rod** (boosted silver/gold crowns & size), **Starlight Crystal Rod** (1.6× shiny odds), **Sanctuary Golden Rod** (higher rare/epic/legendary odds), and **Astral Master Rod** (all-around perks).
-  - Switch equipped rods anytime inside the Encyclopedia's **`彩蛋`** tab — the rod color, fishing line, bobber palette, and rod-tip starlight update live on the pond.
+  - Switch equipped rods anytime inside the Encyclopedia's **`彩蛋`** tab — the `2px` pixel-art rod grip, reel, multi-tone shaft, guide rings, fishing line, and custom-shaped bobber update live on the pond.
 - **Procedural 8-bit SFX & Aux Pane Support**
   - Built-in Web Audio 8-bit sound effects (muted by default, toggleable in the Encyclopedia) plus Antigravity's native Aux Pane fallback panel sharing the same persistent save state.
 

@@ -1441,71 +1441,242 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
       ctx.drawImage(imgs.pawnIdle, f * 192, 0, 192, 192, Math.round(g.pawnX - 74), Math.round(g.pawnY - 76), 148, 148);
     }
 
-    // 7. Chunky Tiny Swords Fishing Rod, Line & Bobber (styled by currently equipped rod!)
+    // 7. Option B: Bespoke Tiny Swords 2px Pixel-Stepped Fishing Rod, Reel, Ornaments & Custom Bobber!
     const equippedRod = getEquippedRod();
-    const pondStyle = equippedRod.pond || {};
+    const rodId = equippedRod.id || DEFAULT_ROD_ID;
     anim.rodBend = Math.max(0, anim.rodBend - dt * 1.8);
     const isBiting = (snapshot?.mode === 'manual' && (manual.phase === 'bite' || manual.phase === 'reeling')) || anim.leapingFish;
     const bend = isBiting ? 9 + Math.sin(t * 18) * 3 : anim.rodBend * 10;
 
-    const handX = Math.round(g.pawnX + 16);
-    const handY = Math.round(g.pawnY + 6 + Math.sin(t * 4) * 1);
-    const rodTipX = Math.round(handX + 76);
-    const rodTipY = Math.round(handY - 26 + bend);
-    const rodCtrlX = Math.round(handX + 44);
-    const rodCtrlY = Math.round(handY - 32);
+    // Grip sits cleanly inside the Pawn's outstretched right fist
+    const P = 2;
+    const buttX = Math.round(g.pawnX + 10);
+    const buttY = Math.round(g.pawnY + 14 + Math.sin(t * 4) * 1);
+    const rodTipX = Math.round(g.pawnX + 94);
+    const rodTipY = Math.round(g.pawnY - 18 + bend);
+    const rodCtrlX = Math.round(g.pawnX + 54);
+    const rodCtrlY = Math.round(g.pawnY - 26 + bend * 0.35);
 
-    // Dark Tiny Swords ink outline for rod
-    ctx.strokeStyle = '#1c2330';
-    ctx.lineWidth = 5;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(handX, handY);
-    ctx.quadraticCurveTo(rodCtrlX, rodCtrlY, rodTipX, rodTipY);
-    ctx.stroke();
-    // Equipped rod shaft core color
-    ctx.strokeStyle = pondStyle.rod || '#c88a5b';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(handX, handY);
-    ctx.quadraticCurveTo(rodCtrlX, rodCtrlY, rodTipX, rodTipY);
-    ctx.stroke();
+    const ROD_VISUALS = {
+      wooden_rod: {
+        gripA: '#5c3317', gripB: '#784421',
+        shaft: u => (u < 0.5 ? '#a4663a' : '#c88a5b'),
+        highlight: () => '#e7b98a',
+        reelBody: '#b45309', reelShine: '#fde68a',
+        rings: [0.42, 0.70], ringColor: '#d6d3d1', ringLoop: true,
+        lineColor: '#f8f4e8',
+      },
+      bamboo_rod: {
+        gripA: '#784421', gripB: '#9a5b2c',
+        shaft: u => (Math.floor(u * 10) % 2 === 0 ? '#4ade80' : '#22c55e'),
+        highlight: () => '#bbf7d0',
+        reelBody: '#b45309', reelShine: '#fde68a',
+        rings: [0.34, 0.58, 0.80], ringColor: '#166534', ringLoop: false,
+        lineColor: '#ecfdf5',
+      },
+      carbon_rod: {
+        gripA: '#0f172a', gripB: '#1e293b',
+        shaft: u => (Math.floor(u * 12) % 2 === 0 ? '#334155' : '#4f73a8'),
+        highlight: () => '#93c5fd',
+        reelBody: '#64748b', reelShine: '#f8fafc',
+        rings: [0.36, 0.62, 0.84], ringColor: '#facc15', ringLoop: true,
+        lineColor: '#e2e8f0',
+      },
+      crystal_rod: {
+        gripA: '#1d4ed8', gripB: '#1e3a8a',
+        shaft: u => (u < 0.50 ? '#38bdf8' : u < 0.82 ? '#67e8f9' : '#e0f2fe'),
+        highlight: () => '#ffffff',
+        reelBody: '#60a5fa', reelShine: '#ffffff',
+        rings: [0.40, 0.68], ringColor: '#e0f2fe', ringLoop: true,
+        lineColor: '#e0f2fe',
+      },
+      golden_rod: {
+        gripA: '#b91c1c', gripB: '#7f1d1d',
+        shaft: u => (u < 0.55 ? '#d97706' : '#f59e0b'),
+        highlight: () => '#fef08a',
+        reelBody: '#fbbf24', reelShine: '#ffffff',
+        rings: [0.36, 0.62, 0.84], ringColor: '#fef08a', ringLoop: true,
+        lineColor: '#fef3c7',
+      },
+      astral_rod: {
+        gripA: '#312e81', gripB: '#1e1b4b',
+        shaft: u => (u < 0.48 ? '#6d28d9' : u < 0.78 ? '#8b5cf6' : '#38bdf8'),
+        highlight: u => (u < 0.72 ? '#ddd6fe' : '#e0f2fe'),
+        reelBody: '#f59e0b', reelShine: '#fef08a',
+        rings: [0.38, 0.64, 0.84], ringColor: '#fde047', ringLoop: true,
+        lineColor: '#bae6fd',
+      },
+    };
+    const rv = ROD_VISUALS[rodId] || ROD_VISUALS.wooden_rod;
 
-    // Subtle twinkling pixel star glint at the rod tip for crystal / golden / astral rods
-    if (pondStyle.sparkle && Math.sin(t * 5.2) > 0.1) {
-      ctx.fillStyle = pondStyle.sparkle;
-      ctx.fillRect(rodTipX - 1, rodTipY - 5, 2, 2);
-      ctx.fillRect(rodTipX + 2, rodTipY - 2, 2, 2);
+    // Sample quadratic rod curve onto crisp 2x2 pixel-art grid
+    const rodPts = [];
+    const seenPts = new Set();
+    for (let i = 0; i <= 110; i++) {
+      const u = i / 110;
+      const inv = 1 - u;
+      const rx0 = inv * inv * buttX + 2 * inv * u * rodCtrlX + u * u * rodTipX;
+      const ry0 = inv * inv * buttY + 2 * inv * u * rodCtrlY + u * u * rodTipY;
+      const gx = Math.round(rx0 / P) * P;
+      const gy = Math.round(ry0 / P) * P;
+      const key = `${gx},${gy}`;
+      if (!seenPts.has(key)) {
+        seenPts.add(key);
+        rodPts.push({ x: gx, y: gy, u });
+      }
     }
+
+    // 7a. Chunky Tiny Swords dark-ink pixel outline (thicker at handle, tapered to tip)
+    ctx.fillStyle = '#1c2330';
+    for (const pt of rodPts) {
+      const h = pt.u < 0.24 ? P * 2 : P;
+      ctx.fillRect(pt.x - P, pt.y - P, P * 3, h + P * 2);
+    }
+    // 7b. Wrapped grip + multi-tone pixel shaft + top-edge specular highlight
+    for (const pt of rodPts) {
+      const u = pt.u;
+      if (u < 0.17) {
+        ctx.fillStyle = (Math.floor(u * 60) % 2 === 0) ? rv.gripA : rv.gripB;
+        ctx.fillRect(pt.x, pt.y, P, P * 2);
+      } else {
+        ctx.fillStyle = rv.shaft(u);
+        ctx.fillRect(pt.x, pt.y, P, u < 0.52 ? P * 2 : P);
+        if (u > 0.20 && u < 0.90) {
+          ctx.fillStyle = rv.highlight(u);
+          ctx.fillRect(pt.x, pt.y, P, 1);
+        }
+      }
+    }
+    // 7c. Pixel fishing reel hanging cleanly under the grip
+    const reelPt = rodPts[Math.min(rodPts.length - 1, Math.floor(rodPts.length * 0.20))];
+    if (reelPt) {
+      const rx = reelPt.x;
+      const ry = reelPt.y + P * 2;
+      ctx.fillStyle = '#1c2330';
+      ctx.fillRect(rx - P, ry - 1, P * 4, P * 3 + 1);
+      ctx.fillStyle = rv.reelBody;
+      ctx.fillRect(rx, ry, P * 2, P * 2);
+      ctx.fillStyle = rv.reelShine;
+      ctx.fillRect(rx, ry, P, P);
+    }
+    // 7d. Segmented guide rings / bamboo nodes
+    for (const ru of rv.rings) {
+      const rp = rodPts[Math.floor(rodPts.length * ru)];
+      if (!rp) continue;
+      ctx.fillStyle = '#1c2330';
+      ctx.fillRect(rp.x - 1, rp.y - 1, P + 2, P * 2 + 2);
+      ctx.fillStyle = rv.ringColor;
+      ctx.fillRect(rp.x, rp.y, P, P + 1);
+      if (rv.ringLoop) ctx.fillRect(rp.x, rp.y + P + 1, P, P);
+    }
+
+    const tipPt = rodPts[rodPts.length - 1] || { x: rodTipX, y: rodTipY };
+    const tx = tipPt.x;
+    const ty = tipPt.y;
 
     const lineInWater = snapshot?.mode === 'auto' || manual.phase === 'waiting' || manual.phase === 'bite' || manual.phase === 'reeling';
     const bobX = Math.round(g.bobberX + (manual.phase === 'reeling' ? Math.sin(t * 16) * 5 : Math.sin(t * 1.5) * 2));
     const bobDip = manual.phase === 'bite' ? 4 + Math.sin(t * 24) * 2.5 : Math.sin(t * 2.6) * 1.6;
     const bobY = Math.round(g.bobberY + bobDip);
 
+    // 7e. Crisp 1px pixel-stepped fishing line + bespoke pixel bobber
     if (lineInWater && !anim.leapingFish) {
-      // Crisp fishing line matched to equipped rod
       const sag = manual.phase === 'reeling' ? 4 : 14;
-      ctx.strokeStyle = pondStyle.line || '#f8f4e8';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(rodTipX, rodTipY);
-      ctx.quadraticCurveTo((rodTipX + bobX) * 0.5, (rodTipY + bobY) * 0.5 + sag, bobX, bobY - 5);
-      ctx.stroke();
+      const lx0 = tx + 1;
+      const ly0 = ty + 1;
+      const lcx = (lx0 + bobX) * 0.5;
+      const lcy = (ly0 + bobY) * 0.5 + sag;
+      ctx.fillStyle = rv.lineColor;
+      for (let i = 0; i <= 90; i++) {
+        const u = i / 90;
+        const inv = 1 - u;
+        const px = Math.round(inv * inv * lx0 + 2 * inv * u * lcx + u * u * bobX);
+        const py = Math.round(inv * inv * ly0 + 2 * inv * u * lcy + u * u * (bobY - 5));
+        ctx.fillRect(px, py, 1, 1);
+      }
 
-      // Chunky Tiny Swords-outlined Bobber matched to equipped rod
-      ctx.fillStyle = '#1c2330';
-      ctx.fillRect(bobX - 5, bobY - 6, 10, 11);
-      ctx.fillStyle = pondStyle.bobTop || '#e04f4f';
-      ctx.fillRect(bobX - 3, bobY - 4, 6, 4);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(bobX + 1, bobY - 4, 2, 2);
-      ctx.fillStyle = pondStyle.bobBot || '#f8f4e8';
-      ctx.fillRect(bobX - 3, bobY, 6, 3);
-      // Waterline highlight flanking bobber
-      ctx.fillStyle = '#dcfaf6';
-      ctx.fillRect(bobX - 8, bobY + 3, 4, 2);
-      ctx.fillRect(bobX + 4, bobY + 3, 4, 2);
+      // Bespoke Option B pixel bobber per rod!
+      if (rodId === 'astral_rod') {
+        ctx.fillStyle = '#1c2330';
+        ctx.fillRect(bobX - 2, bobY - 9, 4, 3);
+        ctx.fillRect(bobX - 6, bobY - 6, 12, 10);
+        ctx.fillRect(bobX - 4, bobY + 3, 8, 3);
+        ctx.fillStyle = '#fde047';
+        ctx.fillRect(bobX - 1, bobY - 7, 2, 2);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(bobX - 4, bobY - 4, 8, 4);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(bobX + 1, bobY - 4, 2, 2);
+        ctx.fillStyle = '#8b5cf6';
+        ctx.fillRect(bobX - 4, bobY, 8, 3);
+        ctx.fillStyle = '#fde047';
+        ctx.fillRect(bobX - 2, bobY + 2, 4, 2);
+        ctx.fillStyle = '#e0f2fe';
+        ctx.fillRect(bobX - 9, bobY + 4, 5, 2);
+        ctx.fillRect(bobX + 4, bobY + 4, 5, 2);
+      } else if (rodId === 'bamboo_rod') {
+        ctx.fillStyle = '#1c2330';
+        ctx.fillRect(bobX - 6, bobY - 5, 12, 9);
+        ctx.fillStyle = '#34d399';
+        ctx.fillRect(bobX - 4, bobY - 3, 8, 4);
+        ctx.fillStyle = '#a7f3d0';
+        ctx.fillRect(bobX - 2, bobY - 3, 4, 2);
+        ctx.fillStyle = '#f0fdfa';
+        ctx.fillRect(bobX - 3, bobY + 1, 6, 2);
+        ctx.fillStyle = '#dcfaf6';
+        ctx.fillRect(bobX - 8, bobY + 3, 4, 2);
+        ctx.fillRect(bobX + 4, bobY + 3, 4, 2);
+      } else if (rodId === 'carbon_rod') {
+        ctx.fillStyle = '#1c2330';
+        ctx.fillRect(bobX - 4, bobY - 8, 8, 13);
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(bobX - 2, bobY - 6, 4, 5);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(bobX, bobY - 6, 2, 2);
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(bobX - 2, bobY - 1, 4, 4);
+        ctx.fillStyle = '#dcfaf6';
+        ctx.fillRect(bobX - 8, bobY + 3, 4, 2);
+        ctx.fillRect(bobX + 4, bobY + 3, 4, 2);
+      } else if (rodId === 'crystal_rod') {
+        ctx.fillStyle = '#1c2330';
+        ctx.fillRect(bobX - 2, bobY - 8, 4, 15);
+        ctx.fillRect(bobX - 5, bobY - 5, 10, 9);
+        ctx.fillStyle = '#67e8f9';
+        ctx.fillRect(bobX - 3, bobY - 3, 6, 4);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(bobX - 1, bobY - 6, 2, 3);
+        ctx.fillStyle = '#c084fc';
+        ctx.fillRect(bobX - 3, bobY + 1, 6, 2);
+        ctx.fillStyle = '#e0f2fe';
+        ctx.fillRect(bobX - 8, bobY + 3, 4, 2);
+        ctx.fillRect(bobX + 4, bobY + 3, 4, 2);
+      } else if (rodId === 'golden_rod') {
+        ctx.fillStyle = '#1c2330';
+        ctx.fillRect(bobX - 6, bobY - 7, 12, 12);
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(bobX - 4, bobY - 5, 2, 2);
+        ctx.fillRect(bobX - 1, bobY - 5, 2, 2);
+        ctx.fillRect(bobX + 2, bobY - 5, 2, 2);
+        ctx.fillRect(bobX - 4, bobY - 3, 8, 3);
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(bobX - 4, bobY, 8, 3);
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(bobX - 8, bobY + 3, 4, 2);
+        ctx.fillRect(bobX + 4, bobY + 3, 4, 2);
+      } else {
+        ctx.fillStyle = '#1c2330';
+        ctx.fillRect(bobX - 5, bobY - 6, 10, 11);
+        ctx.fillStyle = '#e04f4f';
+        ctx.fillRect(bobX - 3, bobY - 4, 6, 4);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(bobX + 1, bobY - 4, 2, 2);
+        ctx.fillStyle = '#f8f4e8';
+        ctx.fillRect(bobX - 3, bobY, 6, 3);
+        ctx.fillStyle = '#dcfaf6';
+        ctx.fillRect(bobX - 8, bobY + 3, 4, 2);
+        ctx.fillRect(bobX + 4, bobY + 3, 4, 2);
+      }
 
       if (t >= anim.nextRippleAt) {
         spawnRipple(bobX, bobY + 3, manual.phase === 'bite' ? 28 : 20);
