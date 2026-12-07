@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" shape-rendering="crispEdges">
+  <rect x="12" y="12" width="104" height="104" rx="22" fill="#18253d"/>
+  <rect x="12" y="72" width="104" height="44" rx="18" fill="#1d5b8c"/>
+  <rect x="12" y="72" width="104" height="16" fill="#1d5b8c"/>
+  <!-- Moon / Sun pixel accent -->
+  <rect x="86" y="24" width="16" height="16" fill="#fde047"/>
+  <rect x="92" y="24" width="10" height="10" fill="#18253d"/>
+  <!-- Water shimmer -->
+  <rect x="26" y="84" width="18" height="4" fill="#7dd3fc" opacity="0.5"/>
+  <rect x="74" y="96" width="22" height="4" fill="#7dd3fc" opacity="0.45"/>
+  <!-- 16-bit Pixel Fish centered with margin -->
+  <rect x="24" y="54" width="8" height="20" fill="#0ea5e9"/>
+  <rect x="32" y="48" width="8" height="32" fill="#38bdf8"/>
+  <rect x="40" y="42" width="44" height="44" fill="#38bdf8"/>
+  <rect x="48" y="34" width="24" height="8" fill="#fbbf24"/>
+  <rect x="84" y="48" width="12" height="32" fill="#38bdf8"/>
+  <rect x="96" y="58" width="8" height="12" fill="#7dd3fc"/>
+  <rect x="44" y="70" width="40" height="12" fill="#e0f2fe"/>
+  <rect x="54" y="50" width="8" height="16" fill="#f97316"/>
+  <rect x="78" y="54" width="8" height="8" fill="#0f172a"/>
+  <rect x="82" y="54" width="3" height="3" fill="#ffffff"/>
+  <!-- Sparkles -->
+  <rect x="30" y="30" width="6" height="6" fill="#fde047"/>
+  <rect x="96" y="78" width="6" height="6" fill="#fef08a"/>
+</svg>

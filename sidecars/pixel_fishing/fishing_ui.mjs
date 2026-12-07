@@ -1,0 +1,1907 @@
+// Pixel Frog "Tiny Swords" Top-Down Pond Fishing UI
+// Uses authentic Tiny Swords (Free Pack) animated spritesheets:
+// - Lush tiled grass clearing surrounding a central teal pond
+// - Animated Blue Pawn fisherman sitting right beside the pond casting into the center
+// - Swaying Pine & Birch trees, Bushes, Rocks, grazing Sheep, bobbing Water Rock & Rubber Duck
+// - Real 9-frame Water Splash FX on casts, bites & catches + 54-species Parchment Fish Encyclopedia
+
+export const FISHING_UI_CSS = `
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+.pf-app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #479c9d;
+  color: #1c2330;
+  font-family: "Noto Sans SC", "Microsoft YaHei UI", system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  line-height: 1.4;
+  user-select: none;
+}
+.pf-app button { font-family: inherit; }
+
+/* Full-bleed crisp Tiny Swords pond stage */
+.pf-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  outline: none;
+  cursor: pointer;
+}
+.pf-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Minimal icon-only Tiny Swords wood/parchment buttons (top-left, scales proportionally with window) */
+.pf-float-left {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 8px 0 0 8px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transform-origin: top left;
+}
+.pf-ts-btn {
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 2px solid #1c2330;
+  border-radius: 5px;
+  background: #f5e6c8;
+  color: #2b2623;
+  box-shadow: inset 0 -2px 0 #c9ad7f, 0 2px 0 rgba(28, 35, 48, 0.35);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 80ms ease, background-color 100ms ease;
+}
+.pf-ts-btn:hover { background: #fff4dd; }
+.pf-ts-btn:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 -1px 0 #c9ad7f;
+}
+.pf-ts-btn:focus-visible { outline: 2px solid #ffe066; outline-offset: 1px; }
+.pf-ts-btn.mode-auto {
+  background: #d8f3c6;
+  color: #1f4d2b;
+  box-shadow: inset 0 -2px 0 #8ec274, 0 2px 0 rgba(28, 35, 48, 0.35);
+}
+.pf-ts-btn.mode-auto:hover { background: #e8fad9; }
+.pf-ts-btn.mode-manual {
+  background: #ffe0a3;
+  color: #7c3810;
+  box-shadow: inset 0 -2px 0 #d99b43, 0 2px 0 rgba(28, 35, 48, 0.35);
+}
+.pf-ts-btn.mode-manual:hover { background: #ffebc2; }
+.pf-loot-btn {
+  position: relative;
+  display: none;
+  background: #ffe8a3;
+  color: #7c3810;
+  box-shadow: inset 0 -2px 0 #d49b3c, 0 2px 0 rgba(28, 35, 48, 0.35);
+}
+.pf-loot-btn:hover { background: #fff3c7; }
+.pf-loot-btn.show { display: inline-flex; }
+.pf-loot-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: 7px;
+  border: 1.5px solid #1c2330;
+  background: #e04f4f;
+  color: #ffffff;
+  font-size: 8.5px;
+  font-weight: 800;
+  line-height: 11px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.pf-svg { width: 15px; height: 15px; display: block; flex-shrink: 0; }
+.pf-svg-sm { width: 12px; height: 12px; display: block; flex-shrink: 0; }
+
+/* Brief Parchment Catch Banner (auto fades out after 2.6s) */
+.pf-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  z-index: 6;
+  transform: translate(-50%, 6px);
+  opacity: 0;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 20px);
+  padding: 4px 10px;
+  border: 2px solid #1c2330;
+  border-radius: 6px;
+  background: #f5e6c8;
+  color: #1c2330;
+  box-shadow: inset 0 -2px 0 #cbb082, 0 3px 0 rgba(28, 35, 48, 0.35);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+.pf-toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.pf-toast canvas {
+  width: 24px;
+  height: 15px;
+  image-rendering: pixelated;
+  flex-shrink: 0;
+}
+.pf-toast-cm {
+  color: #5c4938;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Manual Timing Bar (Tiny Swords wood/parchment style, shown only when reeling) */
+.pf-timing {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 10px;
+  z-index: 7;
+  background: #f5e6c8;
+  border: 2px solid #1c2330;
+  border-radius: 6px;
+  box-shadow: inset 0 -2px 0 #cbb082, 0 3px 0 rgba(28, 35, 48, 0.35);
+  padding: 6px 8px;
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+}
+.pf-timing.show { display: flex; }
+.pf-timing-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  color: #2b2623;
+  font-weight: 700;
+}
+.pf-hearts { display: inline-flex; align-items: center; gap: 2px; color: #d64545; }
+.pf-combo { color: #b45309; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pf-prog-track {
+  height: 6px;
+  border-radius: 3px;
+  border: 1px solid #1c2330;
+  background: #d8c29d;
+  overflow: hidden;
+}
+.pf-prog-fill {
+  width: 100%;
+  height: 100%;
+  background: #4e9f50;
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 90ms ease-out;
+}
+.pf-bar-track {
+  position: relative;
+  height: 16px;
+  border-radius: 4px;
+  border: 2px solid #1c2330;
+  background: #2f3b4c;
+  overflow: hidden;
+}
+.pf-bar-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: #6cc551;
+  border-left: 2px solid #e9f9d6;
+  border-right: 2px solid #e9f9d6;
+}
+.pf-bar-perfect {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: #f5b942;
+}
+.pf-bar-cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 4px;
+  margin-left: -2px;
+  background: #ffffff;
+  border-left: 1px solid #1c2330;
+  border-right: 1px solid #1c2330;
+  will-change: transform;
+}
+
+/* ---- Tiny Swords Parchment Encyclopedia Overlay (scales proportionally with 3:2 window) ---- */
+.pf-dex-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  background: #efe0be;
+  color: #1c2330;
+  display: none;
+  overflow: hidden;
+}
+.pf-dex-overlay.open { display: block; }
+.pf-dex-inner {
+  position: relative;
+  width: 420px;
+  height: 280px;
+  transform-origin: top left;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 10px 10px;
+  gap: 7px;
+  overflow: hidden;
+}
+.pf-dex-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding-right: 62px;
+}
+.pf-dex-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #1c2330;
+}
+.pf-dex-stat {
+  font-size: 11px;
+  font-weight: 700;
+  color: #6b4e31;
+  font-variant-numeric: tabular-nums;
+}
+.pf-dex-spacer { flex: 1; }
+.pf-filters {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+  padding-bottom: 1px;
+}
+.pf-filters::-webkit-scrollbar { display: none; }
+.pf-chip {
+  appearance: none;
+  flex-shrink: 0;
+  border: 2px solid #1c2330;
+  border-radius: 4px;
+  background: #f8eed6;
+  color: #4a3520;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pf-chip:hover { background: #fff9ea; }
+.pf-chip.active {
+  background: #488bd4;
+  color: #ffffff;
+}
+.pf-dex-grid {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 74px;
+  gap: 6px;
+  align-content: start;
+  padding-right: 2px;
+  padding-bottom: 4px;
+}
+.pf-dex-grid.has-detail {
+  padding-bottom: 88px;
+}
+.pf-dex-card {
+  position: relative;
+  appearance: none;
+  height: 74px;
+  min-height: 74px;
+  border: 2px solid #1c2330;
+  border-radius: 5px;
+  background: #f9f1de;
+  color: #1c2330;
+  box-shadow: inset 0 -2px 0 #d5bc8f;
+  padding: 8px 4px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  overflow: hidden;
+}
+.pf-dex-card:hover { background: #fffaf0; }
+.pf-dex-card.selected {
+  background: #fff4d2;
+  border-color: #2f6db5;
+}
+.pf-dex-card.locked {
+  background: #dfd0ad;
+  color: #7b664b;
+  box-shadow: none;
+}
+.pf-dex-card canvas { width: 42px; height: 26px; flex-shrink: 0; image-rendering: pixelated; }
+.pf-dex-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+}
+.pf-dex-bar.common { background: #7f8c9a; }
+.pf-dex-bar.uncommon { background: #4ea854; }
+.pf-dex-bar.rare { background: #3b82d6; }
+.pf-dex-bar.epic { background: #9b59b6; }
+.pf-dex-bar.legendary { background: #e69d24; }
+.pf-dex-new {
+  position: absolute;
+  top: 5px;
+  right: 4px;
+  padding: 0 3px;
+  height: 11px;
+  line-height: 11px;
+  border-radius: 3px;
+  background: #e04f4f;
+  color: #ffffff;
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  pointer-events: none;
+}
+.pf-dex-name {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  flex-shrink: 0;
+}
+.pf-dex-meta { font-size: 10px; line-height: 1.15; color: #6b5338; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.pf-dex-detail {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 4;
+  background: #f9f1de;
+  border: 2px solid #1c2330;
+  border-radius: 6px;
+  box-shadow: 0 -4px 16px rgba(28, 35, 48, 0.28), inset 0 -2px 0 #d5bc8f;
+  padding: 7px 26px 7px 9px;
+  display: none;
+  gap: 9px;
+  align-items: center;
+}
+.pf-dex-detail.show { display: flex; }
+.pf-detail-close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #6b5338;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.pf-detail-close:hover { background: #e8d6b0; color: #1c2330; }
+.pf-dex-sprite-btn {
+  appearance: none;
+  border: 2px solid #1c2330;
+  border-radius: 5px;
+  width: 60px;
+  height: 40px;
+  padding: 0;
+  background: #3d8e91;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.pf-dex-sprite-btn canvas { width: 52px; height: 32px; image-rendering: pixelated; }
+.pf-dex-detail-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pf-dex-detail-top {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.pf-dex-desc { font-size: 11px; color: #3d3126; line-height: 1.35; }
+.pf-dex-kv { font-size: 10px; color: #6b5338; display: flex; flex-wrap: wrap; gap: 8px; font-variant-numeric: tabular-nums; }
+.pf-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 5px;
+  height: 16px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 700;
+  border: 1px solid #1c2330;
+}
+.pf-tag-common { background: #d5dde5; color: #1c2330; }
+.pf-tag-uncommon { background: #bce8b7; color: #173d1d; }
+.pf-tag-rare { background: #b8dcff; color: #153459; }
+.pf-tag-epic { background: #e3c2fa; color: #3f1857; }
+.pf-tag-legendary { background: #ffe07d; color: #4d3000; }
+.pf-tag-new { background: #e04f4f; color: #ffffff; }
+.pf-tag-shiny { background: #ffe066; color: #1c2330; }
+.pf-tag-crown { background: #f5b942; color: #1c2330; }
+.pf-empty { text-align: center; color: #7b664b; padding: 20px 8px; font-size: 11px; }
+.pf-dex-grid::-webkit-scrollbar { width: 5px; }
+.pf-dex-grid::-webkit-scrollbar-thumb { background: #b59b6d; border-radius: 3px; }
+
+/* ---- Auto-Idle Catch Log Modal (scales proportionally with 3:2 window) ---- */
+.pf-loot-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 13;
+  background: rgba(18, 24, 34, 0.48);
+  display: none;
+  overflow: hidden;
+}
+.pf-loot-overlay.open { display: block; }
+.pf-loot-inner {
+  position: relative;
+  width: 420px;
+  height: 280px;
+  transform-origin: top left;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.pf-loot-card {
+  position: relative;
+  width: 344px;
+  max-height: 232px;
+  background: #efe0be;
+  color: #1c2330;
+  border: 2px solid #1c2330;
+  border-radius: 7px;
+  box-shadow: 0 8px 24px rgba(14, 18, 26, 0.42), inset 0 -3px 0 #cbb082;
+  padding: 8px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pf-loot-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding-right: 22px;
+}
+.pf-loot-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #1c2330;
+}
+.pf-loot-sub {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #6b4e31;
+  font-variant-numeric: tabular-nums;
+}
+.pf-loot-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-right: 2px;
+}
+.pf-loot-list::-webkit-scrollbar { width: 5px; }
+.pf-loot-list::-webkit-scrollbar-thumb { background: #b59b6d; border-radius: 3px; }
+.pf-loot-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f9f1de;
+  border: 2px solid #1c2330;
+  border-radius: 5px;
+  box-shadow: inset 0 -2px 0 #d5bc8f;
+  padding: 4px 8px 4px 6px;
+  flex-shrink: 0;
+}
+.pf-loot-thumb {
+  width: 38px;
+  height: 24px;
+  border-radius: 4px;
+  border: 1.5px solid #1c2330;
+  background: #3d8e91;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.pf-loot-thumb canvas {
+  width: 32px;
+  height: 20px;
+  image-rendering: pixelated;
+}
+.pf-loot-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.pf-loot-name {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #1c2330;
+}
+.pf-loot-cm {
+  margin-left: auto;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #6b5338;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+`;
+
+export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction, isFocusedFn }) {
+  const { RARITIES, RARITY_ORDER, FISH_LIST, FISH_BY_ID, rollFish, renderFishToCanvas } = catalog;
+
+  // ---------- Load Official Tiny Swords Sprites from Embedded Data URIs ----------
+  const imgs = {};
+  for (const [k, uri] of Object.entries(sprites || {})) {
+    if (!uri) continue;
+    const im = new Image();
+    im.src = uri;
+    imgs[k] = im;
+  }
+  function ready(im) {
+    return Boolean(im && im.complete && im.naturalWidth > 0);
+  }
+
+  // ---------- Clean Pixel SVG Icons for the 2 Corner Controls ----------
+  const ICONS = {
+    auto: '<svg class="pf-svg" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="2" width="6" height="2" fill="currentColor"/><rect x="2" y="4" width="2" height="4" fill="currentColor"/><rect x="8" y="4" width="2" height="4" fill="currentColor"/><rect x="3" y="8" width="6" height="2" fill="currentColor"/><rect x="5" y="5" width="2" height="2" fill="currentColor"/></svg>',
+    manual: '<svg class="pf-svg" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="6" y="1" width="3" height="2" fill="currentColor"/><rect x="4" y="3" width="4" height="2" fill="currentColor"/><rect x="3" y="5" width="6" height="2" fill="currentColor"/><rect x="5" y="7" width="3" height="2" fill="currentColor"/><rect x="4" y="9" width="2" height="2" fill="currentColor"/></svg>',
+    book: '<svg class="pf-svg" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="1" width="8" height="10" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="4" y="3" width="4" height="1" fill="currentColor"/><rect x="4" y="5" width="4" height="1" fill="currentColor"/><rect x="4" y="7" width="3" height="1" fill="currentColor"/></svg>',
+    basket: '<svg class="pf-svg" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="1" width="4" height="1" fill="currentColor"/><rect x="3" y="2" width="1" height="2" fill="currentColor"/><rect x="8" y="2" width="1" height="2" fill="currentColor"/><rect x="1" y="4" width="10" height="2" fill="currentColor"/><rect x="2" y="6" width="8" height="4" fill="currentColor"/><rect x="3" y="10" width="6" height="1" fill="currentColor"/><rect x="4" y="7" width="1" height="2" fill="#ffe8a3"/><rect x="7" y="7" width="1" height="2" fill="#ffe8a3"/></svg>',
+    back: '<svg class="pf-svg" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="2" width="2" height="2" fill="currentColor"/><rect x="2" y="4" width="2" height="4" fill="currentColor"/><rect x="4" y="8" width="2" height="2" fill="currentColor"/><rect x="4" y="5" width="6" height="2" fill="currentColor"/></svg>',
+    soundOn: '<svg class="pf-svg-sm" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="4" width="3" height="4" fill="currentColor"/><rect x="4" y="3" width="2" height="6" fill="currentColor"/><rect x="6" y="2" width="1" height="8" fill="currentColor"/><rect x="8" y="4" width="1" height="4" fill="currentColor"/><rect x="10" y="3" width="1" height="6" fill="currentColor"/></svg>',
+    soundOff: '<svg class="pf-svg-sm" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="4" width="3" height="4" fill="currentColor"/><rect x="4" y="3" width="2" height="6" fill="currentColor"/><rect x="8" y="4" width="1" height="1" fill="currentColor"/><rect x="10" y="4" width="1" height="1" fill="currentColor"/><rect x="9" y="5" width="1" height="2" fill="currentColor"/><rect x="8" y="7" width="1" height="1" fill="currentColor"/><rect x="10" y="7" width="1" height="1" fill="currentColor"/></svg>',
+    heartFull: '<svg class="pf-svg-sm" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="2" width="3" height="2" fill="currentColor"/><rect x="7" y="2" width="3" height="2" fill="currentColor"/><rect x="1" y="3" width="10" height="3" fill="currentColor"/><rect x="2" y="6" width="8" height="2" fill="currentColor"/><rect x="4" y="8" width="4" height="2" fill="currentColor"/><rect x="5" y="10" width="2" height="1" fill="currentColor"/></svg>',
+    heartEmpty: '<svg class="pf-svg-sm" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="2" width="3" height="1" fill="currentColor"/><rect x="7" y="2" width="3" height="1" fill="currentColor"/><rect x="1" y="3" width="1" height="3" fill="currentColor"/><rect x="10" y="3" width="1" height="3" fill="currentColor"/><rect x="5" y="3" width="2" height="1" fill="currentColor"/><rect x="2" y="6" width="2" height="1" fill="currentColor"/><rect x="8" y="6" width="2" height="1" fill="currentColor"/><rect x="4" y="8" width="4" height="1" fill="currentColor"/><rect x="5" y="9" width="2" height="1" fill="currentColor"/></svg>',
+  };
+
+  // ---------- 8-bit Web Audio SFX Synthesizer ----------
+  let audioCtx = null;
+  let muted = true;
+
+  function ensureAudio() {
+    if (muted) return null;
+    if (!audioCtx) {
+      const Ctx = globalThis.AudioContext || globalThis.webkitAudioContext;
+      if (!Ctx) return null;
+      audioCtx = new Ctx();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+
+  function tone(freq, dur, { type = 'square', gain = 0.045, delay = 0, slideTo = null } = {}) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const t0 = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(gain, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.02);
+  }
+
+  function playSfx(kind) {
+    if (muted) return;
+    if (kind === 'cast') {
+      tone(520, 0.08, { type: 'triangle', slideTo: 240, gain: 0.05 });
+      tone(220, 0.09, { type: 'sine', delay: 0.12, slideTo: 120, gain: 0.04 });
+    } else if (kind === 'bite') {
+      tone(740, 0.07, { type: 'square', gain: 0.045 });
+      tone(988, 0.11, { type: 'square', delay: 0.07, gain: 0.045 });
+    } else if (kind === 'good') {
+      tone(587, 0.07, { type: 'triangle', gain: 0.05 });
+      tone(784, 0.08, { type: 'triangle', delay: 0.05, gain: 0.05 });
+    } else if (kind === 'perfect') {
+      tone(659, 0.06, { type: 'square', gain: 0.04 });
+      tone(880, 0.06, { type: 'square', delay: 0.05, gain: 0.04 });
+      tone(1318, 0.11, { type: 'triangle', delay: 0.1, gain: 0.05 });
+    } else if (kind === 'miss') {
+      tone(240, 0.13, { type: 'sawtooth', slideTo: 130, gain: 0.04 });
+    } else if (kind === 'catch') {
+      tone(523, 0.07, { type: 'triangle', gain: 0.05 });
+      tone(659, 0.07, { type: 'triangle', delay: 0.07, gain: 0.05 });
+      tone(784, 0.14, { type: 'triangle', delay: 0.14, gain: 0.055 });
+    } else if (kind === 'rare') {
+      [523, 659, 784, 1046, 1318].forEach((n, idx) => {
+        tone(n, idx === 4 ? 0.24 : 0.075, { type: 'square', delay: idx * 0.065, gain: 0.042 });
+      });
+    }
+  }
+
+  // ---------- Minimal DOM Skeleton ----------
+  rootEl.innerHTML = `
+    <div class="pf-app">
+      <div class="pf-stage" data-el="stage" tabindex="0" role="region" aria-label="Tiny Swords 像素池塘钓鱼">
+        <canvas class="pf-canvas" data-el="canvas" width="448" height="304"></canvas>
+
+        <!-- Minimal icon-only buttons: Auto/Manual toggle + Encyclopedia + Auto-idle Catch Log (shown when catches arrive) -->
+        <div class="pf-float-left">
+          <button class="pf-ts-btn mode-auto" type="button" data-el="mode-btn" aria-label="切换自动或手动钓鱼" title="自动钓鱼（点击切换手动）">${ICONS.auto}</button>
+          <button class="pf-ts-btn" type="button" data-el="dex-btn" aria-label="打开鱼类图鉴" title="鱼类图鉴">${ICONS.book}</button>
+          <button class="pf-ts-btn pf-loot-btn" type="button" data-el="loot-btn" aria-label="查看挂机收获" title="查看挂机钓到的鱼（点开后清空）">
+            ${ICONS.basket}
+            <span class="pf-loot-badge" data-el="loot-badge">0</span>
+          </button>
+        </div>
+
+        <!-- Brief catch toast -->
+        <div class="pf-toast" data-el="toast" aria-live="polite">
+          <canvas data-el="toast-canvas" width="32" height="20" aria-hidden="true"></canvas>
+          <span data-el="toast-text"></span>
+        </div>
+
+        <!-- Manual timing bar (only shown during active reeling) -->
+        <div class="pf-timing" data-el="timing">
+          <div class="pf-timing-top">
+            <span class="pf-hearts" data-el="hearts"></span>
+            <span class="pf-combo" data-el="combo"></span>
+            <span data-el="timing-msg"></span>
+          </div>
+          <div class="pf-prog-track"><div class="pf-prog-fill" data-el="prog-fill"></div></div>
+          <div class="pf-bar-track" data-el="bar-track">
+            <div class="pf-bar-zone" data-el="bar-zone"></div>
+            <div class="pf-bar-perfect" data-el="bar-perfect"></div>
+            <div class="pf-bar-cursor" data-el="bar-cursor"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Auto-Idle Catch Log Modal (click button once to inspect & clear; next time only shows new catches) -->
+      <div class="pf-loot-overlay" data-el="loot-overlay">
+        <div class="pf-loot-inner" data-el="loot-inner">
+          <div class="pf-loot-card" data-el="loot-card">
+            <button class="pf-detail-close" type="button" data-el="loot-close" aria-label="关闭挂机收获" title="关闭">×</button>
+            <div class="pf-loot-head">
+              <span class="pf-loot-title">挂机收获</span>
+              <span class="pf-loot-sub" data-el="loot-sub"></span>
+            </div>
+            <div class="pf-loot-list" data-el="loot-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Parchment Encyclopedia Overlay (fixed 420px logical width, scales proportionally with window) -->
+      <div class="pf-dex-overlay" data-el="dex-overlay">
+        <div class="pf-dex-inner" data-el="dex-inner">
+          <div class="pf-dex-head">
+            <button class="pf-ts-btn" type="button" data-el="dex-back" aria-label="返回池塘" title="返回池塘">${ICONS.back}</button>
+            <span class="pf-dex-title">鱼类图鉴</span>
+            <span class="pf-dex-stat" data-el="dex-stat">0/${FISH_LIST.length}</span>
+            <div class="pf-dex-spacer"></div>
+            <button class="pf-ts-btn" type="button" data-el="mute-btn" aria-label="音效开关" title="音效开关（默认静音）">${ICONS.soundOff}</button>
+          </div>
+          <div class="pf-filters" data-el="dex-filters"></div>
+          <div class="pf-dex-grid" data-el="dex-grid"></div>
+          <div class="pf-dex-detail" data-el="dex-detail">
+            <button class="pf-detail-close" type="button" data-el="detail-close" aria-label="收起详情" title="收起详情">×</button>
+            <button type="button" class="pf-dex-sprite-btn" data-el="detail-sprite-wrap" title="若已解锁闪光，点击切换形态">
+              <canvas data-el="detail-canvas" width="48" height="30" aria-hidden="true"></canvas>
+            </button>
+            <div class="pf-dex-detail-body" data-el="detail-body"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const $ = sel => rootEl.querySelector(sel);
+  const stageEl = $('[data-el="stage"]');
+  const canvas = $('[data-el="canvas"]');
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+
+  const toastCanvas = $('[data-el="toast-canvas"]');
+  const toastCtx = toastCanvas.getContext('2d');
+  toastCtx.imageSmoothingEnabled = false;
+
+  const detailCanvas = $('[data-el="detail-canvas"]');
+  const detailCtx = detailCanvas.getContext('2d');
+  detailCtx.imageSmoothingEnabled = false;
+
+  const appEl = rootEl.querySelector('.pf-app');
+  const floatLeftEl = rootEl.querySelector('.pf-float-left');
+  const dexInnerEl = $('[data-el="dex-inner"]');
+  const lootInnerEl = $('[data-el="loot-inner"]');
+  const DEX_BASE_W = 420;
+
+  function syncUiScale() {
+    const rw = appEl.clientWidth || stageEl.clientWidth;
+    const rh = appEl.clientHeight || stageEl.clientHeight;
+    if (rw < 40 || rh < 40) return;
+    const s = rw / DEX_BASE_W;
+    const scaledH = `${(rh / s).toFixed(2)}px`;
+    const tr = `scale(${s.toFixed(4)})`;
+    if (dexInnerEl) {
+      dexInnerEl.style.width = `${DEX_BASE_W}px`;
+      dexInnerEl.style.height = scaledH;
+      dexInnerEl.style.transform = tr;
+    }
+    if (lootInnerEl) {
+      lootInnerEl.style.width = `${DEX_BASE_W}px`;
+      lootInnerEl.style.height = scaledH;
+      lootInnerEl.style.transform = tr;
+    }
+    if (floatLeftEl) {
+      floatLeftEl.style.transform = tr;
+    }
+  }
+
+  let uiResizeObs = null;
+  if (typeof ResizeObserver === 'function') {
+    uiResizeObs = new ResizeObserver(() => syncUiScale());
+    uiResizeObs.observe(appEl);
+  }
+  syncUiScale();
+
+  // ---------- Logical Tiny Swords World Geometry ----------
+  const WORLD_H = 304;
+  let worldW = 448;
+
+  function syncCanvasSize() {
+    const rw = stageEl.clientWidth;
+    const rh = stageEl.clientHeight;
+    if (rw < 40 || rh < 40) return;
+    const nextW = Math.max(320, Math.min(580, Math.round(WORLD_H * (rw / rh))));
+    if (canvas.width !== nextW || canvas.height !== WORLD_H) {
+      worldW = nextW;
+      canvas.width = nextW;
+      canvas.height = WORLD_H;
+      ctx.imageSmoothingEnabled = false;
+    }
+  }
+
+  function getPondGeom() {
+    // Center the combined [raised platform + pond] composition so the platform hugs the pond's left bank
+    // while leaving open flat meadow on the far left leading cleanly up the left-side grass ramp!
+    const cx = Math.floor(worldW * 0.56);
+    const cy = Math.floor(WORLD_H * 0.63);
+    const pw = 192; // exact 3 tiles wide
+    const ph = 128; // exact 2 tiles tall
+    const left = Math.floor(cx - pw / 2);
+    const top = Math.floor(cy - ph / 2);
+    // Raised platform sits FLUSH against the pond's left shoreline (2*56=112 wide -> right edge at left+8!)
+    const platLeft = Math.max(8, left - 104);
+    const platTop = top - 16;
+    return {
+      cx, cy, pw, ph, left, top,
+      right: left + pw,
+      bottom: top + ph,
+      platLeft,
+      platTop,
+      bobberX: cx + 4,
+      bobberY: cy + 8,
+      // Fisherman sits perched near the pond-facing right side of the raised platform
+      pawnX: platLeft + 74,
+      pawnY: platTop + 28,
+    };
+  }
+
+  // ---------- Local Game & Animation State ----------
+  let dexOpen = false;
+  let lootOpen = false;
+  let pendingLootClearSeq = -1;
+  let snapshot = null;
+  let lastSeenAutoSeq = -1;
+  let lastRenderedRev = -1;
+  let dexFilter = 'all';
+  let selectedFishId = null;
+  let previewShiny = false;
+  let toastTimer = null;
+  let disposed = false;
+
+  const manual = {
+    phase: 'idle',
+    timerMs: 0,
+    hookedRoll: null,
+    cursor: 0.1,
+    dir: 1,
+    zoneCenter: 0.5,
+    zoneWidth: 0.25,
+    speed: 1.0,
+    progress: 0,
+    hearts: 3,
+    combo: 0,
+    perfectHits: 0,
+    totalHits: 0,
+    feedbackText: '',
+    feedbackTimer: 0,
+  };
+
+  const anim = {
+    t: 0,
+    rodBend: 0,
+    splashes: [], // { x, y, t, dur } plays real 9-frame Tiny Swords Water Splash.png!
+    ripples: [],  // { x, y, r, maxR }
+    leapingFish: null,
+    nextRippleAt: 1.2,
+    pondFish: [
+      { ox: -34, oy: 18, vx: 11, dir: 1, size: 12 },
+      { ox: 22, oy: -12, vx: -8, dir: -1, size: 10 },
+      { ox: -6, oy: 36, vx: 7, dir: 1, size: 14 },
+    ],
+  };
+
+  function spawnSplash(x, y) {
+    anim.splashes.push({ x: Math.round(x), y: Math.round(y), t: 0, dur: 0.62 });
+  }
+  function spawnRipple(x, y, maxR = 24) {
+    anim.ripples.push({ x: Math.round(x), y: Math.round(y), r: 4, maxR });
+  }
+
+  function renderHeartsHtml(count) {
+    let out = '';
+    for (let i = 0; i < 3; i++) out += i < count ? ICONS.heartFull : ICONS.heartEmpty;
+    return out;
+  }
+
+  function showBriefToast(entry) {
+    const fish = entry && FISH_BY_ID[entry.fishId];
+    if (!fish) return;
+    const toastEl = $('[data-el="toast"]');
+    const textEl = $('[data-el="toast-text"]');
+    toastCtx.clearRect(0, 0, 32, 20);
+    renderFishToCanvas(toastCtx, fish, { x: 0, y: 0, scale: 2, shiny: Boolean(entry.shiny) });
+    const r = RARITIES[fish.rarity];
+    const badges = [`<span class="pf-tag pf-tag-${fish.rarity}">${r.label}</span>`];
+    if (entry.isNew) badges.push('<span class="pf-tag pf-tag-new">NEW</span>');
+    if (entry.shiny) badges.push('<span class="pf-tag pf-tag-shiny">闪光</span>');
+    if (entry.crown === 'gold') badges.push('<span class="pf-tag pf-tag-crown">金冠</span>');
+    else if (entry.crown === 'silver') badges.push('<span class="pf-tag pf-tag-crown">银冠</span>');
+    textEl.innerHTML = `${fish.name} ${badges.join(' ')} <span class="pf-toast-cm">${entry.cm}cm</span>`;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+  }
+
+  function triggerFishLeap(entry) {
+    const fish = FISH_BY_ID[entry.fishId];
+    if (!fish) return;
+    const g = getPondGeom();
+    anim.leapingFish = {
+      fish,
+      shiny: Boolean(entry.shiny),
+      t: 0,
+      dur: 1.05,
+      startX: g.bobberX,
+      startY: g.bobberY,
+      endX: g.pawnX + 16,
+      endY: g.pawnY - 6,
+    };
+    anim.rodBend = 1;
+    spawnSplash(g.bobberX, g.bobberY);
+    spawnRipple(g.bobberX, g.bobberY, 32);
+    const isBig = fish.rarity === 'epic' || fish.rarity === 'legendary' || entry.shiny;
+    playSfx(isBig ? 'rare' : 'catch');
+    showBriefToast(entry);
+  }
+
+  // ---------- Manual Fishing Logic ----------
+  function resetManualToIdle() {
+    manual.phase = 'idle';
+    manual.hookedRoll = null;
+    manual.timerMs = 0;
+    manual.combo = 0;
+    manual.perfectHits = 0;
+    manual.totalHits = 0;
+    manual.feedbackText = '';
+    manual.feedbackTimer = 0;
+    updateTimingUi();
+  }
+
+  function startManualCast() {
+    if (snapshot?.mode !== 'manual') return;
+    const g = getPondGeom();
+    manual.phase = 'waiting';
+    manual.timerMs = 3000 + Math.random() * 5000;
+    manual.hookedRoll = null;
+    anim.rodBend = 0.5;
+    spawnSplash(g.bobberX, g.bobberY);
+    spawnRipple(g.bobberX, g.bobberY, 26);
+    playSfx('cast');
+    updateTimingUi();
+  }
+
+  function startReeling() {
+    const g = getPondGeom();
+    const roll = rollFish({ mode: 'manual', qualityBonus: 0 });
+    const r = RARITIES[roll.fish.rarity];
+    manual.hookedRoll = roll;
+    manual.phase = 'reeling';
+    manual.cursor = 0.08;
+    manual.dir = 1;
+    manual.zoneWidth = r.zoneWidth;
+    manual.zoneCenter = 0.26 + Math.random() * 0.48;
+    manual.speed = r.cursorSpeed;
+    manual.progress = 12;
+    manual.hearts = 3;
+    manual.combo = 0;
+    manual.perfectHits = 0;
+    manual.totalHits = 0;
+    manual.feedbackText = '';
+    anim.rodBend = 0.9;
+    spawnSplash(g.bobberX, g.bobberY);
+    updateTimingUi();
+  }
+
+  function handleTimingStrike() {
+    if (manual.phase !== 'reeling' || !manual.hookedRoll) return;
+    const g = getPondGeom();
+    const half = manual.zoneWidth / 2;
+    const perfectHalf = half * 0.36;
+    const dist = Math.abs(manual.cursor - manual.zoneCenter);
+    manual.totalHits += 1;
+    const r = RARITIES[manual.hookedRoll.fish.rarity];
+    const baseStep = 92 / r.hitsNeeded;
+
+    if (dist <= perfectHalf) {
+      manual.combo += 1;
+      manual.perfectHits += 1;
+      manual.progress = Math.min(100, manual.progress + baseStep * 1.25 + Math.min(14, manual.combo * 3));
+      manual.feedbackText = 'PERFECT!';
+      manual.feedbackTimer = 0.6;
+      spawnSplash(g.bobberX, g.bobberY);
+      playSfx('perfect');
+      manual.zoneCenter = Math.max(half + 0.06, Math.min(0.94 - half, 0.2 + Math.random() * 0.6));
+    } else if (dist <= half) {
+      manual.combo += 1;
+      manual.progress = Math.min(100, manual.progress + baseStep + Math.min(8, manual.combo * 2));
+      manual.feedbackText = 'GOOD';
+      manual.feedbackTimer = 0.55;
+      spawnRipple(g.bobberX, g.bobberY, 26);
+      playSfx('good');
+      manual.zoneCenter = Math.max(half + 0.06, Math.min(0.94 - half, 0.2 + Math.random() * 0.6));
+    } else {
+      manual.combo = 0;
+      manual.hearts -= 1;
+      manual.progress = Math.max(0, manual.progress - 12);
+      manual.feedbackText = 'MISS';
+      manual.feedbackTimer = 0.55;
+      playSfx('miss');
+      if (manual.hearts <= 0) {
+        resetManualToIdle();
+        return;
+      }
+    }
+
+    if (manual.progress >= 100) {
+      const qualityBonus = manual.totalHits > 0 ? manual.perfectHits / manual.totalHits : 0;
+      let { fish, cm, crown, shiny } = manual.hookedRoll;
+      if (qualityBonus >= 0.5) {
+        if (!shiny && Math.random() < 0.055 * qualityBonus) shiny = true;
+        if (crown !== 'gold') {
+          cm = Math.min(fish.maxCm, Math.round((cm + (fish.maxCm - fish.minCm) * 0.08 * qualityBonus) * 10) / 10);
+          const ratio = (cm - fish.minCm) / Math.max(1, fish.maxCm - fish.minCm);
+          crown = ratio >= 0.94 ? 'gold' : ratio >= 0.83 ? 'silver' : crown;
+        }
+      }
+      const isNew = !(snapshot?.dex && snapshot.dex[fish.id]);
+      const localEntry = {
+        fishId: fish.id,
+        cm,
+        crown,
+        shiny,
+        mode: 'manual',
+        rarity: fish.rarity,
+        caughtAt: Date.now(),
+        isNew,
+      };
+      onAction({ type: 'record_manual_catch', fishId: fish.id, cm, crown, shiny });
+      manual.phase = 'idle';
+      manual.hookedRoll = null;
+      triggerFishLeap(localEntry);
+      updateTimingUi();
+      return;
+    }
+    updateTimingUi();
+  }
+
+  function handleStageAction() {
+    if (dexOpen || snapshot?.mode !== 'manual') return;
+    if (manual.phase === 'idle') startManualCast();
+    else if (manual.phase === 'bite') startReeling();
+    else if (manual.phase === 'reeling') handleTimingStrike();
+  }
+
+  function updateTimingUi() {
+    const timingEl = $('[data-el="timing"]');
+    if (snapshot?.mode !== 'manual' || manual.phase !== 'reeling') {
+      timingEl.classList.remove('show');
+      return;
+    }
+    timingEl.classList.add('show');
+    $('[data-el="hearts"]').innerHTML = renderHeartsHtml(Math.max(0, manual.hearts));
+    $('[data-el="combo"]').textContent = manual.combo >= 2 ? `×${manual.combo}` : '';
+    $('[data-el="timing-msg"]').textContent = manual.feedbackTimer > 0 ? manual.feedbackText : '';
+    $('[data-el="prog-fill"]').style.transform = `scaleX(${Math.max(0, Math.min(1, manual.progress / 100))})`;
+    const zoneEl = $('[data-el="bar-zone"]');
+    const perfEl = $('[data-el="bar-perfect"]');
+    zoneEl.style.left = `${(manual.zoneCenter - manual.zoneWidth / 2) * 100}%`;
+    zoneEl.style.width = `${manual.zoneWidth * 100}%`;
+    const perfW = manual.zoneWidth * 0.36;
+    perfEl.style.left = `${(manual.zoneCenter - perfW / 2) * 100}%`;
+    perfEl.style.width = `${perfW * 100}%`;
+  }
+
+  // =========================================================================
+  // TINY SWORDS TOP-DOWN POND SCENE RENDERER (100% Official Tilemap Edges!)
+  // =========================================================================
+  function drawPondRecess(g, t) {
+    const { left, top, pw, ph, right, bottom, cx, cy } = g;
+
+    // 1. Fill central pond with official Tiny Swords Water Background tile
+    if (ready(imgs.waterBg)) {
+      for (let wy = top - 16; wy < bottom + 16; wy += 64) {
+        for (let wx = left - 16; wx < right + 16; wx += 64) {
+          ctx.drawImage(imgs.waterBg, wx, wy);
+        }
+      }
+    } else {
+      ctx.fillStyle = '#489fa1';
+      ctx.fillRect(left - 16, top - 16, pw + 32, ph + 32);
+    }
+
+    // Subtle multi-layered pond depth gradient (shallow bright rim -> medium -> deep cool center)
+    ctx.fillStyle = 'rgba(22, 88, 98, 0.16)';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 8, pw * 0.41, ph * 0.34, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(14, 62, 74, 0.20)';
+    ctx.beginPath();
+    ctx.ellipse(cx + 2, cy + 12, pw * 0.26, ph * 0.20, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Animated water surface shimmer bars
+    ctx.fillStyle = 'rgba(220, 250, 246, 0.36)';
+    for (let i = 0; i < 6; i++) {
+      const sx = left + 22 + ((i * 41 + Math.floor(t * 6)) % (pw - 44));
+      const sy = top + 28 + (i % 4) * 20;
+      ctx.fillRect(sx, sy, 10 + (i % 3) * 4, 2);
+    }
+
+    // Swimming underwater fish silhouettes inside the pond
+    ctx.fillStyle = 'rgba(24, 84, 92, 0.36)';
+    for (const pf of anim.pondFish) {
+      pf.ox += pf.vx * 0.016;
+      if (pf.ox > pw * 0.32) { pf.ox = pw * 0.32; pf.vx = -Math.abs(pf.vx); }
+      if (pf.ox < -pw * 0.32) { pf.ox = -pw * 0.32; pf.vx = Math.abs(pf.vx); }
+      const fx = Math.round(cx + pf.ox);
+      const fy = Math.round(cy + pf.oy);
+      const s = pf.size;
+      ctx.fillRect(fx, fy, s, 4);
+      ctx.fillRect(fx + 2, fy - 2, s - 4, 8);
+      if (pf.vx >= 0) {
+        ctx.fillRect(fx - 4, fy - 2, 3, 2);
+        ctx.fillRect(fx - 4, fy + 4, 3, 2);
+      } else {
+        ctx.fillRect(fx + s + 1, fy - 2, 3, 2);
+        ctx.fillRect(fx + s + 1, fy + 4, 3, 2);
+      }
+    }
+
+    // Animated Tiny Swords Water Rock inside upper-right of the pond (16 frames, 64x64)
+    if (ready(imgs.waterRock)) {
+      const f = Math.floor(t * 9) % 16;
+      ctx.drawImage(imgs.waterRock, f * 64, 0, 64, 64, right - 66, top + 16, 48, 48);
+    }
+
+    // Adorable animated Tiny Swords Rubber Duck floating in lower-right of pond (3 frames, 32x32)
+    if (ready(imgs.duck)) {
+      const f = Math.floor(t * 4) % 3;
+      const dx = Math.round(right - 56 + Math.sin(t * 0.7) * 7);
+      const dy = Math.round(bottom - 40 + Math.cos(t * 1.1) * 3);
+      ctx.drawImage(imgs.duck, f * 32, 0, 32, 32, dx, dy, 26, 26);
+    }
+
+    // 2. Surround the pond with FLAT meadow grass using cooler green Tilemap_color2
+    // so the raised sunlit Tilemap_color1 fishing platform pops clearly against the flat ground!
+    const groundTm = ready(imgs.tilemap2) ? imgs.tilemap2 : imgs.tilemap;
+    if (ready(groundTm)) {
+      // Fill flat meadow grass on all 4 sides outside the pond opening
+      for (let gy = top - 256; gy < top - 48; gy += 64) {
+        for (let gx = left - 320; gx < right + 256; gx += 64) {
+          ctx.drawImage(groundTm, 64, 64, 64, 64, gx, gy, 64, 64);
+        }
+      }
+      for (let gy = bottom + 48; gy < WORLD_H + 64; gy += 64) {
+        for (let gx = left - 320; gx < right + 256; gx += 64) {
+          ctx.drawImage(groundTm, 64, 64, 64, 64, gx, gy, 64, 64);
+        }
+      }
+      for (let gy = top - 64; gy < bottom + 64; gy += 64) {
+        for (let gx = left - 320; gx < left - 48; gx += 64) {
+          ctx.drawImage(groundTm, 64, 64, 64, 64, gx, gy, 64, 64);
+        }
+      }
+      for (let gy = top - 64; gy < bottom + 64; gy += 64) {
+        for (let gx = right + 48; gx < worldW + 64; gx += 64) {
+          ctx.drawImage(groundTm, 64, 64, 64, 64, gx, gy, 64, 64);
+        }
+      }
+
+      if (ready(imgs.waterFoam)) {
+        const ff = Math.floor(t * 8) % 16;
+        for (let i = 0; i < 3; i++) {
+          ctx.drawImage(imgs.waterFoam, ff * 192 + 44, 108, 104, 48, left + i * 64 - 10, top - 10, 84, 34);
+          ctx.drawImage(imgs.waterFoam, ff * 192 + 44, 36, 104, 48, left + i * 64 - 10, bottom - 22, 84, 32);
+        }
+      }
+
+      // TOP SHORE: seamless 3-tile stone embankment + scalloped grass overhang
+      for (let i = 0; i < 3; i++) {
+        const tx = left + i * 64;
+        const cliffSrcX = i === 0 ? 320 : i === 2 ? 448 : 384;
+        ctx.drawImage(groundTm, cliffSrcX, 256, 64, 40, tx, top - 4, 64, 24);
+        ctx.drawImage(groundTm, 64, 128, 64, 64, tx, top - 56, 64, 64);
+      }
+      for (let i = 0; i < 3; i++) {
+        ctx.drawImage(groundTm, 64, 0, 64, 64, left + i * 64, bottom - 8, 64, 64);
+      }
+      for (let j = 0; j < 2; j++) {
+        ctx.drawImage(groundTm, 128, 64, 64, 64, left - 56, top + j * 64, 64, 64);
+      }
+      for (let j = 0; j < 2; j++) {
+        ctx.drawImage(groundTm, 0, 64, 64, 64, right - 8, top + j * 64, 64, 64);
+      }
+
+      // 4 outer corners of pond
+      ctx.drawImage(groundTm, 64, 64, 64, 64, left - 64, top - 64, 64, 64);
+      ctx.drawImage(groundTm, 64, 64, 64, 64, right, top - 64, 64, 64);
+      ctx.drawImage(groundTm, 64, 64, 64, 64, left - 64, bottom, 64, 64);
+      ctx.drawImage(groundTm, 64, 64, 64, 64, right, bottom, 64, 64);
+    }
+  }
+
+  function drawFishingPlatform(g) {
+    // Raised sunlit fishing platform (Tilemap_color1) sitting FLUSH against the pond's left bank,
+    // with the official Tiny Swords LEFT-descending walkable grass ramp (col 0, rows 4..5: sx=0, sy=256)
+    // sloping down-left onto the flat emerald meadow!
+    if (!ready(imgs.tilemap)) return;
+    const x0 = g.platLeft;
+    const y0 = g.platTop;
+    const T = 56; // crisp tile scale for the elevated platform (total width 2*T = 112)
+
+    // 1. Soft shadow cast onto the lower meadow on the left/bottom and onto the pond water along the right cliff face
+    if (ready(imgs.shadow)) {
+      ctx.save();
+      ctx.globalAlpha = 0.40;
+      ctx.drawImage(imgs.shadow, x0 - 22, y0 + 50, 108, 92);
+      ctx.drawImage(imgs.shadow, x0 + 34, y0 + 54, 104, 92);
+      ctx.drawImage(imgs.shadow, x0 + T + 24, y0 + 18, 66, 108);
+      ctx.restore();
+    }
+
+    // 2. Upper-left cliff projection (col 5, rows 3..4: sx=320, sy=192) peeking cleanly behind the left-side ramp!
+    ctx.drawImage(imgs.tilemap, 320, 192, 64, 124, x0, y0, T, 108);
+
+    // 3. Elevated platform top grass extending right up to the pond edge:
+    //    right top corner (7,0) + middle bridge (6,0) + right side grass extension (7,1)
+    ctx.drawImage(imgs.tilemap, 448, 0, 64, 64, x0 + T, y0, T, T);
+    ctx.drawImage(imgs.tilemap, 384, 0, 44, 64, x0 + 22, y0, 40, T);
+    ctx.drawImage(imgs.tilemap, 448, 64, 64, 48, x0 + T, y0 + 28, T, 42);
+
+    // 4. Lower-right cliff lip & stone front wall hugging the pond edge (col 7, rows 3..4 from lip down: sx=448, sy=226)
+    ctx.drawImage(imgs.tilemap, 448, 226, 64, 90, x0 + T, y0 + 54, T, 80);
+
+    // 5. LEFT-descending walkable grass ramp! (col 0, rows 4..5: sx=0, sy=256, sw=64, sh=128)
+    // Slopes down-left from the raised platform directly onto the flat emerald meadow!
+    ctx.drawImage(imgs.tilemap, 0, 256, 64, 128, x0 + 8, y0 + 28, T, 106);
+
+    // 6. Seamless interior olive grass patch bridging the platform floor into the left ramp head (no dark seam!)
+    ctx.drawImage(imgs.tilemap, 384, 64, 48, 48, x0 + T - 8, y0 + 24, 34, 34);
+
+    // 7. Little stone rock tucked snugly at the right cliff foot near the pond corner
+    if (ready(imgs.rock1)) {
+      ctx.drawImage(imgs.rock1, x0 + T + 6, y0 + 100, 46, 46);
+    }
+  }
+
+  function drawScene(dt) {
+    syncCanvasSize();
+    anim.t += dt;
+    const t = anim.t;
+    const g = getPondGeom();
+
+    // 1. Flat Emerald Meadow + Central Recessed Pond (Tilemap_color2)
+    drawPondRecess(g, t);
+
+    // 2. Background Trees, Cottage & Sheep — ALL standing on the FLAT ground behind the pond!
+    // Left-back pine & spruce grove on flat meadow
+    if (ready(imgs.treeSpruce)) {
+      const f = Math.floor(t * 6.2 + 2) % 8;
+      ctx.drawImage(imgs.treeSpruce, f * 192, 0, 192, 256, 62, -48, 118, 158);
+    }
+    if (ready(imgs.treePine)) {
+      const f = Math.floor(t * 7) % 8;
+      ctx.drawImage(imgs.treePine, f * 192, 0, 192, 256, -16, -34, 128, 170);
+    }
+    // Right-back Blue-Roofed Cottage + Birch Tree standing directly on the flat grass (roof peak fully visible!)
+    if (ready(imgs.shadow)) {
+      ctx.save();
+      ctx.globalAlpha = 0.28;
+      ctx.drawImage(imgs.shadow, worldW - 144, 64, 96, 64);
+      ctx.restore();
+    }
+    if (ready(imgs.house)) {
+      ctx.drawImage(imgs.house, worldW - 138, 2, 78, 116);
+    }
+    if (ready(imgs.treeBirch)) {
+      const f = Math.floor(t * 6.5 + 1) % 8;
+      ctx.drawImage(imgs.treeBirch, f * 192, 0, 192, 192, worldW - 76, -8, 116, 116);
+    }
+    // Grazing Fluffy Sheep on the flat meadow between the trees & cottage (clear of shoreline bushes)
+    if (ready(imgs.sheep)) {
+      const f = Math.floor(t * 5.5) % 6;
+      ctx.drawImage(imgs.sheep, f * 128, 0, 128, 128, g.cx - 34, g.top - 84, 72, 72);
+    }
+
+    // 3. Shoreline Ferns, Bushes & Rocks framing pond edges (clear of the platform, sheep & rod!)
+    if (ready(imgs.bush3)) {
+      const f = Math.floor(t * 5.5) % 8;
+      ctx.drawImage(imgs.bush3, f * 128, 0, 128, 128, g.left + 2, g.top - 56, 66, 66);
+      ctx.drawImage(imgs.bush3, ((f + 4) % 8) * 128, 0, 128, 128, g.right - 22, g.top + 8, 72, 72);
+    }
+    if (ready(imgs.bush1)) {
+      const f = Math.floor(t * 6 + 2) % 8;
+      ctx.drawImage(imgs.bush1, f * 128, 0, 128, 128, g.right - 34, g.top - 48, 78, 78);
+    }
+    if (ready(imgs.rock2)) {
+      ctx.drawImage(imgs.rock2, g.right - 16, g.bottom - 22, 44, 44);
+    }
+
+    // 4. Raised Walkable Fishing Platform (with official grassy ramp!) on the left side of the pond
+    drawFishingPlatform(g);
+
+    // 5. Water Ripples inside the pond around the bobber
+    for (let i = anim.ripples.length - 1; i >= 0; i--) {
+      const rp = anim.ripples[i];
+      rp.r += dt * 24;
+      const a = Math.max(0, 1 - rp.r / rp.maxR);
+      if (rp.r >= rp.maxR) {
+        anim.ripples.splice(i, 1);
+        continue;
+      }
+      ctx.strokeStyle = `rgba(235, 252, 250, ${(a * 0.78).toFixed(2)})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.52, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // 6. Hero Focal Layer: Tree Stump + Blue Pawn sitting ATOP the raised platform (+ firewood beside cottage!)
+    if (ready(imgs.woodRes)) {
+      ctx.drawImage(imgs.woodRes, worldW - 158, 92, 34, 34);
+    }
+    if (ready(imgs.stump)) {
+      ctx.drawImage(imgs.stump, Math.round(g.pawnX - 60), Math.round(g.pawnY - 112), 120, 160);
+    }
+    if (ready(imgs.pawnIdle)) {
+      const f = Math.floor(t * 8) % 8;
+      ctx.drawImage(imgs.pawnIdle, f * 192, 0, 192, 192, Math.round(g.pawnX - 74), Math.round(g.pawnY - 76), 148, 148);
+    }
+
+    // 7. Chunky Tiny Swords Fishing Rod, Line & Bobber (casting from the platform down into the pond!)
+    anim.rodBend = Math.max(0, anim.rodBend - dt * 1.8);
+    const isBiting = (snapshot?.mode === 'manual' && (manual.phase === 'bite' || manual.phase === 'reeling')) || anim.leapingFish;
+    const bend = isBiting ? 9 + Math.sin(t * 18) * 3 : anim.rodBend * 10;
+
+    const handX = Math.round(g.pawnX + 16);
+    const handY = Math.round(g.pawnY + 6 + Math.sin(t * 4) * 1);
+    const rodTipX = Math.round(handX + 76);
+    const rodTipY = Math.round(handY - 26 + bend);
+    const rodCtrlX = Math.round(handX + 44);
+    const rodCtrlY = Math.round(handY - 32);
+
+    // Dark Tiny Swords ink outline for rod
+    ctx.strokeStyle = '#1c2330';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(handX, handY);
+    ctx.quadraticCurveTo(rodCtrlX, rodCtrlY, rodTipX, rodTipY);
+    ctx.stroke();
+    // Warm wood rod core
+    ctx.strokeStyle = '#c88a5b';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(handX, handY);
+    ctx.quadraticCurveTo(rodCtrlX, rodCtrlY, rodTipX, rodTipY);
+    ctx.stroke();
+
+    const lineInWater = snapshot?.mode === 'auto' || manual.phase === 'waiting' || manual.phase === 'bite' || manual.phase === 'reeling';
+    const bobX = Math.round(g.bobberX + (manual.phase === 'reeling' ? Math.sin(t * 16) * 5 : Math.sin(t * 1.5) * 2));
+    const bobDip = manual.phase === 'bite' ? 4 + Math.sin(t * 24) * 2.5 : Math.sin(t * 2.6) * 1.6;
+    const bobY = Math.round(g.bobberY + bobDip);
+
+    if (lineInWater && !anim.leapingFish) {
+      // Crisp cream-white fishing line
+      const sag = manual.phase === 'reeling' ? 4 : 14;
+      ctx.strokeStyle = '#f8f4e8';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(rodTipX, rodTipY);
+      ctx.quadraticCurveTo((rodTipX + bobX) * 0.5, (rodTipY + bobY) * 0.5 + sag, bobX, bobY - 5);
+      ctx.stroke();
+
+      // Chunky Tiny Swords-outlined Red & White Bobber
+      ctx.fillStyle = '#1c2330';
+      ctx.fillRect(bobX - 5, bobY - 6, 10, 11);
+      ctx.fillStyle = '#e04f4f';
+      ctx.fillRect(bobX - 3, bobY - 4, 6, 4);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(bobX + 1, bobY - 4, 2, 2);
+      ctx.fillStyle = '#f8f4e8';
+      ctx.fillRect(bobX - 3, bobY, 6, 3);
+      // Waterline highlight flanking bobber
+      ctx.fillStyle = '#dcfaf6';
+      ctx.fillRect(bobX - 8, bobY + 3, 4, 2);
+      ctx.fillRect(bobX + 4, bobY + 3, 4, 2);
+
+      if (t >= anim.nextRippleAt) {
+        spawnRipple(bobX, bobY + 3, manual.phase === 'bite' ? 28 : 20);
+        anim.nextRippleAt = t + (manual.phase === 'bite' ? 0.35 : 2.4);
+      }
+    }
+
+    // Bite "!" Speech Bubble above the Pawn
+    if (snapshot?.mode === 'manual' && manual.phase === 'bite') {
+      const bx = Math.round(g.pawnX);
+      const by = Math.round(g.pawnY - 44 + Math.sin(t * 18) * 2);
+      ctx.fillStyle = '#1c2330';
+      ctx.fillRect(bx - 8, by - 12, 16, 20);
+      ctx.fillStyle = '#ffe066';
+      ctx.fillRect(bx - 6, by - 10, 12, 16);
+      ctx.fillStyle = '#d64545';
+      ctx.fillRect(bx - 2, by - 8, 4, 8);
+      ctx.fillRect(bx - 2, by + 2, 4, 3);
+    }
+
+    // 7. Real 9-Frame Tiny Swords Water Splash FX (Water Splash.png: 1728x192)
+    if (ready(imgs.splash)) {
+      for (let i = anim.splashes.length - 1; i >= 0; i--) {
+        const sp = anim.splashes[i];
+        sp.t += dt;
+        const idx = Math.floor((sp.t / sp.dur) * 9);
+        if (idx >= 9) {
+          anim.splashes.splice(i, 1);
+          continue;
+        }
+        ctx.drawImage(imgs.splash, idx * 192, 0, 192, 192, sp.x - 48, sp.y - 54, 96, 96);
+      }
+    }
+
+    // 8. Leaping Caught Pixel Fish Arc!
+    if (anim.leapingFish) {
+      const lf = anim.leapingFish;
+      lf.t += dt;
+      const p = Math.min(1, lf.t / lf.dur);
+      const lx = lf.startX + (lf.endX - lf.startX) * p;
+      const ly = lf.startY + (lf.endY - lf.startY) * p - Math.sin(p * Math.PI) * 76;
+      renderFishToCanvas(ctx, lf.fish, {
+        x: lx - 24,
+        y: ly - 15,
+        scale: 3,
+        shiny: lf.shiny,
+        flipX: true,
+      });
+      if (p >= 1) anim.leapingFish = null;
+    }
+
+    // 9. Foreground Framing Layer (larger bottom-corner bushes + soft drifting cloud shadow + subtle depth vignette!)
+    if (ready(imgs.bush2)) {
+      const f = Math.floor(t * 6 + 3) % 8;
+      ctx.drawImage(imgs.bush2, f * 128, 0, 128, 128, -28, WORLD_H - 84, 108, 108);
+      ctx.drawImage(imgs.bush2, ((f + 4) % 8) * 128, 0, 128, 128, worldW - 82, WORLD_H - 82, 110, 110);
+    }
+    if (ready(imgs.bush3)) {
+      const f = Math.floor(t * 5.2 + 1) % 8;
+      ctx.drawImage(imgs.bush3, f * 128, 0, 128, 128, 28, WORLD_H - 60, 76, 76);
+    }
+
+    // Gentle drifting cloud shadow gliding softly across the woodland clearing (classic RPG atmosphere)
+    const cloudShadowX = ((t * 9) % (worldW + 240)) - 120;
+    ctx.save();
+    ctx.fillStyle = 'rgba(20, 42, 48, 0.08)';
+    ctx.beginPath();
+    ctx.ellipse(cloudShadowX, WORLD_H * 0.44, 86, 36, -0.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // ---------- Encyclopedia (Dex) Overlay ----------
+  function renderDexFilters() {
+    const el = $('[data-el="dex-filters"]');
+    const items = [
+      { key: 'all', label: '全部' },
+      ...RARITY_ORDER.map(k => ({ key: k, label: RARITIES[k].label })),
+      { key: 'shiny', label: '闪光' },
+    ];
+    el.innerHTML = items
+      .map(it => `<button type="button" class="pf-chip ${dexFilter === it.key ? 'active' : ''}" data-filter="${it.key}">${it.label}</button>`)
+      .join('');
+    for (const btn of el.querySelectorAll('.pf-chip')) {
+      btn.addEventListener('click', ev => {
+        ev.stopPropagation();
+        dexFilter = btn.dataset.filter;
+        selectedFishId = null;
+        renderDexFilters();
+        renderDexGrid();
+      });
+    }
+  }
+
+  function renderDexDetail() {
+    const detailEl = $('[data-el="dex-detail"]');
+    const gridEl = $('[data-el="dex-grid"]');
+    if (!selectedFishId || !FISH_BY_ID[selectedFishId]) {
+      detailEl.classList.remove('show');
+      gridEl.classList.remove('has-detail');
+      return;
+    }
+    const fish = FISH_BY_ID[selectedFishId];
+    const rec = snapshot?.dex?.[fish.id] || null;
+    const r = RARITIES[fish.rarity];
+    const unlocked = Boolean(rec);
+    const hasShiny = Boolean(rec && rec.shinyCount > 0);
+    const showShiny = unlocked && hasShiny && previewShiny;
+
+    detailEl.classList.add('show');
+    gridEl.classList.add('has-detail');
+    detailCtx.clearRect(0, 0, 48, 30);
+    renderFishToCanvas(detailCtx, fish, { x: 0, y: 0, scale: 3, shiny: showShiny, silhouette: !unlocked });
+
+    const tags = [`<span class="pf-tag pf-tag-${fish.rarity}">${r.label}</span>`];
+    if (showShiny) tags.push('<span class="pf-tag pf-tag-shiny">闪光</span>');
+    else if (hasShiny) tags.push('<span class="pf-tag pf-tag-shiny">点图切闪光</span>');
+    if (rec?.crown === 'gold') tags.push('<span class="pf-tag pf-tag-crown">金冠</span>');
+    else if (rec?.crown === 'silver') tags.push('<span class="pf-tag pf-tag-crown">银冠</span>');
+
+    const bodyEl = $('[data-el="detail-body"]');
+    if (!unlocked) {
+      bodyEl.innerHTML = `
+        <div class="pf-dex-detail-top"><strong>未收录</strong>${tags.join('')}</div>
+        <div class="pf-dex-desc">继续垂钓即可解锁该鱼种图鉴。</div>
+        <div class="pf-dex-kv"><span>栖息 ${fish.habitat}</span><span>体型 ${fish.minCm}-${fish.maxCm}cm</span></div>
+      `;
+    } else {
+      bodyEl.innerHTML = `
+        <div class="pf-dex-detail-top"><strong>${fish.name}</strong>${tags.join('')}</div>
+        <div class="pf-dex-desc">${fish.desc}</div>
+        <div class="pf-dex-kv"><span>×${rec.count}</span><span>最大 ${rec.maxCm}cm</span><span>闪光 ${rec.shinyCount}</span><span>${fish.habitat}</span></div>
+      `;
+    }
+  }
+
+  function renderDexGrid() {
+    const dex = snapshot?.dex || {};
+    const total = FISH_LIST.length;
+    const unlockedCount = Object.keys(dex).length;
+    $('[data-el="dex-stat"]').textContent = `${unlockedCount}/${total}`;
+
+    const filtered = FISH_LIST.filter(f => {
+      const rec = dex[f.id];
+      if (dexFilter === 'all') return true;
+      if (dexFilter === 'shiny') return Boolean(rec && rec.shinyCount > 0);
+      return f.rarity === dexFilter;
+    });
+
+    const grid = $('[data-el="dex-grid"]');
+    grid.innerHTML = '';
+    if (!filtered.length) {
+      grid.innerHTML = '<div class="pf-empty" style="grid-column:1/-1">暂无匹配鱼种</div>';
+      return;
+    }
+
+    const frag = document.createDocumentFragment();
+    for (const fish of filtered) {
+      const rec = dex[fish.id];
+      const unlocked = Boolean(rec);
+      const hasShiny = Boolean(rec && rec.shinyCount > 0);
+      const r = RARITIES[fish.rarity];
+
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = `pf-dex-card${unlocked ? '' : ' locked'}${selectedFishId === fish.id ? ' selected' : ''}`;
+
+      const bar = document.createElement('span');
+      bar.className = `pf-dex-bar ${fish.rarity}`;
+      bar.setAttribute('aria-hidden', 'true');
+      card.appendChild(bar);
+
+      if (unlocked && rec.unseen) {
+        const nb = document.createElement('span');
+        nb.className = 'pf-dex-new';
+        nb.textContent = 'NEW';
+        card.appendChild(nb);
+      }
+
+      const cv = document.createElement('canvas');
+      cv.width = 32;
+      cv.height = 20;
+      cv.setAttribute('aria-hidden', 'true');
+      const c2 = cv.getContext('2d');
+      c2.imageSmoothingEnabled = false;
+      renderFishToCanvas(c2, fish, { x: 0, y: 0, scale: 2, shiny: hasShiny, silhouette: !unlocked });
+      card.appendChild(cv);
+
+      const nm = document.createElement('span');
+      nm.className = 'pf-dex-name';
+      nm.textContent = unlocked ? fish.name : '???';
+      card.appendChild(nm);
+
+      const mt = document.createElement('span');
+      mt.className = 'pf-dex-meta';
+      mt.textContent = unlocked ? `${rec.maxCm}cm` : r.label;
+      card.appendChild(mt);
+
+      card.addEventListener('click', ev => {
+        ev.stopPropagation();
+        if (rec && rec.unseen) {
+          rec.unseen = false;
+          onAction({ type: 'mark_dex_seen', fishId: fish.id });
+        }
+        if (selectedFishId === fish.id) {
+          selectedFishId = null;
+        } else {
+          selectedFishId = fish.id;
+          previewShiny = hasShiny;
+        }
+        renderDexGrid();
+        renderDexDetail();
+      });
+      frag.appendChild(card);
+    }
+    grid.appendChild(frag);
+    renderDexDetail();
+  }
+
+  function setDexOpen(next) {
+    dexOpen = Boolean(next);
+    if (dexOpen && lootOpen) setLootOpen(false);
+    $('[data-el="dex-overlay"]').classList.toggle('open', dexOpen);
+    if (dexOpen) {
+      syncUiScale();
+      renderDexGrid();
+    }
+  }
+
+  function updateLootButton() {
+    const btn = $('[data-el="loot-btn"]');
+    const badge = $('[data-el="loot-badge"]');
+    const list = Array.isArray(snapshot?.autoInbox) ? snapshot.autoInbox : [];
+    const count = list.length;
+    btn.classList.toggle('show', count > 0);
+    badge.textContent = count > 99 ? '99+' : String(count);
+  }
+
+  function setLootOpen(next) {
+    lootOpen = Boolean(next);
+    $('[data-el="loot-overlay"]').classList.toggle('open', lootOpen);
+    if (lootOpen) syncUiScale();
+  }
+
+  function openAutoLootLog() {
+    const items = Array.isArray(snapshot?.autoInbox) ? [...snapshot.autoInbox] : [];
+    if (!items.length) return;
+
+    // Immediately clear inbox so the button disappears on this single click and next session starts fresh!
+    pendingLootClearSeq = Number(snapshot?.lastAutoSeq) || 0;
+    if (snapshot) snapshot = { ...snapshot, autoInbox: [] };
+    updateLootButton();
+    onAction({ type: 'clear_auto_inbox' });
+
+    const listEl = $('[data-el="loot-list"]');
+    $('[data-el="loot-sub"]').textContent = `本次共 ${items.length} 条`;
+    listEl.innerHTML = '';
+
+    const frag = document.createDocumentFragment();
+    for (const entry of items) {
+      const fish = FISH_BY_ID[entry.fishId];
+      if (!fish) continue;
+      const r = RARITIES[fish.rarity];
+      const row = document.createElement('div');
+      row.className = 'pf-loot-row';
+
+      const thumb = document.createElement('div');
+      thumb.className = 'pf-loot-thumb';
+      const cv = document.createElement('canvas');
+      cv.width = 32;
+      cv.height = 20;
+      const c2 = cv.getContext('2d');
+      c2.imageSmoothingEnabled = false;
+      renderFishToCanvas(c2, fish, { x: 0, y: 0, scale: 2, shiny: Boolean(entry.shiny) });
+      thumb.appendChild(cv);
+      row.appendChild(thumb);
+
+      const info = document.createElement('div');
+      info.className = 'pf-loot-info';
+      const tags = [`<span class="pf-tag pf-tag-${fish.rarity}">${r.label}</span>`];
+      if (entry.isNew) tags.push('<span class="pf-tag pf-tag-new">NEW</span>');
+      if (entry.shiny) tags.push('<span class="pf-tag pf-tag-shiny">闪光</span>');
+      if (entry.crown === 'gold') tags.push('<span class="pf-tag pf-tag-crown">金冠</span>');
+      else if (entry.crown === 'silver') tags.push('<span class="pf-tag pf-tag-crown">银冠</span>');
+      info.innerHTML = `<span class="pf-loot-name">${fish.name}</span>${tags.join('')}`;
+      row.appendChild(info);
+
+      const cmEl = document.createElement('span');
+      cmEl.className = 'pf-loot-cm';
+      cmEl.textContent = `${entry.cm}cm`;
+      row.appendChild(cmEl);
+
+      frag.appendChild(row);
+    }
+    listEl.appendChild(frag);
+    setLootOpen(true);
+  }
+
+  // ---------- Event Bindings ----------
+  const modeBtn = $('[data-el="mode-btn"]');
+  modeBtn.addEventListener('click', ev => {
+    ev.stopPropagation();
+    const nextMode = snapshot?.mode === 'manual' ? 'auto' : 'manual';
+    if (nextMode === 'auto') resetManualToIdle();
+    onAction({ type: 'set_mode', mode: nextMode });
+  });
+
+  $('[data-el="dex-btn"]').addEventListener('click', ev => {
+    ev.stopPropagation();
+    setDexOpen(true);
+  });
+
+  $('[data-el="loot-btn"]').addEventListener('click', ev => {
+    ev.stopPropagation();
+    openAutoLootLog();
+  });
+
+  $('[data-el="loot-close"]').addEventListener('click', ev => {
+    ev.stopPropagation();
+    setLootOpen(false);
+  });
+
+  $('[data-el="loot-overlay"]').addEventListener('click', ev => {
+    if (ev.target.closest('[data-el="loot-card"]')) return;
+    setLootOpen(false);
+  });
+
+  $('[data-el="dex-back"]').addEventListener('click', ev => {
+    ev.stopPropagation();
+    setDexOpen(false);
+  });
+
+  $('[data-el="mute-btn"]').addEventListener('click', ev => {
+    ev.stopPropagation();
+    muted = !muted;
+    $('[data-el="mute-btn"]').innerHTML = muted ? ICONS.soundOff : ICONS.soundOn;
+    onAction({ type: 'set_muted', muted });
+  });
+
+  stageEl.addEventListener('pointerdown', ev => {
+    if (ev.button !== 0 || dexOpen || lootOpen) return;
+    if (ev.target.closest('button')) return;
+    stageEl.focus({ preventScroll: true });
+    handleStageAction();
+  });
+
+  $('[data-el="detail-sprite-wrap"]').addEventListener('click', ev => {
+    ev.stopPropagation();
+    const rec = selectedFishId && snapshot?.dex?.[selectedFishId];
+    if (rec && rec.shinyCount > 0) {
+      previewShiny = !previewShiny;
+      renderDexDetail();
+    }
+  });
+
+  $('[data-el="detail-close"]').addEventListener('click', ev => {
+    ev.stopPropagation();
+    selectedFishId = null;
+    renderDexGrid();
+    renderDexDetail();
+  });
+
+  // Clicking any blank space in the Encyclopedia overlay collapses the bottom detail panel
+  $('[data-el="dex-overlay"]').addEventListener('click', ev => {
+    if (!selectedFishId) return;
+    if (ev.target.closest('.pf-dex-detail, .pf-dex-card, .pf-chip, .pf-ts-btn')) return;
+    selectedFishId = null;
+    renderDexGrid();
+    renderDexDetail();
+  });
+
+  function onKeyDown(ev) {
+    if (disposed) return;
+    if (lootOpen && ev.code === 'Escape') {
+      ev.preventDefault();
+      setLootOpen(false);
+      return;
+    }
+    if (dexOpen && ev.code === 'Escape' && selectedFishId) {
+      ev.preventDefault();
+      selectedFishId = null;
+      renderDexGrid();
+      renderDexDetail();
+      return;
+    }
+    if (dexOpen || lootOpen) return;
+    if (ev.code !== 'Space') return;
+    if (typeof isFocusedFn === 'function' && !isFocusedFn()) return;
+    if (snapshot?.mode !== 'manual') return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    handleStageAction();
+  }
+  window.addEventListener('keydown', onKeyDown, true);
+
+  // ---------- Main Loop ----------
+  let lastFrame = performance.now();
+  let rafId = 0;
+
+  function frame(now) {
+    if (disposed) return;
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
+    lastFrame = now;
+
+    if (manual.feedbackTimer > 0) {
+      manual.feedbackTimer = Math.max(0, manual.feedbackTimer - dt);
+      if (manual.feedbackTimer === 0 && snapshot?.mode === 'manual') updateTimingUi();
+    }
+
+    if (snapshot?.mode === 'manual' && !dexOpen) {
+      if (manual.phase === 'waiting') {
+        manual.timerMs -= dt * 1000;
+        if (manual.timerMs <= 0) {
+          manual.phase = 'bite';
+          manual.timerMs = 2400;
+          const g = getPondGeom();
+          spawnSplash(g.bobberX, g.bobberY);
+          playSfx('bite');
+        }
+      } else if (manual.phase === 'bite') {
+        manual.timerMs -= dt * 1000;
+        if (manual.timerMs <= 0) resetManualToIdle();
+      } else if (manual.phase === 'reeling') {
+        manual.cursor += manual.dir * manual.speed * dt;
+        if (manual.cursor >= 0.98) { manual.cursor = 0.98; manual.dir = -1; }
+        else if (manual.cursor <= 0.02) { manual.cursor = 0.02; manual.dir = 1; }
+        const trackW = $('[data-el="bar-track"]').clientWidth || 200;
+        $('[data-el="bar-cursor"]').style.transform = `translateX(${(manual.cursor * trackW).toFixed(1)}px)`;
+      }
+    }
+
+    if (!dexOpen) drawScene(dt);
+    rafId = requestAnimationFrame(frame);
+  }
+  rafId = requestAnimationFrame(frame);
+  renderDexFilters();
+
+  function updateModeButton() {
+    const isManual = snapshot?.mode === 'manual';
+    modeBtn.innerHTML = isManual ? ICONS.manual : ICONS.auto;
+    modeBtn.classList.toggle('mode-auto', !isManual);
+    modeBtn.classList.toggle('mode-manual', isManual);
+    modeBtn.title = isManual ? '手动钓鱼（点击切换自动）' : '自动钓鱼（点击切换手动）';
+  }
+
+  function applySnapshot(next) {
+    if (!next || typeof next !== 'object') return;
+    const prevMode = snapshot?.mode;
+    let normalized = next;
+    if (pendingLootClearSeq >= 0) {
+      const nextSeq = Number(next.lastAutoSeq) || 0;
+      const nextInbox = Array.isArray(next.autoInbox) ? next.autoInbox : [];
+      if (nextInbox.length === 0 || nextSeq > pendingLootClearSeq) {
+        pendingLootClearSeq = -1;
+      } else {
+        normalized = { ...next, autoInbox: [] };
+      }
+    }
+    snapshot = normalized;
+    muted = Boolean(normalized.muted);
+
+    $('[data-el="mute-btn"]').innerHTML = muted ? ICONS.soundOff : ICONS.soundOn;
+    updateModeButton();
+    updateLootButton();
+
+    if (prevMode && prevMode !== next.mode) resetManualToIdle();
+
+    if (lastSeenAutoSeq < 0) {
+      lastSeenAutoSeq = Number(next.lastAutoSeq) || 0;
+    } else if (Number(next.lastAutoSeq) > lastSeenAutoSeq && next.lastAutoCatch) {
+      lastSeenAutoSeq = Number(next.lastAutoSeq);
+      if (!dexOpen) triggerFishLeap(next.lastAutoCatch);
+    }
+
+    updateTimingUi();
+
+    if (next.rev !== lastRenderedRev) {
+      lastRenderedRev = next.rev;
+      if (dexOpen) renderDexGrid();
+    }
+  }
+
+  function pauseManual() {
+    if (manual.phase !== 'idle') resetManualToIdle();
+  }
+
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    clearTimeout(toastTimer);
+    if (rafId) cancelAnimationFrame(rafId);
+    try { uiResizeObs?.disconnect(); } catch {}
+    window.removeEventListener('keydown', onKeyDown, true);
+    try { audioCtx?.close?.(); } catch {}
+  }
+
+  return {
+    applySnapshot,
+    pauseManual,
+    dispose,
+  };
+}
