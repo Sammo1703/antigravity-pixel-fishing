@@ -11,7 +11,7 @@
 
 <p align="center">
   <img src="assets/preview-pond.png" alt="Tiny Swords Pixel Pond Fishing" width="48%" />
-  <img src="assets/preview-dex.png" alt="82-Species Pixel Encyclopedia" width="48%" />
+  <img src="assets/preview-dex.png" alt="106-Species Pixel Encyclopedia" width="48%" />
 </p>
 
 ---
@@ -32,9 +32,9 @@
   - **手动垂钓模式**：点击画面或按 `Space` 抛竿，3–8 秒快速咬钩 + 时机判定条小游戏（支持连击与 `PERFECT` 判定），大幅提高稀有度、闪光变体与银/金冠大体型概率。
 - **挂机收获小鱼篓**
   - 自动挂机钓到鱼后，图鉴按钮右侧会出现带计数角标的黄色小鱼篓按钮；点击一次即可查看本次挂机收获列表并自动清空，下次挂机重新记录，不混入旧消息。
-- **82 种像素水生图鉴（鱼类 + 水生萌物）**
-  - 收录 **82 种**手绘 `16×10` 像素生物（普通 21 / 优良 21 / 稀有 18 / 史诗 15 / 传说 7），涵盖经典淡水/海洋鱼类，以及青蛙、草龟、海星、寄居蟹、珍珠贝、池塘小黄鸭、六角恐龙、波士顿龙虾、海兔子、绿海龟、桃花水母、小水獭、斑海豹、蓝环章鱼、鸭嘴兽、蓬莱玄武、机械发条鱼等。
-  - 每种均配有**专属闪光异色配色**、**银冠 / 金冠**超大体型徽章（体型区间前 17% / 前 6%），以及新解锁鱼类的右上角红色 **`NEW`** 角标（点击后自动消失）。
+- **106 种像素水生与海洋图鉴（鱼类 + 水生/海洋萌物）**
+  - 收录 **106 种**手绘 `16×10` 像素生物（普通 24 / 优良 24 / 稀有 25 / 史诗 23 / 传说 10），涵盖经典淡水/海洋鱼类，以及青蛙、草龟、六角恐龙、小黄鸭、海兔子、水獭、斑海豹、帝企鹅幼崽、宽吻海豚、小白鲸、长牙海象、儒艮、雀尾螳螂虾、鹦鹉螺、大王具足虫、小飞象章鱼、叶海龙、独角鲸、座头鲸、蓝龙海神、蓬莱玄武、机械发条鱼等。
+  - 每种均配有**专属闪光异色配色**（稀有度分页展示原色并带金色 `✦` 星标，闪光分页展示异色，详情栏支持直接点击 `切换闪光` 或鱼图对比切换）、**银冠 / 金冠**超大体型徽章（体型区间前 17% / 前 6%），以及新解锁生物的右上角红色 **`NEW`** 角标（点击后自动消失）。
   - 图鉴整页随 `3:2` 窗口严格等比缩放（固定每行 4 列不重排），支持按稀有度 / 闪光筛选，点击空白处或 `Esc` 收起详情抽屉。
 - **内置 8-bit 音效 & 侧边栏面板**
   - Web Audio 实时合成 8-bit 音效（默认静音，可在图鉴右上角一键切换），同时提供 Antigravity 官方 Aux Pane 侧边栏兜底面板。
@@ -75,9 +75,9 @@ A cozy, completely offline 2D pixel fishing mini-game plugin that lives directly
   - **Manual Mode**: Click the pond or press `Space` to cast, quick 3–8s bite wait, and a combo timing-bar minigame (`GOOD` / `PERFECT`) that boosts rarity, shiny odds, and silver/gold size crowns.
 - **Auto-Idle Catch Basket**
   - Whenever auto-fishing reels in catches, a small yellow basket button with a count badge appears next to the Encyclopedia icon. Click once to view everything caught during that idle session and automatically clear it so the next session starts fresh.
-- **82-Species Pixel Encyclopedia (Fish & Aquatic Friends)**
-  - **82 handcrafted `16×10` pixel species** across 5 rarities (21 Common, 21 Uncommon, 18 Rare, 15 Epic, 7 Legendary), featuring classic freshwater/ocean fish plus non-fish favorites like Pond Frog, Reeves Turtle, Starfish, Hermit Crab, Pearl Oyster, Rubber Duck, Axolotl, Boston Lobster, Sea Bunny, Green Sea Turtle, Peach Blossom Jelly, Sea Otter, Spotted Seal, Blue-Ringed Octopus, Platypus, Mystic Xuanwu, and Clockwork Fish.
-  - Every species has a **bespoke shiny color variant**, **Silver / Gold Size Crowns** (top 17% / top 6% of its cm range), and a red **`NEW`** badge on newly unlocked entries that clears once clicked.
+- **106-Species Pixel Encyclopedia (Fish & Ocean Friends)**
+  - **106 handcrafted `16×10` pixel species** across 5 rarities (24 Common, 24 Uncommon, 25 Rare, 23 Epic, 10 Legendary), featuring freshwater/ocean fish plus beloved marine & aquatic creatures including Pond Frog, Axolotl, Rubber Duck, Sea Bunny, Sea Otter, Spotted Seal, Penguin Chick, Bottlenose Dolphin, Beluga Whale, Walrus, Dugong, Peacock Mantis Shrimp, Chambered Nautilus, Giant Isopod, Dumbo Octopus, Leafy Seadragon, Narwhal, Humpback Whale, Blue Glaucus, Mystic Xuanwu, and Clockwork Fish.
+  - Every species has a **bespoke shiny color variant** (normal colors with a golden `✦` badge in rarity tabs, shiny colors in the Shiny tab, plus a clickable shiny toggle pill & sprite in the detail drawer), **Silver / Gold Size Crowns** (top 17% / top 6% of its cm range), and a red **`NEW`** badge on newly unlocked entries that clears once clicked.
   - Scales proportionally as a fixed 4-column layout with the `3:2` window; filter by rarity or shiny, and click any blank area or press `Esc` to collapse the detail drawer.
 - **Procedural 8-bit SFX & Aux Pane Support**
   - Built-in Web Audio 8-bit sound effects (muted by default, toggleable in the Encyclopedia) plus Antigravity's native Aux Pane fallback panel sharing the same persistent save state.

@@ -483,6 +483,12 @@ export const FISHING_UI_CSS = `
 .pf-tag-legendary { background: #ffe07d; color: #4d3000; }
 .pf-tag-new { background: #e04f4f; color: #ffffff; }
 .pf-tag-shiny { background: #ffe066; color: #1c2330; }
+.pf-tag-btn {
+  appearance: none;
+  cursor: pointer;
+  line-height: 1;
+}
+.pf-tag-btn:hover { filter: brightness(1.06); }
 .pf-tag-crown { background: #f5b942; color: #1c2330; }
 .pf-empty { text-align: center; color: #7b664b; padding: 20px 8px; font-size: 11px; }
 .pf-dex-grid::-webkit-scrollbar { width: 5px; }
@@ -1532,8 +1538,8 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
     renderFishToCanvas(detailCtx, fish, { x: 0, y: 0, scale: 3, shiny: showShiny, silhouette: !unlocked });
 
     const tags = [`<span class="pf-tag pf-tag-${fish.rarity}">${r.label}</span>`];
-    if (showShiny) tags.push('<span class="pf-tag pf-tag-shiny">闪光</span>');
-    else if (hasShiny) tags.push('<span class="pf-tag pf-tag-shiny">点图切闪光</span>');
+    if (showShiny) tags.push('<button type="button" class="pf-tag pf-tag-shiny pf-tag-btn" data-el="toggle-shiny" title="点击切换普通形态">闪光</button>');
+    else if (hasShiny) tags.push('<button type="button" class="pf-tag pf-tag-shiny pf-tag-btn" data-el="toggle-shiny" title="点击切换闪光形态">切换闪光</button>');
     if (rec?.crown === 'gold') tags.push('<span class="pf-tag pf-tag-crown">金冠</span>');
     else if (rec?.crown === 'silver') tags.push('<span class="pf-tag pf-tag-crown">银冠</span>');
 
@@ -1550,6 +1556,14 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
         <div class="pf-dex-desc">${fish.desc}</div>
         <div class="pf-dex-kv"><span>×${rec.count}</span><span>最大 ${rec.maxCm}cm</span><span>闪光 ${rec.shinyCount}</span><span>${fish.habitat}</span></div>
       `;
+      const toggleBtn = bodyEl.querySelector('[data-el="toggle-shiny"]');
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', ev => {
+          ev.stopPropagation();
+          previewShiny = !previewShiny;
+          renderDexDetail();
+        });
+      }
     }
   }
 
