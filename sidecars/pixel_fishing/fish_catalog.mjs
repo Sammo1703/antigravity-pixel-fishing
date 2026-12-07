@@ -1202,10 +1202,153 @@ export function createFishCatalog() {
     return { timeOfDay: 'any', timeLabel: '', weather: 'any', weatherLabel: '', hour: 0 };
   }
 
-  function rollFish({ mode = 'auto', qualityBonus = 0 } = {}) {
-    const isManual = mode === 'manual';
+  const DEFAULT_ROD_ID = 'wooden_rod';
 
-    // Step 1: Roll rarity tier
+  const ROD_SHAPE = [
+    '...........bbg..',
+    '.........bbb..l.',
+    '.......bbb....l.',
+    '......bb......l.',
+    '.....bb......aa.',
+    '....bb.......aa.',
+    '...fb........ww.',
+    '..ffr........ww.',
+    '.ffr............',
+    '................',
+  ];
+
+  const ROD_LIST = [
+    {
+      id: 'wooden_rod',
+      name: '原木老竿',
+      en: 'Old Wooden Rod',
+      rarity: 'common',
+      dropWeight: 0,
+      starter: true,
+      perkText: '初始标配，无额外加成',
+      desc: '陪伴小渔夫最久的温润木竿，手感质朴趁手。',
+      colors: { b: '#c88a5b', f: '#784421', r: '#cbd5e1', l: '#f8f4e8', a: '#e04f4f', w: '#f8f4e8', g: '#fde68a' },
+      pond: { rod: '#c88a5b', line: '#f8f4e8', bobTop: '#e04f4f', bobBot: '#f8f4e8', sparkle: '' },
+      stats: {},
+    },
+    {
+      id: 'bamboo_rod',
+      name: '微风竹竿',
+      en: 'Breeze Bamboo Rod',
+      rarity: 'uncommon',
+      dropWeight: 34,
+      starter: false,
+      perkText: '挂机间隔 -12% · 咬钩等待 -12%',
+      desc: '轻盈柔韧的翠绿竹竿，顺着清风甩竿轻快省力。',
+      colors: { b: '#4ade80', f: '#166534', r: '#bbf7d0', l: '#ecfdf5', a: '#14b8a6', w: '#f0fdfa', g: '#fef08a' },
+      pond: { rod: '#52b768', line: '#e6fff7', bobTop: '#14b8a6', bobBot: '#f0fdfa', sparkle: '' },
+      stats: { autoIntervalScale: 0.88, manualWaitScale: 0.88 },
+    },
+    {
+      id: 'carbon_rod',
+      name: '深海碳素竿',
+      en: 'Deep Carbon Rod',
+      rarity: 'rare',
+      dropWeight: 26,
+      starter: false,
+      perkText: '银/金冠大体型概率 +25% · 体型 +5%',
+      desc: '韧性十足的深海蓝灰碳素竿，专克沉甸甸的大体型鱼王。',
+      colors: { b: '#4f73a8', f: '#1e293b', r: '#93c5fd', l: '#e2e8f0', a: '#facc15', w: '#fef9c3', g: '#38bdf8' },
+      pond: { rod: '#4f73a8', line: '#e2e8f0', bobTop: '#facc15', bobBot: '#fef9c3', sparkle: '' },
+      stats: { crownTriggerMult: 1.25, sizeBoost: 0.05 },
+    },
+    {
+      id: 'crystal_rod',
+      name: '星辉水晶竿',
+      en: 'Starlight Crystal Rod',
+      rarity: 'rare',
+      dropWeight: 20,
+      starter: false,
+      perkText: '闪光异色爆率 ×1.6',
+      desc: '剔透冰蓝的水晶鱼竿，折射出的微光总能吸引奇异闪光生物。',
+      colors: { b: '#38bdf8', f: '#1d4ed8', r: '#e0f2fe', l: '#f0f9ff', a: '#c084fc', w: '#faf5ff', g: '#ffffff' },
+      pond: { rod: '#67e8f9', line: '#e0f2fe', bobTop: '#c084fc', bobBot: '#faf5ff', sparkle: '#e0f2fe' },
+      stats: { shinyMult: 1.6 },
+    },
+    {
+      id: 'golden_rod',
+      name: '秘境黄金竿',
+      en: 'Sanctuary Golden Rod',
+      rarity: 'epic',
+      dropWeight: 13,
+      starter: false,
+      perkText: '稀有 +15% · 史诗 +25% · 传说 +35%',
+      desc: '泛着暖金光泽的传奇雕纹钓竿，连深海稀客也忍不住靠近。',
+      colors: { b: '#f5b942', f: '#92400e', r: '#fef08a', l: '#fef9c3', a: '#ef4444', w: '#fef08a', g: '#ffffff' },
+      pond: { rod: '#f5b942', line: '#fef3c7', bobTop: '#ef4444', bobBot: '#fef08a', sparkle: '#fef08a' },
+      stats: { rarityBoost: { rare: 0.15, epic: 0.25, legendary: 0.35 } },
+    },
+    {
+      id: 'astral_rod',
+      name: '星海大师竿',
+      en: 'Astral Master Rod',
+      rarity: 'legendary',
+      dropWeight: 7,
+      starter: false,
+      perkText: '挂机 -10% · 稀有+20% · 闪光 ×1.4 · 体型 +15% · 判定区 +10%',
+      desc: '由星海流光锻造的大师钓竿，全能加持，竿尖常伴星尘微光。',
+      colors: { b: '#8b5cf6', f: '#312e81', r: '#67e8f9', l: '#e0e7ff', a: '#38bdf8', w: '#fde047', g: '#fde047' },
+      pond: { rod: '#8b5cf6', line: '#ddd6fe', bobTop: '#38bdf8', bobBot: '#fde047', sparkle: '#fde047' },
+      stats: {
+        autoIntervalScale: 0.90,
+        manualWaitScale: 0.90,
+        rarityBoost: { rare: 0.20, epic: 0.20, legendary: 0.20 },
+        shinyMult: 1.4,
+        crownTriggerMult: 1.15,
+        sizeBoost: 0.03,
+        zoneWidthMult: 1.10,
+      },
+    },
+  ];
+
+  const ROD_BY_ID = Object.fromEntries(ROD_LIST.map(r => [r.id, r]));
+
+  function getRod(rodId) {
+    return ROD_BY_ID[rodId] || ROD_BY_ID[DEFAULT_ROD_ID];
+  }
+
+  function rollRodDrop({ ownedRods = {}, mode = 'auto', qualityBonus = 0 } = {}) {
+    const unowned = ROD_LIST.filter(r => !r.starter && r.dropWeight > 0 && !ownedRods[r.id]);
+    if (!unowned.length) return null;
+    const isManual = mode === 'manual';
+    const chance = isManual ? (0.045 + Math.max(0, qualityBonus) * 0.02) : 0.022;
+    if (Math.random() >= chance) return null;
+    const totalW = unowned.reduce((s, r) => s + r.dropWeight, 0);
+    let pick = Math.random() * totalW;
+    for (const r of unowned) {
+      pick -= r.dropWeight;
+      if (pick <= 0) return r;
+    }
+    return unowned[0];
+  }
+
+  function renderRodToCanvas(ctx, rod, { x = 0, y = 0, scale = 2, silhouette = false } = {}) {
+    const pal = rod?.colors || ROD_BY_ID[DEFAULT_ROD_ID].colors;
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    for (let r = 0; r < ROD_SHAPE.length; r++) {
+      const line = ROD_SHAPE[r];
+      for (let c = 0; c < line.length; c++) {
+        const ch = line[c];
+        if (ch === '.') continue;
+        ctx.fillStyle = silhouette ? 'rgba(148, 163, 184, 0.28)' : (pal[ch] || pal.b);
+        ctx.fillRect(c * scale, r * scale, scale, scale);
+      }
+    }
+    ctx.restore();
+  }
+
+  function rollFish({ mode = 'auto', qualityBonus = 0, rodId = DEFAULT_ROD_ID } = {}) {
+    const isManual = mode === 'manual';
+    const rod = getRod(rodId);
+    const st = rod.stats || {};
+
+    // Step 1: Roll rarity tier (with optional manual quality & equipped rod bonuses)
     const tierWeights = RARITY_ORDER.map(key => {
       const r = RARITIES[key];
       let w = isManual ? r.manualWeight : r.autoWeight;
@@ -1214,6 +1357,9 @@ export function createFishCatalog() {
         if (key === 'rare') w *= 1 + qualityBonus * 0.15;
         if (key === 'epic') w *= 1 + qualityBonus * 0.35;
         if (key === 'legendary') w *= 1 + qualityBonus * 0.6;
+      }
+      if (st.rarityBoost && st.rarityBoost[key]) {
+        w *= 1 + st.rarityBoost[key];
       }
       return { key, w };
     });
@@ -1232,12 +1378,16 @@ export function createFishCatalog() {
     const pool = FISH_LIST.filter(f => f.rarity === chosenRarity);
     const fish = pool[Math.floor(Math.random() * pool.length)] || FISH_LIST[0];
 
-    // Step 3: Roll size (cm), crown, and shiny
+    // Step 3: Roll size (cm), crown, and shiny (with equipped rod perks)
     let u = (Math.random() + Math.random()) / 2;
     if (isManual) {
       u = Math.min(1, u + 0.10 + qualityBonus * 0.12);
     }
-    if (Math.random() < (isManual ? 0.12 : 0.04)) {
+    if (st.sizeBoost) {
+      u = Math.min(1, u + st.sizeBoost);
+    }
+    const bigTrigger = (isManual ? 0.12 : 0.04) * (st.crownTriggerMult || 1);
+    if (Math.random() < bigTrigger) {
       u = 0.86 + Math.random() * 0.14;
     }
     const cm = Math.max(
@@ -1247,7 +1397,7 @@ export function createFishCatalog() {
     const ratio = (cm - fish.minCm) / Math.max(1, fish.maxCm - fish.minCm);
     const crown = ratio >= 0.94 ? 'gold' : ratio >= 0.83 ? 'silver' : '';
 
-    const shinyRate = isManual ? (0.045 + qualityBonus * 0.035) : 0.015;
+    const shinyRate = (isManual ? (0.045 + qualityBonus * 0.035) : 0.015) * (st.shinyMult || 1);
     const shiny = Math.random() < shinyRate;
 
     return {
@@ -1306,6 +1456,12 @@ export function createFishCatalog() {
     SHAPES,
     FISH_LIST,
     FISH_BY_ID,
+    DEFAULT_ROD_ID,
+    ROD_LIST,
+    ROD_BY_ID,
+    getRod,
+    rollRodDrop,
+    renderRodToCanvas,
     getEnvironment,
     rollFish,
     renderFishToCanvas,

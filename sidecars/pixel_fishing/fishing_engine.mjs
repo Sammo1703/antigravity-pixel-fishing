@@ -17,6 +17,10 @@ const CROWN_RANK = { '': 0, silver: 1, gold: 2 };
 export function createFishingEngine({ stateFile, onChange }) {
   const catalog = createFishCatalog();
 
+  const defaultRods = () => ({
+    [catalog.DEFAULT_ROD_ID]: { unlockedAt: Date.now(), unseen: false },
+  });
+
   const defaults = () => ({
     version: 1,
     mode: 'auto', // 'auto' | 'manual'
@@ -26,6 +30,8 @@ export function createFishingEngine({ stateFile, onChange }) {
     unreadCount: 0,
     unreadRare: false,
     dex: {},
+    rods: defaultRods(),
+    equippedRodId: catalog.DEFAULT_ROD_ID,
     recentCatches: [],
     autoInbox: [],
     stats: {
@@ -66,6 +72,19 @@ export function createFishingEngine({ stateFile, onChange }) {
           };
         }
       }
+      const rods = defaultRods();
+      if (raw.rods && typeof raw.rods === 'object') {
+        for (const [id, entry] of Object.entries(raw.rods)) {
+          if (!catalog.ROD_BY_ID[id] || !entry || typeof entry !== 'object') continue;
+          rods[id] = {
+            unlockedAt: Number(entry.unlockedAt) || Date.now(),
+            unseen: Boolean(entry.unseen),
+          };
+        }
+      }
+      const equippedRodId = raw.equippedRodId && rods[raw.equippedRodId] && catalog.ROD_BY_ID[raw.equippedRodId]
+        ? raw.equippedRodId
+        : catalog.DEFAULT_ROD_ID;
       const recent = Array.isArray(raw.recentCatches)
         ? raw.recentCatches
             .filter(c => c && typeof c === 'object' && catalog.FISH_BY_ID[c.fishId])
@@ -85,6 +104,8 @@ export function createFishingEngine({ stateFile, onChange }) {
         unreadCount: Math.max(0, Math.floor(Number(raw.unreadCount) || 0)),
         unreadRare: Boolean(raw.unreadRare),
         dex,
+        rods,
+        equippedRodId,
         recentCatches: recent,
         autoInbox,
         stats: {
@@ -123,7 +144,7 @@ export function createFishingEngine({ stateFile, onChange }) {
     onChange?.();
   }
 
-  function recordCatch({ fishId, cm, crown, shiny, mode, timeOfDay, weather }) {
+  function recordCatch({ fishId, cm, crown, shiny, mode, timeOfDay, weather, droppedRodId = null }) {
     const fish = catalog.FISH_BY_ID[fishId];
     if (!fish) return null;
     const now = Date.now();
@@ -169,6 +190,12 @@ export function createFishingEngine({ stateFile, onChange }) {
     else state.stats.autoCaught += 1;
     if (isShiny) state.stats.shinyCaught += 1;
 
+    let unlockedRodId = null;
+    if (droppedRodId && catalog.ROD_BY_ID[droppedRodId] && !state.rods[droppedRodId]) {
+      state.rods[droppedRodId] = { unlockedAt: now, unseen: true };
+      unlockedRodId = droppedRodId;
+    }
+
     const env = catalog.getEnvironment(now);
     const entry = {
       id: `${now}-${Math.random().toString(36).slice(2, 7)}`,
@@ -181,6 +208,7 @@ export function createFishingEngine({ stateFile, onChange }) {
       caughtAt: now,
       isNew,
       isRecord,
+      droppedRodId: unlockedRodId,
       timeOfDay: timeOfDay || env.timeOfDay,
       weather: weather || env.weather,
     };
@@ -199,7 +227,7 @@ export function createFishingEngine({ stateFile, onChange }) {
       }
       if (!state.windowOpen) {
         state.unreadCount += 1;
-        if (isNew || isShiny || fish.rarity === 'epic' || fish.rarity === 'legendary') {
+        if (unlockedRodId || isNew || isShiny || fish.rarity === 'epic' || fish.rarity === 'legendary') {
           state.unreadRare = true;
         }
       }
@@ -221,19 +249,25 @@ export function createFishingEngine({ stateFile, onChange }) {
   function scheduleNextAutoCatch() {
     clearAutoTimer();
     if (stopped || state.mode !== 'auto') return;
-    const delayMs = AUTO_MIN_MS + Math.floor(Math.random() * (AUTO_MAX_MS - AUTO_MIN_MS + 1));
+    const rod = catalog.getRod(state.equippedRodId);
+    const scale = rod.stats?.autoIntervalScale || 1;
+    const minMs = Math.round(AUTO_MIN_MS * scale);
+    const maxMs = Math.round(AUTO_MAX_MS * scale);
+    const delayMs = minMs + Math.floor(Math.random() * (maxMs - minMs + 1));
     autoCastStartedAt = Date.now();
     autoNextCatchAt = autoCastStartedAt + delayMs;
     autoTimer = setTimeout(() => {
       autoTimer = null;
       if (stopped || state.mode !== 'auto') return;
-      const rolled = catalog.rollFish({ mode: 'auto', nowMs: Date.now() });
+      const rolled = catalog.rollFish({ mode: 'auto', rodId: state.equippedRodId });
+      const droppedRod = catalog.rollRodDrop({ ownedRods: state.rods, mode: 'auto' });
       recordCatch({
         fishId: rolled.fish.id,
         cm: rolled.cm,
         crown: rolled.crown,
         shiny: rolled.shiny,
         mode: 'auto',
+        droppedRodId: droppedRod ? droppedRod.id : null,
         timeOfDay: rolled.timeOfDay,
         weather: rolled.weather,
       });
@@ -312,6 +346,24 @@ export function createFishingEngine({ stateFile, onChange }) {
         }
         return { ok: true };
       }
+      case 'mark_rod_seen': {
+        const entry = state.rods[action.rodId];
+        if (entry && entry.unseen) {
+          entry.unseen = false;
+          touch();
+        }
+        return { ok: true };
+      }
+      case 'equip_rod': {
+        const rodId = action.rodId;
+        if (catalog.ROD_BY_ID[rodId] && state.rods[rodId] && state.equippedRodId !== rodId) {
+          state.equippedRodId = rodId;
+          if (state.rods[rodId].unseen) state.rods[rodId].unseen = false;
+          if (state.mode === 'auto') scheduleNextAutoCatch();
+          touch();
+        }
+        return { ok: true };
+      }
       case 'record_manual_catch': {
         const entry = recordCatch({
           fishId: action.fishId,
@@ -319,6 +371,7 @@ export function createFishingEngine({ stateFile, onChange }) {
           crown: action.crown,
           shiny: action.shiny,
           mode: 'manual',
+          droppedRodId: action.droppedRodId || null,
           timeOfDay: action.timeOfDay,
           weather: action.weather,
         });
@@ -326,6 +379,8 @@ export function createFishingEngine({ stateFile, onChange }) {
       }
       case 'reset_progress': {
         state.dex = {};
+        state.rods = defaultRods();
+        state.equippedRodId = catalog.DEFAULT_ROD_ID;
         state.recentCatches = [];
         state.autoInbox = [];
         state.unreadCount = 0;
@@ -356,6 +411,8 @@ export function createFishingEngine({ stateFile, onChange }) {
       lastAutoCatch,
       env,
       dex: state.dex,
+      rods: state.rods,
+      equippedRodId: state.equippedRodId,
       recentCatches: state.recentCatches,
       autoInbox: state.autoInbox,
       stats: state.stats,

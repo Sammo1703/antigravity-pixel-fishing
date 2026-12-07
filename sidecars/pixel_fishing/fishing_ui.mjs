@@ -389,6 +389,25 @@ export const FISHING_UI_CSS = `
   background: #fff9e3;
   box-shadow: inset 0 -2px 0 #e6c36e;
 }
+.pf-dex-card.equipped-rod {
+  background: #eef8e6;
+  border-color: #2f7d32;
+  box-shadow: inset 0 -2px 0 #9fd18b;
+}
+.pf-dex-eq-mark {
+  position: absolute;
+  top: 5px;
+  left: 4px;
+  padding: 0 3px;
+  height: 11px;
+  line-height: 11px;
+  border-radius: 3px;
+  background: #2f7d32;
+  color: #ffffff;
+  font-size: 7.5px;
+  font-weight: 800;
+  pointer-events: none;
+}
 .pf-dex-name {
   font-size: 11px;
   font-weight: 700;
@@ -490,6 +509,32 @@ export const FISHING_UI_CSS = `
 }
 .pf-tag-btn:hover { filter: brightness(1.06); }
 .pf-tag-crown { background: #f5b942; color: #1c2330; }
+.pf-tag-easter { background: #fde68a; color: #78350f; }
+.pf-equip-btn {
+  appearance: none;
+  margin-left: auto;
+  padding: 0 8px;
+  height: 18px;
+  border-radius: 4px;
+  border: 1.5px solid #1c2330;
+  background: #488bd4;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.pf-equip-btn:hover { background: #3b7cc4; }
+.pf-equip-btn.active {
+  background: #4ea854;
+  color: #ffffff;
+  cursor: default;
+}
+.pf-rod-perk {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #2f6db5;
+}
 .pf-empty { text-align: center; color: #7b664b; padding: 20px 8px; font-size: 11px; }
 .pf-dex-grid::-webkit-scrollbar { width: 5px; }
 .pf-dex-grid::-webkit-scrollbar-thumb { background: #b59b6d; border-radius: 3px; }
@@ -608,7 +653,11 @@ export const FISHING_UI_CSS = `
 `;
 
 export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction, isFocusedFn }) {
-  const { RARITIES, RARITY_ORDER, FISH_LIST, FISH_BY_ID, rollFish, renderFishToCanvas } = catalog;
+  const {
+    RARITIES, RARITY_ORDER, FISH_LIST, FISH_BY_ID,
+    DEFAULT_ROD_ID, ROD_LIST, ROD_BY_ID, getRod, rollRodDrop, renderRodToCanvas,
+    rollFish, renderFishToCanvas,
+  } = catalog;
 
   // ---------- Load Official Tiny Swords Sprites from Embedded Data URIs ----------
   const imgs = {};
@@ -873,9 +922,17 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
   let lastRenderedRev = -1;
   let dexFilter = 'all';
   let selectedFishId = null;
+  let selectedRodId = null;
   let previewShiny = false;
   let toastTimer = null;
   let disposed = false;
+
+  function getEquippedRod() {
+    return getRod(snapshot?.equippedRodId || DEFAULT_ROD_ID);
+  }
+  function getOwnedRods() {
+    return (snapshot && snapshot.rods) || { [DEFAULT_ROD_ID]: { unlockedAt: 0, unseen: false } };
+  }
 
   const manual = {
     phase: 'idle',
@@ -935,10 +992,12 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
     if (entry.shiny) badges.push('<span class="pf-tag pf-tag-shiny">闪光</span>');
     if (entry.crown === 'gold') badges.push('<span class="pf-tag pf-tag-crown">金冠</span>');
     else if (entry.crown === 'silver') badges.push('<span class="pf-tag pf-tag-crown">银冠</span>');
+    const droppedRod = entry.droppedRodId && ROD_BY_ID[entry.droppedRodId];
+    if (droppedRod) badges.push(`<span class="pf-tag pf-tag-easter">彩蛋·${droppedRod.name}</span>`);
     textEl.innerHTML = `${fish.name} ${badges.join(' ')} <span class="pf-toast-cm">${entry.cm}cm</span>`;
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), droppedRod ? 3800 : 2600);
   }
 
   function triggerFishLeap(entry) {
@@ -958,7 +1017,7 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
     anim.rodBend = 1;
     spawnSplash(g.bobberX, g.bobberY);
     spawnRipple(g.bobberX, g.bobberY, 32);
-    const isBig = fish.rarity === 'epic' || fish.rarity === 'legendary' || entry.shiny;
+    const isBig = Boolean(entry.droppedRodId) || fish.rarity === 'epic' || fish.rarity === 'legendary' || entry.shiny;
     playSfx(isBig ? 'rare' : 'catch');
     showBriefToast(entry);
   }
@@ -979,8 +1038,10 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
   function startManualCast() {
     if (snapshot?.mode !== 'manual') return;
     const g = getPondGeom();
+    const rod = getEquippedRod();
+    const waitScale = rod.stats?.manualWaitScale || 1;
     manual.phase = 'waiting';
-    manual.timerMs = 3000 + Math.random() * 5000;
+    manual.timerMs = (3000 + Math.random() * 5000) * waitScale;
     manual.hookedRoll = null;
     anim.rodBend = 0.5;
     spawnSplash(g.bobberX, g.bobberY);
@@ -991,13 +1052,14 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
 
   function startReeling() {
     const g = getPondGeom();
-    const roll = rollFish({ mode: 'manual', qualityBonus: 0 });
+    const rod = getEquippedRod();
+    const roll = rollFish({ mode: 'manual', qualityBonus: 0, rodId: rod.id });
     const r = RARITIES[roll.fish.rarity];
     manual.hookedRoll = roll;
     manual.phase = 'reeling';
     manual.cursor = 0.08;
     manual.dir = 1;
-    manual.zoneWidth = r.zoneWidth;
+    manual.zoneWidth = Math.min(0.45, r.zoneWidth * (rod.stats?.zoneWidthMult || 1));
     manual.zoneCenter = 0.26 + Math.random() * 0.48;
     manual.speed = r.cursorSpeed;
     manual.progress = 12;
@@ -1063,6 +1125,17 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
         }
       }
       const isNew = !(snapshot?.dex && snapshot.dex[fish.id]);
+      const droppedRod = rollRodDrop({ ownedRods: getOwnedRods(), mode: 'manual', qualityBonus });
+      const droppedRodId = droppedRod ? droppedRod.id : null;
+      if (droppedRodId && snapshot) {
+        snapshot = {
+          ...snapshot,
+          rods: {
+            ...getOwnedRods(),
+            [droppedRodId]: { unlockedAt: Date.now(), unseen: true },
+          },
+        };
+      }
       const localEntry = {
         fishId: fish.id,
         cm,
@@ -1072,8 +1145,9 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
         rarity: fish.rarity,
         caughtAt: Date.now(),
         isNew,
+        droppedRodId,
       };
-      onAction({ type: 'record_manual_catch', fishId: fish.id, cm, crown, shiny });
+      onAction({ type: 'record_manual_catch', fishId: fish.id, cm, crown, shiny, droppedRodId });
       manual.phase = 'idle';
       manual.hookedRoll = null;
       triggerFishLeap(localEntry);
@@ -1367,7 +1441,9 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
       ctx.drawImage(imgs.pawnIdle, f * 192, 0, 192, 192, Math.round(g.pawnX - 74), Math.round(g.pawnY - 76), 148, 148);
     }
 
-    // 7. Chunky Tiny Swords Fishing Rod, Line & Bobber (casting from the platform down into the pond!)
+    // 7. Chunky Tiny Swords Fishing Rod, Line & Bobber (styled by currently equipped rod!)
+    const equippedRod = getEquippedRod();
+    const pondStyle = equippedRod.pond || {};
     anim.rodBend = Math.max(0, anim.rodBend - dt * 1.8);
     const isBiting = (snapshot?.mode === 'manual' && (manual.phase === 'bite' || manual.phase === 'reeling')) || anim.leapingFish;
     const bend = isBiting ? 9 + Math.sin(t * 18) * 3 : anim.rodBend * 10;
@@ -1387,13 +1463,20 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
     ctx.moveTo(handX, handY);
     ctx.quadraticCurveTo(rodCtrlX, rodCtrlY, rodTipX, rodTipY);
     ctx.stroke();
-    // Warm wood rod core
-    ctx.strokeStyle = '#c88a5b';
+    // Equipped rod shaft core color
+    ctx.strokeStyle = pondStyle.rod || '#c88a5b';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(handX, handY);
     ctx.quadraticCurveTo(rodCtrlX, rodCtrlY, rodTipX, rodTipY);
     ctx.stroke();
+
+    // Subtle twinkling pixel star glint at the rod tip for crystal / golden / astral rods
+    if (pondStyle.sparkle && Math.sin(t * 5.2) > 0.1) {
+      ctx.fillStyle = pondStyle.sparkle;
+      ctx.fillRect(rodTipX - 1, rodTipY - 5, 2, 2);
+      ctx.fillRect(rodTipX + 2, rodTipY - 2, 2, 2);
+    }
 
     const lineInWater = snapshot?.mode === 'auto' || manual.phase === 'waiting' || manual.phase === 'bite' || manual.phase === 'reeling';
     const bobX = Math.round(g.bobberX + (manual.phase === 'reeling' ? Math.sin(t * 16) * 5 : Math.sin(t * 1.5) * 2));
@@ -1401,23 +1484,23 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
     const bobY = Math.round(g.bobberY + bobDip);
 
     if (lineInWater && !anim.leapingFish) {
-      // Crisp cream-white fishing line
+      // Crisp fishing line matched to equipped rod
       const sag = manual.phase === 'reeling' ? 4 : 14;
-      ctx.strokeStyle = '#f8f4e8';
+      ctx.strokeStyle = pondStyle.line || '#f8f4e8';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(rodTipX, rodTipY);
       ctx.quadraticCurveTo((rodTipX + bobX) * 0.5, (rodTipY + bobY) * 0.5 + sag, bobX, bobY - 5);
       ctx.stroke();
 
-      // Chunky Tiny Swords-outlined Red & White Bobber
+      // Chunky Tiny Swords-outlined Bobber matched to equipped rod
       ctx.fillStyle = '#1c2330';
       ctx.fillRect(bobX - 5, bobY - 6, 10, 11);
-      ctx.fillStyle = '#e04f4f';
+      ctx.fillStyle = pondStyle.bobTop || '#e04f4f';
       ctx.fillRect(bobX - 3, bobY - 4, 6, 4);
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(bobX + 1, bobY - 4, 2, 2);
-      ctx.fillStyle = '#f8f4e8';
+      ctx.fillStyle = pondStyle.bobBot || '#f8f4e8';
       ctx.fillRect(bobX - 3, bobY, 6, 3);
       // Waterline highlight flanking bobber
       ctx.fillStyle = '#dcfaf6';
@@ -1502,6 +1585,7 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
       { key: 'all', label: '全部' },
       ...RARITY_ORDER.map(k => ({ key: k, label: RARITIES[k].label })),
       { key: 'shiny', label: '闪光' },
+      { key: 'easter', label: '彩蛋' },
     ];
     el.innerHTML = items
       .map(it => `<button type="button" class="pf-chip ${dexFilter === it.key ? 'active' : ''}" data-filter="${it.key}">${it.label}</button>`)
@@ -1511,6 +1595,7 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
         ev.stopPropagation();
         dexFilter = btn.dataset.filter;
         selectedFishId = null;
+        selectedRodId = null;
         renderDexFilters();
         renderDexGrid();
       });
@@ -1520,6 +1605,58 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
   function renderDexDetail() {
     const detailEl = $('[data-el="dex-detail"]');
     const gridEl = $('[data-el="dex-grid"]');
+    const bodyEl = $('[data-el="detail-body"]');
+
+    if (dexFilter === 'easter') {
+      if (!selectedRodId || !ROD_BY_ID[selectedRodId]) {
+        detailEl.classList.remove('show');
+        gridEl.classList.remove('has-detail');
+        return;
+      }
+      const rod = ROD_BY_ID[selectedRodId];
+      const owned = getOwnedRods();
+      const unlocked = Boolean(rod.starter || owned[rod.id]);
+      const equipped = getEquippedRod().id === rod.id;
+      const r = RARITIES[rod.rarity];
+
+      detailEl.classList.add('show');
+      gridEl.classList.add('has-detail');
+      detailCtx.clearRect(0, 0, 48, 30);
+      renderRodToCanvas(detailCtx, rod, { x: 0, y: 0, scale: 3, silhouette: !unlocked });
+
+      const tags = [
+        `<span class="pf-tag pf-tag-${rod.rarity}">${r.label}</span>`,
+        '<span class="pf-tag pf-tag-easter">彩蛋鱼竿</span>',
+      ];
+      if (!unlocked) {
+        bodyEl.innerHTML = `
+          <div class="pf-dex-detail-top"><strong>未获得</strong>${tags.join('')}</div>
+          <div class="pf-dex-desc">自动挂机或手动钓鱼时均有几率意外钓起该彩蛋鱼竿。</div>
+          <div class="pf-rod-perk">效果：${rod.perkText}</div>
+        `;
+      } else {
+        const btnHtml = equipped
+          ? '<button type="button" class="pf-equip-btn active" disabled>使用中</button>'
+          : '<button type="button" class="pf-equip-btn" data-el="equip-rod-btn">装备</button>';
+        bodyEl.innerHTML = `
+          <div class="pf-dex-detail-top"><strong>${rod.name}</strong>${tags.join('')}${btnHtml}</div>
+          <div class="pf-dex-desc">${rod.desc}</div>
+          <div class="pf-rod-perk">${rod.perkText}</div>
+        `;
+        const eqBtn = bodyEl.querySelector('[data-el="equip-rod-btn"]');
+        if (eqBtn) {
+          eqBtn.addEventListener('click', ev => {
+            ev.stopPropagation();
+            if (snapshot) snapshot = { ...snapshot, equippedRodId: rod.id };
+            onAction({ type: 'equip_rod', rodId: rod.id });
+            renderDexGrid();
+            renderDexDetail();
+          });
+        }
+      }
+      return;
+    }
+
     if (!selectedFishId || !FISH_BY_ID[selectedFishId]) {
       detailEl.classList.remove('show');
       gridEl.classList.remove('has-detail');
@@ -1543,7 +1680,6 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
     if (rec?.crown === 'gold') tags.push('<span class="pf-tag pf-tag-crown">金冠</span>');
     else if (rec?.crown === 'silver') tags.push('<span class="pf-tag pf-tag-crown">银冠</span>');
 
-    const bodyEl = $('[data-el="detail-body"]');
     if (!unlocked) {
       bodyEl.innerHTML = `
         <div class="pf-dex-detail-top"><strong>未收录</strong>${tags.join('')}</div>
@@ -1568,6 +1704,84 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
   }
 
   function renderDexGrid() {
+    const grid = $('[data-el="dex-grid"]');
+    grid.innerHTML = '';
+
+    if (dexFilter === 'easter') {
+      const owned = getOwnedRods();
+      const equippedId = getEquippedRod().id;
+      const unlockedRods = ROD_LIST.filter(r => r.starter || owned[r.id]).length;
+      $('[data-el="dex-stat"]').textContent = `彩蛋 ${unlockedRods}/${ROD_LIST.length}`;
+
+      const frag = document.createDocumentFragment();
+      for (const rod of ROD_LIST) {
+        const rec = owned[rod.id] || null;
+        const unlocked = Boolean(rod.starter || rec);
+        const isEquipped = equippedId === rod.id;
+        const r = RARITIES[rod.rarity];
+
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `pf-dex-card${unlocked ? '' : ' locked'}${isEquipped ? ' equipped-rod' : ''}${selectedRodId === rod.id ? ' selected' : ''}`;
+
+        const bar = document.createElement('span');
+        bar.className = `pf-dex-bar ${rod.rarity}`;
+        bar.setAttribute('aria-hidden', 'true');
+        card.appendChild(bar);
+
+        if (isEquipped) {
+          const eq = document.createElement('span');
+          eq.className = 'pf-dex-eq-mark';
+          eq.textContent = '使用中';
+          card.appendChild(eq);
+        }
+        if (unlocked && rec && rec.unseen) {
+          const nb = document.createElement('span');
+          nb.className = 'pf-dex-new';
+          nb.textContent = 'NEW';
+          card.appendChild(nb);
+        }
+
+        const cv = document.createElement('canvas');
+        cv.width = 32;
+        cv.height = 20;
+        cv.setAttribute('aria-hidden', 'true');
+        const c2 = cv.getContext('2d');
+        c2.imageSmoothingEnabled = false;
+        renderRodToCanvas(c2, rod, { x: 0, y: 0, scale: 2, silhouette: !unlocked });
+        card.appendChild(cv);
+
+        const nm = document.createElement('span');
+        nm.className = 'pf-dex-name';
+        nm.textContent = unlocked ? rod.name : '???';
+        card.appendChild(nm);
+
+        const mt = document.createElement('span');
+        mt.className = 'pf-dex-meta';
+        mt.textContent = isEquipped ? '已装备' : unlocked ? '点开装备' : r.label;
+        card.appendChild(mt);
+
+        card.addEventListener('click', ev => {
+          ev.stopPropagation();
+          if (rec && rec.unseen) {
+            rec.unseen = false;
+            onAction({ type: 'mark_rod_seen', rodId: rod.id });
+          }
+          if (selectedRodId === rod.id) {
+            selectedRodId = null;
+          } else {
+            selectedRodId = rod.id;
+          }
+          renderDexGrid();
+          renderDexDetail();
+        });
+        frag.appendChild(card);
+      }
+      grid.appendChild(frag);
+      renderDexDetail();
+      return;
+    }
+
     const dex = snapshot?.dex || {};
     const total = FISH_LIST.length;
     const unlockedCount = Object.keys(dex).length;
@@ -1580,8 +1794,6 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
       return f.rarity === dexFilter;
     });
 
-    const grid = $('[data-el="dex-grid"]');
-    grid.innerHTML = '';
     if (!filtered.length) {
       grid.innerHTML = '<div class="pf-empty" style="grid-column:1/-1">暂无匹配鱼种</div>';
       return;
@@ -1700,6 +1912,27 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
 
     const frag = document.createDocumentFragment();
     for (const entry of items) {
+      const droppedRod = entry.droppedRodId && ROD_BY_ID[entry.droppedRodId];
+      if (droppedRod) {
+        const rRod = RARITIES[droppedRod.rarity];
+        const rRow = document.createElement('div');
+        rRow.className = 'pf-loot-row';
+        const rThumb = document.createElement('div');
+        rThumb.className = 'pf-loot-thumb';
+        const rCv = document.createElement('canvas');
+        rCv.width = 32;
+        rCv.height = 20;
+        const rC2 = rCv.getContext('2d');
+        rC2.imageSmoothingEnabled = false;
+        renderRodToCanvas(rC2, droppedRod, { x: 0, y: 0, scale: 2 });
+        rThumb.appendChild(rCv);
+        rRow.appendChild(rThumb);
+        const rInfo = document.createElement('div');
+        rInfo.className = 'pf-loot-info';
+        rInfo.innerHTML = `<span class="pf-loot-name">${droppedRod.name}</span><span class="pf-tag pf-tag-${droppedRod.rarity}">${rRod.label}</span><span class="pf-tag pf-tag-easter">彩蛋鱼竿</span><span class="pf-tag pf-tag-new">NEW</span>`;
+        rRow.appendChild(rInfo);
+        frag.appendChild(rRow);
+      }
       const fish = FISH_BY_ID[entry.fishId];
       if (!fish) continue;
       const r = RARITIES[fish.rarity];
@@ -1788,6 +2021,7 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
 
   $('[data-el="detail-sprite-wrap"]').addEventListener('click', ev => {
     ev.stopPropagation();
+    if (dexFilter === 'easter') return;
     const rec = selectedFishId && snapshot?.dex?.[selectedFishId];
     if (rec && rec.shinyCount > 0) {
       previewShiny = !previewShiny;
@@ -1798,15 +2032,17 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
   $('[data-el="detail-close"]').addEventListener('click', ev => {
     ev.stopPropagation();
     selectedFishId = null;
+    selectedRodId = null;
     renderDexGrid();
     renderDexDetail();
   });
 
   // Clicking any blank space in the Encyclopedia overlay collapses the bottom detail panel
   $('[data-el="dex-overlay"]').addEventListener('click', ev => {
-    if (!selectedFishId) return;
+    if (!selectedFishId && !selectedRodId) return;
     if (ev.target.closest('.pf-dex-detail, .pf-dex-card, .pf-chip, .pf-ts-btn')) return;
     selectedFishId = null;
+    selectedRodId = null;
     renderDexGrid();
     renderDexDetail();
   });
@@ -1818,9 +2054,10 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
       setLootOpen(false);
       return;
     }
-    if (dexOpen && ev.code === 'Escape' && selectedFishId) {
+    if (dexOpen && ev.code === 'Escape' && (selectedFishId || selectedRodId)) {
       ev.preventDefault();
       selectedFishId = null;
+      selectedRodId = null;
       renderDexGrid();
       renderDexDetail();
       return;

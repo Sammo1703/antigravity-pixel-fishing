@@ -36,6 +36,9 @@
   - 收录 **106 种**手绘 `16×10` 像素生物（普通 24 / 优良 24 / 稀有 25 / 史诗 23 / 传说 10），涵盖经典淡水/海洋鱼类，以及青蛙、草龟、六角恐龙、小黄鸭、海兔子、水獭、斑海豹、帝企鹅幼崽、宽吻海豚、小白鲸、长牙海象、儒艮、雀尾螳螂虾、鹦鹉螺、大王具足虫、小飞象章鱼、叶海龙、独角鲸、座头鲸、蓝龙海神、蓬莱玄武、机械发条鱼等。
   - 每种均配有**专属闪光异色配色**（稀有度分页展示原色并带金色 `✦` 星标，闪光分页展示异色，详情栏支持直接点击 `切换闪光` 或鱼图对比切换）、**银冠 / 金冠**超大体型徽章（体型区间前 17% / 前 6%），以及新解锁生物的右上角红色 **`NEW`** 角标（点击后自动消失）。
   - 图鉴整页随 `3:2` 窗口严格等比缩放（固定每行 4 列不重排），支持按稀有度 / 闪光筛选，点击空白处或 `Esc` 收起详情抽屉。
+- **彩蛋鱼竿 & 属性加成（图鉴「彩蛋」分类）**
+  - 钓鱼过程中（自动挂机与手动垂钓均有几率）可意外钓起 **5 款彩蛋鱼竿**（连同初始**原木老竿**共 6 款）：**微风竹竿**（挂机/咬钩提速）、**深海碳素竿**（大体型银/金冠加成）、**星辉水晶竿**（闪光异色爆率 ×1.6）、**秘境黄金竿**（稀有/史诗/传说权重加成）、**星海大师竿**（全属性小幅加成）。
+  - 在图鉴顶部 **`彩蛋`** 分类中可随时查看并一键切换装备，池塘里小渔夫手上的鱼竿颜色、鱼线、浮漂配色与竿尖星光会实时同步变化。
 - **内置 8-bit 音效 & 侧边栏面板**
   - Web Audio 实时合成 8-bit 音效（默认静音，可在图鉴右上角一键切换），同时提供 Antigravity 官方 Aux Pane 侧边栏兜底面板。
 
@@ -79,6 +82,9 @@ A cozy, completely offline 2D pixel fishing mini-game plugin that lives directly
   - **106 handcrafted `16×10` pixel species** across 5 rarities (24 Common, 24 Uncommon, 25 Rare, 23 Epic, 10 Legendary), featuring freshwater/ocean fish plus beloved marine & aquatic creatures including Pond Frog, Axolotl, Rubber Duck, Sea Bunny, Sea Otter, Spotted Seal, Penguin Chick, Bottlenose Dolphin, Beluga Whale, Walrus, Dugong, Peacock Mantis Shrimp, Chambered Nautilus, Giant Isopod, Dumbo Octopus, Leafy Seadragon, Narwhal, Humpback Whale, Blue Glaucus, Mystic Xuanwu, and Clockwork Fish.
   - Every species has a **bespoke shiny color variant** (normal colors with a golden `✦` badge in rarity tabs, shiny colors in the Shiny tab, plus a clickable shiny toggle pill & sprite in the detail drawer), **Silver / Gold Size Crowns** (top 17% / top 6% of its cm range), and a red **`NEW`** badge on newly unlocked entries that clears once clicked.
   - Scales proportionally as a fixed 4-column layout with the `3:2` window; filter by rarity or shiny, and click any blank area or press `Esc` to collapse the detail drawer.
+- **Easter-Egg Fishing Rods & Perks (Encyclopedia "彩蛋" Tab)**
+  - Fishing (both auto-idle and manual) has a random chance to reel in **5 collectible Easter-Egg rods** (6 total with the starter **Old Wooden Rod**): **Breeze Bamboo Rod** (faster idle/bite), **Deep Carbon Rod** (boosted silver/gold crowns & size), **Starlight Crystal Rod** (1.6× shiny odds), **Sanctuary Golden Rod** (higher rare/epic/legendary odds), and **Astral Master Rod** (all-around perks).
+  - Switch equipped rods anytime inside the Encyclopedia's **`彩蛋`** tab — the rod color, fishing line, bobber palette, and rod-tip starlight update live on the pond.
 - **Procedural 8-bit SFX & Aux Pane Support**
   - Built-in Web Audio 8-bit sound effects (muted by default, toggleable in the Encyclopedia) plus Antigravity's native Aux Pane fallback panel sharing the same persistent save state.
 
