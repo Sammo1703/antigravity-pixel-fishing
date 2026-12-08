@@ -1958,7 +1958,6 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
     const dex = snapshot?.dex || {};
     const total = FISH_LIST.length;
     const unlockedCount = Object.keys(dex).length;
-    $('[data-el="dex-stat"]').textContent = `${unlockedCount}/${total}`;
 
     const filtered = FISH_LIST.filter(f => {
       const rec = dex[f.id];
@@ -1966,6 +1965,17 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
       if (dexFilter === 'shiny') return Boolean(rec && rec.shinyCount > 0);
       return f.rarity === dexFilter;
     });
+
+    const statEl = $('[data-el="dex-stat"]');
+    if (dexFilter === 'all') {
+      statEl.textContent = `全部 ${unlockedCount}/${total}`;
+    } else if (dexFilter === 'shiny') {
+      statEl.textContent = `闪光 ${filtered.length}/${total}`;
+    } else {
+      const rarityLabel = RARITIES[dexFilter]?.label || dexFilter;
+      const rarityUnlocked = filtered.filter(f => Boolean(dex[f.id])).length;
+      statEl.textContent = `${rarityLabel} ${rarityUnlocked}/${filtered.length}`;
+    }
 
     if (!filtered.length) {
       grid.innerHTML = '<div class="pf-empty" style="grid-column:1/-1">暂无匹配鱼种</div>';

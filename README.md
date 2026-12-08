@@ -11,7 +11,7 @@
 
 <p align="center">
   <img src="assets/preview-pond.png" alt="Tiny Swords Pixel Pond Fishing" width="48%" />
-  <img src="assets/preview-dex.png" alt="106-Species Pixel Encyclopedia" width="48%" />
+  <img src="assets/preview-dex.png" alt="160-Species Pixel Encyclopedia" width="48%" />
 </p>
 
 ---
@@ -32,10 +32,10 @@
   - **手动垂钓模式**：点击画面或按 `Space` 抛竿，3–8 秒快速咬钩 + 时机判定条小游戏（支持连击与 `PERFECT` 判定），大幅提高稀有度、闪光变体与银/金冠大体型概率。
 - **挂机收获小鱼篓**
   - 自动挂机钓到鱼后，图鉴按钮右侧会出现带计数角标的黄色小鱼篓按钮；点击一次即可查看本次挂机收获列表并自动清空，下次挂机重新记录，不混入旧消息。
-- **106 种像素水生与海洋图鉴（鱼类 + 水生/海洋萌物）**
-  - 收录 **106 种**手绘 `16×10` 像素生物（普通 24 / 优良 24 / 稀有 25 / 史诗 23 / 传说 10），涵盖经典淡水/海洋鱼类，以及青蛙、草龟、六角恐龙、小黄鸭、海兔子、水獭、斑海豹、帝企鹅幼崽、宽吻海豚、小白鲸、长牙海象、儒艮、雀尾螳螂虾、鹦鹉螺、大王具足虫、小飞象章鱼、叶海龙、独角鲸、座头鲸、蓝龙海神、蓬莱玄武、机械发条鱼等。
+- **160 种像素水生与海洋图鉴（110 套手绘独立像素轮廓）**
+  - 收录 **160 种**手绘 `16×10` 像素生物（普通 36 / 优良 37 / 稀有 37 / 史诗 34 / 传说 16），涵盖经典淡水/海洋鱼类，以及海葵、招潮蟹、弹涂鱼、镰鱼、刺河豚、长角牛角鱼、躄鱼、圣诞树管虫、鬼头刀、锯鳐、长尾鲨、高脚蜘蛛蟹、海鹦、褐鹈鹕、哥布林鲨、管眼鱼、水滴鱼、吸血鬼乌贼、雪人蟹、僧帽水母、彩虹栉水母、抹香鲸、蓝鲸、巨齿鲨、北海小克拉肯、深渊海蛇、潮汐珠龙、玻璃章鱼、六角恐龙、小水獭、斑海豹、帝企鹅幼崽、宽吻海豚、小白鲸、独角鲸、座头鲸、蓝龙海神等。
   - 每种均配有**专属闪光异色配色**（稀有度分页展示原色并带金色 `✦` 星标，闪光分页展示异色，详情栏支持直接点击 `切换闪光` 或鱼图对比切换）、**银冠 / 金冠**超大体型徽章（体型区间前 17% / 前 6%），以及新解锁生物的右上角红色 **`NEW`** 角标（点击后自动消失）。
-  - 图鉴整页随 `3:2` 窗口严格等比缩放（固定每行 4 列不重排），支持按稀有度 / 闪光筛选，点击空白处或 `Esc` 收起详情抽屉。
+  - 图鉴整页随 `3:2` 窗口严格等比缩放（固定每行 4 列不重排），支持按稀有度 / 闪光 / 彩蛋筛选并实时显示各分类解锁进度（如 `传说 5/16`、`彩蛋 6/6`），点击空白处或 `Esc` 收起详情抽屉。
 - **彩蛋鱼竿 & 属性加成（图鉴「彩蛋」分类）**
   - 钓鱼过程中（自动挂机与手动垂钓均有几率）可意外钓起 **5 款彩蛋鱼竿**（连同初始**原木老竿**共 6 款）：**微风竹竿**（挂机/咬钩提速）、**深海碳素竿**（大体型银/金冠加成）、**星辉水晶竿**（闪光异色爆率 ×1.6）、**秘境黄金竿**（稀有/史诗/传说权重加成）、**星海大师竿**（全属性小幅加成）。
   - 在图鉴顶部 **`彩蛋`** 分类中可随时查看并一键切换装备，池塘里小渔夫手上的像素鱼竿握把、绕线轮、渐变竿身、导环、鱼线与专属造型浮漂都会实时同步变化。
@@ -78,10 +78,10 @@ A cozy, completely offline 2D pixel fishing mini-game plugin that lives directly
   - **Manual Mode**: Click the pond or press `Space` to cast, quick 3–8s bite wait, and a combo timing-bar minigame (`GOOD` / `PERFECT`) that boosts rarity, shiny odds, and silver/gold size crowns.
 - **Auto-Idle Catch Basket**
   - Whenever auto-fishing reels in catches, a small yellow basket button with a count badge appears next to the Encyclopedia icon. Click once to view everything caught during that idle session and automatically clear it so the next session starts fresh.
-- **106-Species Pixel Encyclopedia (Fish & Ocean Friends)**
-  - **106 handcrafted `16×10` pixel species** across 5 rarities (24 Common, 24 Uncommon, 25 Rare, 23 Epic, 10 Legendary), featuring freshwater/ocean fish plus beloved marine & aquatic creatures including Pond Frog, Axolotl, Rubber Duck, Sea Bunny, Sea Otter, Spotted Seal, Penguin Chick, Bottlenose Dolphin, Beluga Whale, Walrus, Dugong, Peacock Mantis Shrimp, Chambered Nautilus, Giant Isopod, Dumbo Octopus, Leafy Seadragon, Narwhal, Humpback Whale, Blue Glaucus, Mystic Xuanwu, and Clockwork Fish.
+- **160-Species Pixel Encyclopedia (110 Handcrafted Unique Silhouettes)**
+  - **160 handcrafted `16×10` pixel species** across 5 rarities (36 Common, 37 Uncommon, 37 Rare, 34 Epic, 16 Legendary), featuring freshwater/ocean fish plus beloved marine & deep-sea creatures including Sea Anemone, Fiddler Crab, Mudskipper, Moorish Idol, Porcupinefish, Longhorn Cowfish, Frogfish, Christmas Tree Worm, Mahi-Mahi, Sawfish, Thresher Shark, Japanese Spider Crab, Puffin, Pelican, Goblin Shark, Barreleye, Blobfish, Vampire Squid, Yeti Crab, Portuguese Man o' War, Rainbow Comb Jelly, Sperm Whale, Blue Whale, Megalodon, Nordic Kraken, Abyssal Leviathan, Tidal Pearl Dragon, Glass Octopus, Axolotl, Sea Otter, Spotted Seal, Penguin Chick, Bottlenose Dolphin, Narwhal, Humpback Whale, and Blue Glaucus.
   - Every species has a **bespoke shiny color variant** (normal colors with a golden `✦` badge in rarity tabs, shiny colors in the Shiny tab, plus a clickable shiny toggle pill & sprite in the detail drawer), **Silver / Gold Size Crowns** (top 17% / top 6% of its cm range), and a red **`NEW`** badge on newly unlocked entries that clears once clicked.
-  - Scales proportionally as a fixed 4-column layout with the `3:2` window; filter by rarity or shiny, and click any blank area or press `Esc` to collapse the detail drawer.
+  - Scales proportionally as a fixed 4-column layout with the `3:2` window, showing unified per-category completion stats (e.g. `传说 5/16`, `彩蛋 6/6`); click any blank area or press `Esc` to collapse the detail drawer.
 - **Easter-Egg Fishing Rods & Perks (Encyclopedia "彩蛋" Tab)**
   - Fishing (both auto-idle and manual) has a random chance to reel in **5 collectible Easter-Egg rods** (6 total with the starter **Old Wooden Rod**): **Breeze Bamboo Rod** (faster idle/bite), **Deep Carbon Rod** (boosted silver/gold crowns & size), **Starlight Crystal Rod** (1.6× shiny odds), **Sanctuary Golden Rod** (higher rare/epic/legendary odds), and **Astral Master Rod** (all-around perks).
   - Switch equipped rods anytime inside the Encyclopedia's **`彩蛋`** tab — the `2px` pixel-art rod grip, reel, multi-tone shaft, guide rings, fishing line, and custom-shaped bobber update live on the pond.
