@@ -10,7 +10,7 @@ export function createFishCatalog() {
       color: '#cbd5e1',
       bg: 'rgba(148, 163, 184, 0.18)',
       border: 'rgba(203, 213, 225, 0.35)',
-      autoWeight: 54,
+      autoWeight: 30,
       manualWeight: 30,
       hitsNeeded: 3,
       zoneWidth: 0.30,
@@ -23,7 +23,7 @@ export function createFishCatalog() {
       color: '#6ee7b7',
       bg: 'rgba(52, 211, 153, 0.16)',
       border: 'rgba(110, 231, 183, 0.42)',
-      autoWeight: 26,
+      autoWeight: 29,
       manualWeight: 29,
       hitsNeeded: 3,
       zoneWidth: 0.25,
@@ -36,7 +36,7 @@ export function createFishCatalog() {
       color: '#60a5fa',
       bg: 'rgba(59, 130, 246, 0.18)',
       border: 'rgba(96, 165, 250, 0.48)',
-      autoWeight: 13,
+      autoWeight: 22,
       manualWeight: 22,
       hitsNeeded: 4,
       zoneWidth: 0.21,
@@ -49,7 +49,7 @@ export function createFishCatalog() {
       color: '#c084fc',
       bg: 'rgba(168, 85, 247, 0.20)',
       border: 'rgba(192, 132, 252, 0.52)',
-      autoWeight: 5.5,
+      autoWeight: 13,
       manualWeight: 13,
       hitsNeeded: 4,
       zoneWidth: 0.17,
@@ -62,7 +62,7 @@ export function createFishCatalog() {
       color: '#fbbf24',
       bg: 'rgba(245, 158, 11, 0.22)',
       border: 'rgba(251, 191, 36, 0.62)',
-      autoWeight: 1.5,
+      autoWeight: 6,
       manualWeight: 6,
       hitsNeeded: 5,
       zoneWidth: 0.145,
@@ -2181,7 +2181,7 @@ export function createFishCatalog() {
     const unowned = ROD_LIST.filter(r => !r.starter && r.dropWeight > 0 && !ownedRods[r.id]);
     if (!unowned.length) return null;
     const isManual = mode === 'manual';
-    const chance = isManual ? (0.045 + Math.max(0, qualityBonus) * 0.02) : 0.022;
+    const chance = 0.045 + (isManual ? Math.max(0, qualityBonus) * 0.02 : 0);
     if (Math.random() >= chance) return null;
     const totalW = unowned.reduce((s, r) => s + r.dropWeight, 0);
     let pick = Math.random() * totalW;
@@ -2243,15 +2243,13 @@ export function createFishCatalog() {
     const pool = FISH_LIST.filter(f => f.rarity === chosenRarity);
     const fish = pool[Math.floor(Math.random() * pool.length)] || FISH_LIST[0];
 
-    // Step 3: Roll size (cm), crown, and shiny (with equipped rod perks)
+    // Step 3: Roll size (cm), crown, and shiny (auto & manual share the same base rates + rod perks)
     let u = (Math.random() + Math.random()) / 2;
-    if (isManual) {
-      u = Math.min(1, u + 0.10 + qualityBonus * 0.12);
-    }
+    u = Math.min(1, u + 0.10 + (isManual ? qualityBonus * 0.12 : 0));
     if (st.sizeBoost) {
       u = Math.min(1, u + st.sizeBoost);
     }
-    const bigTrigger = (isManual ? 0.12 : 0.04) * (st.crownTriggerMult || 1);
+    const bigTrigger = 0.12 * (st.crownTriggerMult || 1);
     if (Math.random() < bigTrigger) {
       u = 0.86 + Math.random() * 0.14;
     }
@@ -2262,7 +2260,7 @@ export function createFishCatalog() {
     const ratio = (cm - fish.minCm) / Math.max(1, fish.maxCm - fish.minCm);
     const crown = ratio >= 0.94 ? 'gold' : ratio >= 0.83 ? 'silver' : '';
 
-    const shinyRate = (isManual ? (0.045 + qualityBonus * 0.035) : 0.015) * (st.shinyMult || 1);
+    const shinyRate = (0.045 + (isManual ? qualityBonus * 0.035 : 0)) * (st.shinyMult || 1);
     const shiny = Math.random() < shinyRate;
 
     return {
@@ -2315,6 +2313,391 @@ export function createFishCatalog() {
     ctx.restore();
   }
 
+  // ---------- 13 Achievement Badges (8 Ecological Sets + 5 Hidden Easter Eggs) ----------
+  const BADGE_SHAPES = {
+    seafood_feast: [
+      '....g..g....',
+      '..g......g..',
+      '.aa......aa.',
+      '..abbbbbba..',
+      '..bbebbbeb..',
+      '..bbbbbbbb..',
+      '.abbbbbbbba.',
+      '..a.a..a.a..',
+      '.llllllllll.',
+      '..ffffffff..',
+      '............',
+      '............',
+    ],
+    not_a_fish: [
+      '....gggg....',
+      '...g....g...',
+      '.......gg...',
+      '.....ggg....',
+      '.....bb.....',
+      '....bbbb....',
+      '...bbbebaa..',
+      '.b.bbbbbb...',
+      '.bbbbbbbbb..',
+      '..lllllll...',
+      '............',
+      '............',
+    ],
+    polar_crew: [
+      '....ffff....',
+      '...ffllff...',
+      '...fleelf...',
+      '...ffllffa..',
+      '..fbbbbbb...',
+      '.fbbllllbf..',
+      '.fbbllllbf..',
+      '..ffllllf...',
+      '...aa..aa...',
+      '..gggggggg..',
+      '............',
+      '............',
+    ],
+    abyss_gazer: [
+      '........gg..',
+      '.......g..g.',
+      '....ffff.g..',
+      '..ffbbbbff..',
+      '.fbbggggbbf.',
+      '.fbggbbggbf.',
+      '.fbggbbggbf.',
+      '.fbbggggbbf.',
+      '..ffbbbbff..',
+      '....ffff....',
+      '............',
+      '............',
+    ],
+    coral_garden: [
+      '..a......a..',
+      '..aa.gg.aa..',
+      '...a.gg.a...',
+      '..aaagggaa..',
+      '...aabbaa...',
+      '....abba....',
+      '...fbbbbf...',
+      '..ffbllbff..',
+      '..ffffffff..',
+      '............',
+      '............',
+      '............',
+    ],
+    ocean_titans: [
+      '............',
+      '..bb....bb..',
+      '.bbb....bbb.',
+      '.bbbb..bbbb.',
+      '..bbbbbbbb..',
+      '...bbbbbb...',
+      '....bbbb....',
+      '....bbbb....',
+      '..gggggggg..',
+      '.gllgllgllg.',
+      '............',
+      '............',
+    ],
+    living_fossils: [
+      '...bbbbbb...',
+      '..baabbaab..',
+      '.babbllbbab.',
+      '.babgffbbab.',
+      '.babgffbbab.',
+      '.babbllbbab.',
+      '..baabbab...',
+      '...bbbb.....',
+      '....ff......',
+      '............',
+      '............',
+      '............',
+    ],
+    legend_master: [
+      '..g..gg..g..',
+      '..gg.gg.gg..',
+      '..gggggggg..',
+      '..gaaggaag..',
+      '..gggggggg..',
+      '...bbbbbb...',
+      '..bllllllb..',
+      '..blgllglb..',
+      '..bllllllb..',
+      '...bbbbbb...',
+      '............',
+      '............',
+    ],
+    megalophobia: [
+      '.....gggg...',
+      '...ggbbbbg..',
+      '..gbbbbbb...',
+      '.gbbbb......',
+      '.gbbb..gg...',
+      '.gbbbbbbbg..',
+      '..gbbbbbbbg.',
+      '.ggllllllllg',
+      'gllllllllllg',
+      '.ffffffffff.',
+      '............',
+      '............',
+    ],
+    rival_angler: [
+      '........bbg.',
+      '......bbb.l.',
+      '.....bb...l.',
+      '....bb....l.',
+      '...bb....aa.',
+      '..fb.....aa.',
+      '.ffg.....ll.',
+      '.ff.........',
+      '............',
+      '............',
+      '............',
+      '............',
+    ],
+    zero_bugs: [
+      '..ffffffff..',
+      '.ffbbbbbbff.',
+      '.fbggbbggbf.',
+      '.fbgbbbbgbf.',
+      '.fbbbbbbbbf.',
+      '.fbbggggbbf.',
+      '..fbbbbbbf..',
+      '...ffbbff...',
+      '....ffff....',
+      '.....gg.....',
+      '............',
+      '............',
+    ],
+    moby_dick: [
+      '......g.g...',
+      '.......g....',
+      '...llllll...',
+      '.l.lllllll..',
+      '.llllllllle.',
+      '..lllllllll.',
+      '.l..bbbbbb..',
+      '....gggggg..',
+      '...gffffffg.',
+      '............',
+      '............',
+      '............',
+    ],
+    agent_p: [
+      '....ffff....',
+      '...ffffff...',
+      '..ffffffff..',
+      '.aaaaaaaaaa.',
+      '..bbbbbbbb..',
+      '..bbebbbeb..',
+      '..bbbbbbaaa.',
+      '...bbbbbaaa.',
+      '....llll....',
+      '............',
+      '............',
+      '............',
+    ],
+  };
+
+  const LEGENDARY_IDS = FISH_LIST.filter(f => f.rarity === 'legendary').map(f => f.id);
+
+  const BADGE_LIST = [
+    // ---- Series 3: 奇趣生态组合 (8) ----
+    {
+      id: 'seafood_feast',
+      name: '海鲜大排档',
+      group: 'set',
+      hidden: false,
+      rarity: 'rare',
+      desc: '集齐五道硬核海鲜：秋风大闸蟹、波士顿龙虾、松叶雪蟹、九孔鲍鱼、舞动扇贝。',
+      requiredIds: ['hairy_crab', 'boston_lobster', 'snow_crab', 'abalone', 'scallop'],
+      colors: { b: '#ef4444', a: '#f97316', l: '#fef3c7', f: '#b45309', e: '#0f172a', g: '#fde047' },
+      flag: { cloth: '#dc2626', trim: '#fde047', emblem: '#fff7ed' },
+    },
+    {
+      id: 'not_a_fish',
+      name: '这真是鱼吗？',
+      group: 'set',
+      hidden: false,
+      rarity: 'rare',
+      desc: '集齐五位“混进鱼塘的奇怪朋友”：池塘青蛙、中华草龟、池塘小黄鸭、六角恐龙、水滴鱼。',
+      requiredIds: ['pond_frog', 'pond_turtle', 'rubber_duck', 'axolotl', 'blobfish'],
+      colors: { b: '#facc15', a: '#f97316', l: '#fef9c3', f: '#eab308', e: '#0f172a', g: '#f472b6' },
+      flag: { cloth: '#eab308', trim: '#fef9c3', emblem: '#1c2330' },
+    },
+    {
+      id: 'polar_crew',
+      name: '极地探险队',
+      group: 'set',
+      hidden: false,
+      rarity: 'epic',
+      desc: '集齐极地冰海萌物团：帝企鹅幼崽、小白鲸、长牙海象、独角鲸、豹海豹、海鹦。',
+      requiredIds: ['emperor_penguin', 'beluga_whale', 'walrus', 'narwhal', 'leopard_seal', 'puffin'],
+      colors: { b: '#64748b', a: '#f97316', l: '#f8fafc', f: '#1e293b', e: '#0f172a', g: '#7dd3fc' },
+      flag: { cloth: '#38bdf8', trim: '#f0f9ff', emblem: '#0f172a' },
+    },
+    {
+      id: 'abyss_gazer',
+      name: '深渊凝视者',
+      group: 'set',
+      hidden: false,
+      rarity: 'epic',
+      desc: '集齐万米海沟奇观：深海灯笼鱼、吸血鬼乌贼、哥布林鲨、管眼鱼、北海小克拉肯、玻璃章鱼。',
+      requiredIds: ['anglerfish', 'vampire_squid', 'goblin_shark', 'barreleye', 'kraken_ling', 'glass_octopus'],
+      colors: { b: '#312e81', a: '#6366f1', l: '#e0e7ff', f: '#1e1b4b', e: '#0f172a', g: '#fde047' },
+      flag: { cloth: '#312e81', trim: '#fde047', emblem: '#67e8f9' },
+    },
+    {
+      id: 'coral_garden',
+      name: '珊瑚礁花园',
+      group: 'set',
+      hidden: false,
+      rarity: 'rare',
+      desc: '集齐缤纷珊瑚礁居民：小丑鱼、海葵、镰鱼、花斑连鳍䲗、圣诞树管虫、叶海龙。',
+      requiredIds: ['clownfish', 'sea_anemone', 'moorish_idol', 'mandarinfish', 'christmas_tree_worm', 'leafy_seadragon'],
+      colors: { b: '#ec4899', a: '#fb7185', l: '#fde68a', f: '#be185d', e: '#0f172a', g: '#34d399' },
+      flag: { cloth: '#ec4899', trim: '#fde68a', emblem: '#fdf2f8' },
+    },
+    {
+      id: 'ocean_titans',
+      name: '海洋巨人国',
+      group: 'set',
+      hidden: false,
+      rarity: 'epic',
+      desc: '集齐五尊蔚蓝巨兽：蓝鲸、座头鲸、抹香鲸、虎鲸、鲸鲨。',
+      requiredIds: ['blue_whale', 'humpback_whale', 'sperm_whale', 'orca', 'whale_shark'],
+      colors: { b: '#1d4ed8', a: '#3b82f6', l: '#e0f2fe', f: '#1e3a8a', e: '#0f172a', g: '#38bdf8' },
+      flag: { cloth: '#1d4ed8', trim: '#7dd3fc', emblem: '#f8fafc' },
+    },
+    {
+      id: 'living_fossils',
+      name: '远古活化石',
+      group: 'set',
+      hidden: false,
+      rarity: 'epic',
+      desc: '集齐跨越亿年的深海遗珍：腔棘鱼、马蹄蟹、鹦鹉螺、皱鳃鲨、中华鲟。',
+      requiredIds: ['coelacanth', 'horseshoe_crab', 'nautilus', 'frilled_shark', 'chinese_sturgeon'],
+      colors: { b: '#d97706', a: '#dc2626', l: '#fef3c7', f: '#78350f', e: '#0f172a', g: '#fde047' },
+      flag: { cloth: '#92400e', trim: '#fde68a', emblem: '#fef3c7' },
+    },
+    {
+      id: 'legend_master',
+      name: '传说全制霸',
+      group: 'set',
+      hidden: false,
+      rarity: 'legendary',
+      desc: '集齐图鉴中全部 16 种传说级海洋与秘境生物，登顶垂钓之巅。',
+      requiredIds: LEGENDARY_IDS,
+      colors: { b: '#7c3aed', a: '#ef4444', l: '#e0e7ff', f: '#4c1d95', e: '#0f172a', g: '#facc15' },
+      flag: { cloth: '#7c3aed', trim: '#facc15', emblem: '#fef08a' },
+    },
+
+    // ---- Series 5: 隐藏彩蛋梗 (5) ----
+    {
+      id: 'megalophobia',
+      name: '巨物恐惧症',
+      group: 'hidden',
+      hidden: true,
+      rarity: 'epic',
+      desc: '成功钓起体长 ≥ 1000cm 的超级巨兽，连高台都在微微颤抖！',
+      hint: '试着从深海拉起体长突破千厘米的庞然大物……',
+      colors: { b: '#0284c7', a: '#38bdf8', l: '#e0f2fe', f: '#0369a1', e: '#0f172a', g: '#ffffff' },
+      flag: { cloth: '#0369a1', trim: '#bae6fd', emblem: '#ffffff' },
+    },
+    {
+      id: 'rival_angler',
+      name: '同行相轻',
+      group: 'hidden',
+      hidden: true,
+      rarity: 'uncommon',
+      desc: '钓起额头自带小鱼竿的「躄鱼」——没想到钩上来一位水下同行！',
+      hint: '珊瑚礁里住着一位同样拿着鱼竿的“同行”……',
+      colors: { b: '#f97316', a: '#ef4444', l: '#fef3c7', f: '#9a3412', e: '#0f172a', g: '#fde047' },
+      flag: { cloth: '#ea580c', trim: '#fde047', emblem: '#fff7ed' },
+    },
+    {
+      id: 'zero_bugs',
+      name: '今天零 Bug',
+      group: 'hidden',
+      hidden: true,
+      rarity: 'legendary',
+      desc: '钓起「星海鲸灵」或「潮汐珠龙」，今日代码顺利一次过！',
+      hint: '传说秘境中游弋着能庇佑代码零 Bug 的星海祥瑞……',
+      colors: { b: '#10b981', a: '#34d399', l: '#ecfdf5', f: '#065f46', e: '#0f172a', g: '#fde047' },
+      flag: { cloth: '#059669', trim: '#fde047', emblem: '#ecfdf5' },
+    },
+    {
+      id: 'moby_dick',
+      name: '莫比·迪克',
+      group: 'hidden',
+      hidden: true,
+      rarity: 'legendary',
+      desc: '成功邂逅传说中的闪光纯白「抹香鲸」，重现经典航海传奇！',
+      hint: '据说深海抹香鲸中藏着一头通体雪白的闪光传奇……',
+      colors: { b: '#334155', a: '#94a3b8', l: '#ffffff', f: '#0ea5e9', e: '#0f172a', g: '#bae6fd' },
+      flag: { cloth: '#f8fafc', trim: '#38bdf8', emblem: '#1e293b' },
+    },
+    {
+      id: 'agent_p',
+      name: '特工出动',
+      group: 'hidden',
+      hidden: true,
+      rarity: 'epic',
+      desc: '钓起闪光青绿「鸭嘴兽」——戴上礼帽它就是秘密特工！',
+      hint: '一只普通的鸭嘴兽？不，闪光色似乎自带特工气质……',
+      colors: { b: '#14b8a6', a: '#f97316', l: '#ccfbf1', f: '#78350f', e: '#0f172a', g: '#fde047' },
+      flag: { cloth: '#0d9488', trim: '#f97316', emblem: '#78350f' },
+    },
+  ];
+
+  const BADGE_BY_ID = Object.fromEntries(BADGE_LIST.map(b => [b.id, b]));
+
+  function checkBadgeProgress(badge, dex = {}) {
+    if (!badge) return { unlocked: false, current: 0, total: 1 };
+    if (Array.isArray(badge.requiredIds)) {
+      const current = badge.requiredIds.filter(id => Boolean(dex[id])).length;
+      return { unlocked: current >= badge.requiredIds.length, current, total: badge.requiredIds.length };
+    }
+    if (badge.id === 'megalophobia') {
+      const ok = Object.values(dex).some(rec => rec && Number(rec.maxCm) >= 1000);
+      return { unlocked: ok, current: ok ? 1 : 0, total: 1 };
+    }
+    if (badge.id === 'rival_angler') {
+      const ok = Boolean(dex.frogfish);
+      return { unlocked: ok, current: ok ? 1 : 0, total: 1 };
+    }
+    if (badge.id === 'zero_bugs') {
+      const ok = Boolean(dex.star_whale || dex.siren_pearl_dragon);
+      return { unlocked: ok, current: ok ? 1 : 0, total: 1 };
+    }
+    if (badge.id === 'moby_dick') {
+      const ok = Boolean(dex.sperm_whale && dex.sperm_whale.shinyCount > 0);
+      return { unlocked: ok, current: ok ? 1 : 0, total: 1 };
+    }
+    if (badge.id === 'agent_p') {
+      const ok = Boolean(dex.platypus && dex.platypus.shinyCount > 0);
+      return { unlocked: ok, current: ok ? 1 : 0, total: 1 };
+    }
+    return { unlocked: false, current: 0, total: 1 };
+  }
+
+  function renderBadgeToCanvas(ctx, badge, { x = 0, y = 0, scale = 2, silhouette = false } = {}) {
+    const grid = BADGE_SHAPES[badge?.id] || BADGE_SHAPES.legend_master;
+    const pal = badge?.colors || BADGE_LIST[0].colors;
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    for (let r = 0; r < grid.length; r++) {
+      const line = grid[r];
+      for (let c = 0; c < line.length; c++) {
+        const ch = line[c];
+        if (ch === '.') continue;
+        ctx.fillStyle = silhouette ? 'rgba(120, 108, 92, 0.32)' : (pal[ch] || pal.b);
+        ctx.fillRect(c * scale, r * scale, scale, scale);
+      }
+    }
+    ctx.restore();
+  }
+
   return {
     RARITIES,
     RARITY_ORDER,
@@ -2327,6 +2710,10 @@ export function createFishCatalog() {
     getRod,
     rollRodDrop,
     renderRodToCanvas,
+    BADGE_LIST,
+    BADGE_BY_ID,
+    checkBadgeProgress,
+    renderBadgeToCanvas,
     getEnvironment,
     rollFish,
     renderFishToCanvas,

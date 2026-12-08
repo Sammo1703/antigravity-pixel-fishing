@@ -652,12 +652,184 @@ export const FISHING_UI_CSS = `
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
 }
+
+/* ---- Fisherman's Cottage Trophy Wall Overlay (Option 3: click blue cottage to open!) ---- */
+.pf-house-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  background: #5a3c26;
+  color: #1c2330;
+  display: none;
+  overflow: hidden;
+}
+.pf-house-overlay.open { display: block; }
+.pf-house-inner {
+  position: relative;
+  width: 420px;
+  height: 280px;
+  transform-origin: top left;
+  display: flex;
+  flex-direction: column;
+  padding: 7px 9px 9px;
+  gap: 6px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #6e4a2f 0%, #563822 100%);
+  box-shadow: inset 0 0 0 3px #3a2416;
+}
+.pf-house-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding-right: 62px;
+  cursor: grab;
+}
+.pf-house-head:active { cursor: grabbing; }
+.pf-house-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #fff3d6;
+  text-shadow: 0 1px 0 #1c2330;
+}
+.pf-house-stat {
+  font-size: 11px;
+  font-weight: 700;
+  color: #f6d594;
+  font-variant-numeric: tabular-nums;
+}
+.pf-house-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.pf-house-equipped {
+  margin-left: auto;
+  font-size: 10px;
+  font-weight: 700;
+  color: #fde68a;
+  background: rgba(28, 35, 48, 0.42);
+  border: 1px solid rgba(253, 230, 138, 0.35);
+  border-radius: 4px;
+  padding: 2px 6px;
+  white-space: nowrap;
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pf-badge-grid {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 74px;
+  gap: 6px;
+  align-content: start;
+  padding: 6px;
+  border-radius: 6px;
+  border: 2px solid #2b1a10;
+  background: #e9d7b1;
+  box-shadow: inset 0 2px 6px rgba(43, 26, 16, 0.25);
+}
+.pf-badge-grid.has-detail { padding-bottom: 92px; }
+.pf-badge-grid::-webkit-scrollbar { width: 5px; }
+.pf-badge-grid::-webkit-scrollbar-thumb { background: #a88754; border-radius: 3px; }
+.pf-badge-card {
+  position: relative;
+  appearance: none;
+  height: 74px;
+  min-height: 74px;
+  border: 2px solid #1c2330;
+  border-radius: 5px;
+  background: #faf2df;
+  color: #1c2330;
+  box-shadow: inset 0 -2px 0 #d5bc8f;
+  padding: 8px 4px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  overflow: hidden;
+}
+.pf-badge-card:hover { background: #fffbf0; }
+.pf-badge-card.selected { background: #fff4d2; border-color: #2f6db5; }
+.pf-badge-card.equipped-badge {
+  background: #eef8e6;
+  border-color: #2f7d32;
+  box-shadow: inset 0 -2px 0 #9fd18b;
+}
+.pf-badge-card.locked {
+  background: #d8c7a3;
+  color: #705b40;
+  box-shadow: none;
+}
+.pf-badge-card canvas { width: 28px; height: 28px; flex-shrink: 0; image-rendering: pixelated; }
+.pf-house-detail {
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  bottom: 9px;
+  z-index: 4;
+  background: #faf2df;
+  border: 2px solid #1c2330;
+  border-radius: 6px;
+  box-shadow: 0 -4px 16px rgba(20, 14, 10, 0.36), inset 0 -2px 0 #d5bc8f;
+  padding: 7px 26px 7px 9px;
+  display: none;
+  gap: 9px;
+  align-items: center;
+}
+.pf-house-detail.show { display: flex; }
+.pf-badge-icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 5px;
+  border: 2px solid #1c2330;
+  background: #4e3422;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.pf-badge-icon-box canvas { width: 36px; height: 36px; image-rendering: pixelated; }
+.pf-set-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 2px;
+}
+.pf-set-pill {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 0 4px;
+  height: 15px;
+  line-height: 14px;
+  border-radius: 3px;
+  border: 1px solid #9c8462;
+  background: #eadbbc;
+  color: #6b5338;
+}
+.pf-set-pill.got {
+  border-color: #2f7d32;
+  background: #d6f3c8;
+  color: #174a1c;
+}
+.pf-equip-btn.unequip {
+  background: #8c6b48;
+  cursor: pointer;
+}
+.pf-equip-btn.unequip:hover { background: #735436; }
 `;
 
 export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction, isFocusedFn }) {
   const {
     RARITIES, RARITY_ORDER, FISH_LIST, FISH_BY_ID,
     DEFAULT_ROD_ID, ROD_LIST, ROD_BY_ID, getRod, rollRodDrop, renderRodToCanvas,
+    BADGE_LIST, BADGE_BY_ID, checkBadgeProgress, renderBadgeToCanvas,
     rollFish, renderFishToCanvas,
   } = catalog;
 
@@ -799,6 +971,29 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
         </div>
       </div>
 
+      <!-- Fisherman's Cottage Trophy Wall Overlay (Option 3: click the blue cottage in the pond scene!) -->
+      <div class="pf-house-overlay" data-el="house-overlay">
+        <div class="pf-house-inner" data-el="house-inner">
+          <div class="pf-house-head">
+            <button class="pf-ts-btn" type="button" data-el="house-back" aria-label="返回池塘" title="返回池塘">${ICONS.back}</button>
+            <span class="pf-house-title">渔夫小屋 · 荣誉墙</span>
+            <span class="pf-house-stat" data-el="house-stat">0/${BADGE_LIST.length}</span>
+          </div>
+          <div class="pf-house-bar">
+            <div class="pf-filters" data-el="house-filters"></div>
+            <span class="pf-house-equipped" data-el="house-equipped">未佩戴旗帜</span>
+          </div>
+          <div class="pf-badge-grid" data-el="badge-grid"></div>
+          <div class="pf-house-detail" data-el="house-detail">
+            <button class="pf-detail-close" type="button" data-el="house-detail-close" aria-label="收起详情" title="收起详情">×</button>
+            <div class="pf-badge-icon-box">
+              <canvas data-el="badge-detail-canvas" width="36" height="36" aria-hidden="true"></canvas>
+            </div>
+            <div class="pf-dex-detail-body" data-el="house-detail-body"></div>
+          </div>
+        </div>
+      </div>
+
       <!-- Parchment Encyclopedia Overlay (fixed 420px logical width, scales proportionally with window) -->
       <div class="pf-dex-overlay" data-el="dex-overlay">
         <div class="pf-dex-inner" data-el="dex-inner">
@@ -837,10 +1032,15 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
   const detailCtx = detailCanvas.getContext('2d');
   detailCtx.imageSmoothingEnabled = false;
 
+  const badgeDetailCanvas = $('[data-el="badge-detail-canvas"]');
+  const badgeDetailCtx = badgeDetailCanvas.getContext('2d');
+  badgeDetailCtx.imageSmoothingEnabled = false;
+
   const appEl = rootEl.querySelector('.pf-app');
   const floatLeftEl = rootEl.querySelector('.pf-float-left');
   const dexInnerEl = $('[data-el="dex-inner"]');
   const lootInnerEl = $('[data-el="loot-inner"]');
+  const houseInnerEl = $('[data-el="house-inner"]');
   const DEX_BASE_W = 420;
 
   function syncUiScale() {
@@ -859,6 +1059,11 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
       lootInnerEl.style.width = `${DEX_BASE_W}px`;
       lootInnerEl.style.height = scaledH;
       lootInnerEl.style.transform = tr;
+    }
+    if (houseInnerEl) {
+      houseInnerEl.style.width = `${DEX_BASE_W}px`;
+      houseInnerEl.style.height = scaledH;
+      houseInnerEl.style.transform = tr;
     }
     if (floatLeftEl) {
       floatLeftEl.style.transform = tr;
@@ -917,14 +1122,18 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
 
   // ---------- Local Game & Animation State ----------
   let dexOpen = false;
+  let houseOpen = false;
+  let hoverHouse = false;
   let lootOpen = false;
   let pendingLootClearSeq = -1;
   let snapshot = null;
   let lastSeenAutoSeq = -1;
   let lastRenderedRev = -1;
   let dexFilter = 'all';
+  let houseFilter = 'all';
   let selectedFishId = null;
   let selectedRodId = null;
+  let selectedBadgeId = null;
   let previewShiny = false;
   let toastTimer = null;
   let disposed = false;
@@ -934,6 +1143,34 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
   }
   function getOwnedRods() {
     return (snapshot && snapshot.rods) || { [DEFAULT_ROD_ID]: { unlockedAt: 0, unseen: false } };
+  }
+  function getOwnedBadges() {
+    return (snapshot && snapshot.badges) || {};
+  }
+  function getEquippedBadge() {
+    const id = snapshot?.equippedBadgeId;
+    return id && BADGE_BY_ID[id] && getOwnedBadges()[id] ? BADGE_BY_ID[id] : null;
+  }
+  function getHouseBox() {
+    return { x: worldW - 138, y: 2, w: 78, h: 116 };
+  }
+  function clientToWorld(clientX, clientY) {
+    const r = canvas.getBoundingClientRect();
+    if (!r.width || !r.height) return { x: -1, y: -1 };
+    return {
+      x: ((clientX - r.left) / r.width) * worldW,
+      y: ((clientY - r.top) / r.height) * WORLD_H,
+    };
+  }
+  function isPointInHouse(clientX, clientY) {
+    const pt = clientToWorld(clientX, clientY);
+    const hb = getHouseBox();
+    return pt.x >= hb.x + 6 && pt.x <= hb.x + hb.w - 6 && pt.y >= hb.y + 10 && pt.y <= hb.y + hb.h - 4;
+  }
+  function isPointInPond(clientX, clientY) {
+    const pt = clientToWorld(clientX, clientY);
+    const g = getPondGeom();
+    return pt.x >= g.left && pt.x <= g.right && pt.y >= g.top && pt.y <= g.bottom;
   }
 
   const manual = {
@@ -996,10 +1233,13 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
     else if (entry.crown === 'silver') badges.push('<span class="pf-tag pf-tag-crown">银冠</span>');
     const droppedRod = entry.droppedRodId && ROD_BY_ID[entry.droppedRodId];
     if (droppedRod) badges.push(`<span class="pf-tag pf-tag-easter">彩蛋·${droppedRod.name}</span>`);
+    const badgeIds = Array.isArray(entry.unlockedBadgeIds) ? entry.unlockedBadgeIds : [];
+    const firstBadge = badgeIds.length && BADGE_BY_ID[badgeIds[0]];
+    if (firstBadge) badges.push(`<span class="pf-tag pf-tag-easter">徽章·${firstBadge.name}</span>`);
     textEl.innerHTML = `${fish.name} ${badges.join(' ')} <span class="pf-toast-cm">${entry.cm}cm</span>`;
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('show'), droppedRod ? 3800 : 2600);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), (droppedRod || firstBadge) ? 4000 : 2600);
   }
 
   function triggerFishLeap(entry) {
@@ -1019,7 +1259,8 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
     anim.rodBend = 1;
     spawnSplash(g.bobberX, g.bobberY);
     spawnRipple(g.bobberX, g.bobberY, 32);
-    const isBig = Boolean(entry.droppedRodId) || fish.rarity === 'epic' || fish.rarity === 'legendary' || entry.shiny;
+    const hasBadge = Array.isArray(entry.unlockedBadgeIds) && entry.unlockedBadgeIds.length > 0;
+    const isBig = hasBadge || Boolean(entry.droppedRodId) || fish.rarity === 'epic' || fish.rarity === 'legendary' || entry.shiny;
     playSfx(isBig ? 'rare' : 'catch');
     showBriefToast(entry);
   }
@@ -1129,13 +1370,34 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
       const isNew = !(snapshot?.dex && snapshot.dex[fish.id]);
       const droppedRod = rollRodDrop({ ownedRods: getOwnedRods(), mode: 'manual', qualityBonus });
       const droppedRodId = droppedRod ? droppedRod.id : null;
-      if (droppedRodId && snapshot) {
+      const unlockedBadgeIds = [];
+      if (snapshot) {
+        const prevRec = snapshot.dex?.[fish.id];
+        const nextDex = {
+          ...(snapshot.dex || {}),
+          [fish.id]: prevRec
+            ? {
+                ...prevRec,
+                count: prevRec.count + 1,
+                maxCm: Math.max(prevRec.maxCm, cm),
+                shinyCount: prevRec.shinyCount + (shiny ? 1 : 0),
+              }
+            : { count: 1, maxCm: cm, minCm: cm, shinyCount: shiny ? 1 : 0, crown, unseen: true },
+        };
+        const nextBadges = { ...getOwnedBadges() };
+        for (const b of BADGE_LIST) {
+          if (!nextBadges[b.id] && checkBadgeProgress(b, nextDex).unlocked) {
+            nextBadges[b.id] = { unlockedAt: Date.now(), unseen: true };
+            unlockedBadgeIds.push(b.id);
+          }
+        }
         snapshot = {
           ...snapshot,
-          rods: {
-            ...getOwnedRods(),
-            [droppedRodId]: { unlockedAt: Date.now(), unseen: true },
-          },
+          dex: nextDex,
+          badges: nextBadges,
+          rods: droppedRodId
+            ? { ...getOwnedRods(), [droppedRodId]: { unlockedAt: Date.now(), unseen: true } }
+            : getOwnedRods(),
         };
       }
       const localEntry = {
@@ -1148,6 +1410,7 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
         caughtAt: Date.now(),
         isNew,
         droppedRodId,
+        unlockedBadgeIds,
       };
       onAction({ type: 'record_manual_catch', fishId: fish.id, cm, crown, shiny, droppedRodId });
       manual.phase = 'idle';
@@ -1386,7 +1649,144 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
       ctx.restore();
     }
     if (ready(imgs.house)) {
-      ctx.drawImage(imgs.house, worldW - 138, 2, 78, 116);
+      const hb = getHouseBox();
+      ctx.drawImage(imgs.house, hb.x, hb.y, hb.w, hb.h);
+      // Warm doorway lantern glow when hovering the clickable cottage
+      if (hoverHouse && !dexOpen && !houseOpen && !lootOpen) {
+        ctx.fillStyle = 'rgba(255, 232, 130, 0.55)';
+        ctx.fillRect(hb.x + 31, hb.y + 84, 16, 22);
+        ctx.fillStyle = '#fff9db';
+        ctx.fillRect(hb.x + 37, hb.y + 92, 4, 4);
+      }
+
+      // Bobbing golden notification badge on cottage's left eave (clear of top-right HUD buttons)
+      const hasUnseenBadge = Object.values(getOwnedBadges()).some(b => b && b.unseen);
+      if (hasUnseenBadge && !houseOpen) {
+        const nx = Math.round(hb.x + 12);
+        const ny = Math.round(hb.y + 22 + Math.sin(t * 5) * 2);
+        ctx.fillStyle = '#1c2330';
+        ctx.fillRect(nx - 6, ny - 6, 12, 12);
+        ctx.fillStyle = '#e04f4f';
+        ctx.fillRect(nx - 4, ny - 4, 8, 8);
+        ctx.fillStyle = '#ffe066';
+        ctx.fillRect(nx - 1, ny - 3, 2, 4);
+        ctx.fillRect(nx - 1, ny + 2, 2, 1);
+      }
+    }
+
+    // Equipped Achievement Badge Medieval Vertical Crest Banner fluttering beside the Blue Cottage! (Option A + wind ripple)
+    const eqBadge = getEquippedBadge();
+    if (eqBadge && eqBadge.flag) {
+      const shadeHex = (hex, mult) => {
+        const m = /^#([0-9a-f]{6})$/i.exec(hex || '#888888');
+        if (!m) return '#1c2330';
+        const n = parseInt(m[1], 16);
+        const r = Math.max(0, Math.min(255, Math.round(((n >> 16) & 255) * mult)));
+        const g0 = Math.max(0, Math.min(255, Math.round(((n >> 8) & 255) * mult)));
+        const b0 = Math.max(0, Math.min(255, Math.round((n & 255) * mult)));
+        return `rgb(${r},${g0},${b0})`;
+      };
+
+      const cx = worldW - 158;
+      const baseY = 86;
+      const cloth = eqBadge.flag.cloth;
+      const trim = eqBadge.flag.trim;
+      const clothDark = shadeHex(cloth, 0.72);
+      const clothLight = shadeHex(cloth, 1.22);
+
+      // Ground shadow under banner stand
+      ctx.fillStyle = 'rgba(20, 42, 48, 0.30)';
+      ctx.fillRect(cx - 10, baseY - 2, 20, 4);
+
+      // Wooden pole behind banner + highlight
+      ctx.fillStyle = '#1c2330';
+      ctx.fillRect(cx - 3, baseY - 46, 6, 46);
+      ctx.fillStyle = '#7c4a24';
+      ctx.fillRect(cx - 1, baseY - 42, 2, 40);
+      ctx.fillStyle = '#b47440';
+      ctx.fillRect(cx - 1, baseY - 42, 1, 38);
+
+      // Golden spearhead finial on top
+      ctx.fillStyle = '#1c2330';
+      ctx.fillRect(cx - 4, baseY - 50, 8, 6);
+      ctx.fillRect(cx - 2, baseY - 52, 4, 3);
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(cx - 2, baseY - 49, 4, 4);
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(cx - 1, baseY - 50, 2, 3);
+
+      // Horizontal wooden crossbar with gold end caps
+      const barY = baseY - 42;
+      ctx.fillStyle = '#1c2330';
+      ctx.fillRect(cx - 15, barY - 2, 30, 6);
+      ctx.fillStyle = '#9a5b2c';
+      ctx.fillRect(cx - 11, barY, 22, 2);
+      ctx.fillStyle = '#d99b62';
+      ctx.fillRect(cx - 11, barY, 22, 1);
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(cx - 13, barY - 1, 2, 4);
+      ctx.fillRect(cx + 11, barY - 1, 2, 4);
+
+      // Hanging vertical banner with progressive top-to-bottom breeze wave + fluttering swallowtail!
+      const bx = cx - 9;
+      const by = barY + 4;
+      const gust = 0.72 + 0.28 * Math.sin(t * 1.45);
+      const rowOffset = dy => {
+        if (dy < 3) return 0; // pinned at top crossbar
+        const amp = Math.min(2.2, (dy / 26) * 2.4 * gust);
+        return Math.round(Math.sin(t * 4.4 - dy * 0.16) * amp);
+      };
+
+      // Pass 1: chunky Tiny Swords dark outline per 2px horizontal strip
+      ctx.fillStyle = '#1c2330';
+      for (let dy = 0; dy < 20; dy += 2) {
+        const dx = rowOffset(dy);
+        ctx.fillRect(bx - 2 + dx, by - 1 + dy, 22, 3);
+      }
+      // Swallowtail bottom outline (2 forks with subtle independent wind curl)
+      const tailDx = rowOffset(22);
+      const tipDx = rowOffset(26);
+      const leftLift = Math.sin(t * 4.4 - 3.6) > 0.25 ? -1 : 0;
+      const rightLift = Math.sin(t * 4.4 - 4.4) > 0.25 ? -1 : 0;
+      ctx.fillRect(bx - 2 + tailDx, by + 19, 10, 6 + leftLift);
+      ctx.fillRect(bx + 10 + tailDx, by + 19, 10, 6 + rightLift);
+      ctx.fillRect(bx + tipDx, by + 24 + leftLift, 6, 4);
+      ctx.fillRect(bx + 12 + tipDx, by + 24 + rightLift, 6, 4);
+
+      // Pass 2: trim border + inner cloth + moving wind-ripple highlight/shadow per 2px strip
+      for (let dy = 0; dy < 20; dy += 2) {
+        const dx = rowOffset(dy);
+        const wavePhase = Math.sin(t * 4.4 - dy * 0.16);
+        const stripFill = wavePhase > 0.55 ? clothLight : wavePhase < -0.55 ? clothDark : cloth;
+        ctx.fillStyle = trim;
+        ctx.fillRect(bx + dx, by + dy, 18, 2);
+        ctx.fillStyle = stripFill;
+        ctx.fillRect(bx + 2 + dx, by + dy, 14, 2);
+        // Side fold highlight & shadow
+        ctx.fillStyle = clothLight;
+        ctx.fillRect(bx + 2 + dx, by + dy, 2, 2);
+        ctx.fillStyle = clothDark;
+        ctx.fillRect(bx + 14 + dx, by + dy, 2, 2);
+      }
+      // Top crossbar cast shadow under seam
+      ctx.fillStyle = clothDark;
+      ctx.fillRect(bx + 2, by, 14, 2);
+
+      // Swallowtail inner trim & cloth
+      ctx.fillStyle = trim;
+      ctx.fillRect(bx + tailDx, by + 20, 7, 4 + leftLift);
+      ctx.fillRect(bx + 11 + tailDx, by + 20, 7, 4 + rightLift);
+      ctx.fillRect(bx + 1 + tipDx, by + 24 + leftLift, 4, 2);
+      ctx.fillRect(bx + 13 + tipDx, by + 24 + rightLift, 4, 2);
+      ctx.fillStyle = cloth;
+      ctx.fillRect(bx + 2 + tailDx, by + 19, 4, 4 + leftLift);
+      ctx.fillRect(bx + 12 + tailDx, by + 19, 4, 4 + rightLift);
+
+      // Crisp 12x12 pixel badge emblem riding the mid-banner breeze sway!
+      const midDx = rowOffset(10);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.30)';
+      ctx.fillRect(bx + 3 + midDx, by + 4, 12, 12);
+      renderBadgeToCanvas(ctx, eqBadge, { x: bx + 3 + midDx, y: by + 4, scale: 1 });
     }
     if (ready(imgs.treeBirch)) {
       const f = Math.floor(t * 6.5 + 1) % 8;
@@ -2057,10 +2457,198 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
   function setDexOpen(next) {
     dexOpen = Boolean(next);
     if (dexOpen && lootOpen) setLootOpen(false);
+    if (dexOpen && houseOpen) setHouseOpen(false);
     $('[data-el="dex-overlay"]').classList.toggle('open', dexOpen);
     if (dexOpen) {
       syncUiScale();
       renderDexGrid();
+    }
+  }
+
+  // ---------- Fisherman's Cottage Trophy Wall (Option 3) ----------
+  function renderHouseFilters() {
+    const el = $('[data-el="house-filters"]');
+    const items = [
+      { key: 'all', label: '全部' },
+      { key: 'set', label: '生态套装' },
+      { key: 'hidden', label: '隐藏彩蛋' },
+    ];
+    el.innerHTML = items
+      .map(it => `<button type="button" class="pf-chip ${houseFilter === it.key ? 'active' : ''}" data-hfilter="${it.key}">${it.label}</button>`)
+      .join('');
+    for (const btn of el.querySelectorAll('.pf-chip')) {
+      btn.addEventListener('click', ev => {
+        ev.stopPropagation();
+        houseFilter = btn.dataset.hfilter;
+        selectedBadgeId = null;
+        renderHouseFilters();
+        renderHouseGrid();
+      });
+    }
+  }
+
+  function renderHouseDetail() {
+    const detailEl = $('[data-el="house-detail"]');
+    const gridEl = $('[data-el="badge-grid"]');
+    const bodyEl = $('[data-el="house-detail-body"]');
+    if (!selectedBadgeId || !BADGE_BY_ID[selectedBadgeId]) {
+      detailEl.classList.remove('show');
+      gridEl.classList.remove('has-detail');
+      return;
+    }
+    const badge = BADGE_BY_ID[selectedBadgeId];
+    const owned = getOwnedBadges();
+    const unlocked = Boolean(owned[badge.id]);
+    const equipped = snapshot?.equippedBadgeId === badge.id;
+    const r = RARITIES[badge.rarity];
+    const dex = snapshot?.dex || {};
+    const prog = checkBadgeProgress(badge, dex);
+
+    detailEl.classList.add('show');
+    gridEl.classList.add('has-detail');
+    badgeDetailCtx.clearRect(0, 0, 36, 36);
+    renderBadgeToCanvas(badgeDetailCtx, badge, { x: 0, y: 0, scale: 3, silhouette: !unlocked });
+
+    const tags = [
+      `<span class="pf-tag pf-tag-${badge.rarity}">${r.label}</span>`,
+      `<span class="pf-tag pf-tag-easter">${badge.hidden ? '隐藏彩蛋' : '生态套装'}</span>`,
+    ];
+
+    if (!unlocked) {
+      const titleText = badge.hidden ? '未发现隐藏徽章' : `${badge.name} (${prog.current}/${prog.total})`;
+      const descText = badge.hidden ? (badge.hint || '继续探索海洋与池塘即可触发。') : badge.desc;
+      let checklistHtml = '';
+      if (Array.isArray(badge.requiredIds) && badge.requiredIds.length <= 8) {
+        const pills = badge.requiredIds.map(id => {
+          const f = FISH_BY_ID[id];
+          const got = Boolean(dex[id]);
+          return `<span class="pf-set-pill${got ? ' got' : ''}">${got ? '✓' : '○'} ${f ? f.name : id}</span>`;
+        });
+        checklistHtml = `<div class="pf-set-list">${pills.join('')}</div>`;
+      }
+      bodyEl.innerHTML = `
+        <div class="pf-dex-detail-top"><strong>${titleText}</strong>${tags.join('')}</div>
+        <div class="pf-dex-desc">${descText}</div>
+        ${checklistHtml}
+      `;
+    } else {
+      const btnHtml = equipped
+        ? '<button type="button" class="pf-equip-btn unequip" data-el="equip-badge-btn">卸下旗帜</button>'
+        : '<button type="button" class="pf-equip-btn" data-el="equip-badge-btn">佩戴旗帜</button>';
+      bodyEl.innerHTML = `
+        <div class="pf-dex-detail-top"><strong>${badge.name}</strong>${tags.join('')}${btnHtml}</div>
+        <div class="pf-dex-desc">${badge.desc}</div>
+      `;
+      const eqBtn = bodyEl.querySelector('[data-el="equip-badge-btn"]');
+      if (eqBtn) {
+        eqBtn.addEventListener('click', ev => {
+          ev.stopPropagation();
+          const nextId = equipped ? null : badge.id;
+          if (snapshot) snapshot = { ...snapshot, equippedBadgeId: nextId };
+          onAction({ type: 'equip_badge', badgeId: nextId });
+          renderHouseGrid();
+          renderHouseDetail();
+        });
+      }
+    }
+  }
+
+  function renderHouseGrid() {
+    const owned = getOwnedBadges();
+    const dex = snapshot?.dex || {};
+    const eqBadge = getEquippedBadge();
+    const filtered = BADGE_LIST.filter(b => {
+      if (houseFilter === 'all') return true;
+      return b.group === houseFilter;
+    });
+    const unlockedFiltered = filtered.filter(b => Boolean(owned[b.id])).length;
+    const labelPrefix = houseFilter === 'set' ? '生态套装' : houseFilter === 'hidden' ? '隐藏彩蛋' : '荣誉';
+    $('[data-el="house-stat"]').textContent = `${labelPrefix} ${unlockedFiltered}/${filtered.length}`;
+    $('[data-el="house-equipped"]').textContent = eqBadge ? `旗帜：${eqBadge.name}` : '未佩戴旗帜';
+
+    const grid = $('[data-el="badge-grid"]');
+    grid.innerHTML = '';
+    const frag = document.createDocumentFragment();
+    for (const badge of filtered) {
+      const rec = owned[badge.id] || null;
+      const unlocked = Boolean(rec);
+      const isEquipped = snapshot?.equippedBadgeId === badge.id;
+      const prog = checkBadgeProgress(badge, dex);
+
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = `pf-badge-card${unlocked ? '' : ' locked'}${isEquipped ? ' equipped-badge' : ''}${selectedBadgeId === badge.id ? ' selected' : ''}`;
+
+      const bar = document.createElement('span');
+      bar.className = `pf-dex-bar ${badge.rarity}`;
+      bar.setAttribute('aria-hidden', 'true');
+      card.appendChild(bar);
+
+      if (isEquipped) {
+        const eq = document.createElement('span');
+        eq.className = 'pf-dex-eq-mark';
+        eq.textContent = '佩戴中';
+        card.appendChild(eq);
+      }
+      if (unlocked && rec.unseen) {
+        const nb = document.createElement('span');
+        nb.className = 'pf-dex-new';
+        nb.textContent = 'NEW';
+        card.appendChild(nb);
+      }
+
+      const cv = document.createElement('canvas');
+      cv.width = 24;
+      cv.height = 24;
+      cv.setAttribute('aria-hidden', 'true');
+      const c2 = cv.getContext('2d');
+      c2.imageSmoothingEnabled = false;
+      renderBadgeToCanvas(c2, badge, { x: 0, y: 0, scale: 2, silhouette: !unlocked });
+      card.appendChild(cv);
+
+      const nm = document.createElement('span');
+      nm.className = 'pf-dex-name';
+      nm.textContent = (unlocked || !badge.hidden) ? badge.name : '???';
+      card.appendChild(nm);
+
+      const mt = document.createElement('span');
+      mt.className = 'pf-dex-meta';
+      mt.textContent = isEquipped
+        ? '旗帜展示中'
+        : unlocked
+          ? '已解锁'
+          : badge.hidden
+            ? '隐藏彩蛋'
+            : `${prog.current}/${prog.total}`;
+      card.appendChild(mt);
+
+      card.addEventListener('click', ev => {
+        ev.stopPropagation();
+        if (rec && rec.unseen) {
+          rec.unseen = false;
+          onAction({ type: 'mark_badge_seen', badgeId: badge.id });
+        }
+        selectedBadgeId = selectedBadgeId === badge.id ? null : badge.id;
+        renderHouseGrid();
+        renderHouseDetail();
+      });
+      frag.appendChild(card);
+    }
+    grid.appendChild(frag);
+    renderHouseDetail();
+  }
+
+  function setHouseOpen(next) {
+    houseOpen = Boolean(next);
+    if (houseOpen && dexOpen) setDexOpen(false);
+    if (houseOpen && lootOpen) setLootOpen(false);
+    $('[data-el="house-overlay"]').classList.toggle('open', houseOpen);
+    if (houseOpen) {
+      hoverHouse = false;
+      canvas.style.cursor = '';
+      syncUiScale();
+      renderHouseFilters();
+      renderHouseGrid();
     }
   }
 
@@ -2115,6 +2703,32 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
         rInfo.innerHTML = `<span class="pf-loot-name">${droppedRod.name}</span><span class="pf-tag pf-tag-${droppedRod.rarity}">${rRod.label}</span><span class="pf-tag pf-tag-easter">彩蛋鱼竿</span><span class="pf-tag pf-tag-new">NEW</span>`;
         rRow.appendChild(rInfo);
         frag.appendChild(rRow);
+      }
+      const unlockedBIds = Array.isArray(entry.unlockedBadgeIds) ? entry.unlockedBadgeIds : [];
+      for (const bId of unlockedBIds) {
+        const bd = BADGE_BY_ID[bId];
+        if (!bd) continue;
+        const rBd = RARITIES[bd.rarity];
+        const bRow = document.createElement('div');
+        bRow.className = 'pf-loot-row';
+        const bThumb = document.createElement('div');
+        bThumb.className = 'pf-loot-thumb';
+        bThumb.style.background = '#4e3422';
+        const bCv = document.createElement('canvas');
+        bCv.width = 24;
+        bCv.height = 24;
+        bCv.style.width = '20px';
+        bCv.style.height = '20px';
+        const bC2 = bCv.getContext('2d');
+        bC2.imageSmoothingEnabled = false;
+        renderBadgeToCanvas(bC2, bd, { x: 0, y: 0, scale: 2 });
+        bThumb.appendChild(bCv);
+        bRow.appendChild(bThumb);
+        const bInfo = document.createElement('div');
+        bInfo.className = 'pf-loot-info';
+        bInfo.innerHTML = `<span class="pf-loot-name">${bd.name}</span><span class="pf-tag pf-tag-${bd.rarity}">${rBd.label}</span><span class="pf-tag pf-tag-easter">荣誉徽章</span><span class="pf-tag pf-tag-new">NEW</span>`;
+        bRow.appendChild(bInfo);
+        frag.appendChild(bRow);
       }
       const fish = FISH_BY_ID[entry.fishId];
       if (!fish) continue;
@@ -2188,6 +2802,26 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
     setDexOpen(false);
   });
 
+  $('[data-el="house-back"]').addEventListener('click', ev => {
+    ev.stopPropagation();
+    setHouseOpen(false);
+  });
+
+  $('[data-el="house-detail-close"]').addEventListener('click', ev => {
+    ev.stopPropagation();
+    selectedBadgeId = null;
+    renderHouseGrid();
+    renderHouseDetail();
+  });
+
+  $('[data-el="house-overlay"]').addEventListener('click', ev => {
+    if (!selectedBadgeId) return;
+    if (ev.target.closest('.pf-house-detail, .pf-badge-card, .pf-chip, .pf-ts-btn')) return;
+    selectedBadgeId = null;
+    renderHouseGrid();
+    renderHouseDetail();
+  });
+
   $('[data-el="mute-btn"]').addEventListener('click', ev => {
     ev.stopPropagation();
     muted = !muted;
@@ -2195,9 +2829,35 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
     onAction({ type: 'set_muted', muted });
   });
 
+  canvas.addEventListener('pointermove', ev => {
+    if (dexOpen || houseOpen || lootOpen) {
+      hoverHouse = false;
+      canvas.style.cursor = '';
+      return;
+    }
+    const inActiveFish = snapshot?.mode === 'manual' && (manual.phase === 'bite' || manual.phase === 'reeling');
+    hoverHouse = !inActiveFish && isPointInHouse(ev.clientX, ev.clientY);
+    const overPondIdle = snapshot?.mode === 'manual' && manual.phase === 'idle' && isPointInPond(ev.clientX, ev.clientY);
+    canvas.style.cursor = (hoverHouse || overPondIdle) ? 'pointer' : '';
+  });
+  canvas.addEventListener('pointerleave', () => {
+    hoverHouse = false;
+    canvas.style.cursor = '';
+  });
+
   stageEl.addEventListener('pointerdown', ev => {
-    if (ev.button !== 0 || dexOpen || lootOpen) return;
+    if (ev.button !== 0 || dexOpen || houseOpen || lootOpen) return;
     if (ev.target.closest('button')) return;
+    const isManual = snapshot?.mode === 'manual';
+    const inActiveFish = isManual && (manual.phase === 'bite' || manual.phase === 'reeling');
+    if (!inActiveFish && isPointInHouse(ev.clientX, ev.clientY)) {
+      ev.stopPropagation();
+      setHouseOpen(true);
+      return;
+    }
+    if (!isManual) return;
+    // Only clicking inside the pond area initiates casting; once fishing is underway (bite/reeling), full-stage clicks still work
+    if (manual.phase === 'idle' && !isPointInPond(ev.clientX, ev.clientY)) return;
     stageEl.focus({ preventScroll: true });
     handleStageAction();
   });
@@ -2237,6 +2897,17 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
       setLootOpen(false);
       return;
     }
+    if (houseOpen && ev.code === 'Escape') {
+      ev.preventDefault();
+      if (selectedBadgeId) {
+        selectedBadgeId = null;
+        renderHouseGrid();
+        renderHouseDetail();
+      } else {
+        setHouseOpen(false);
+      }
+      return;
+    }
     if (dexOpen && ev.code === 'Escape' && (selectedFishId || selectedRodId)) {
       ev.preventDefault();
       selectedFishId = null;
@@ -2245,7 +2916,7 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
       renderDexDetail();
       return;
     }
-    if (dexOpen || lootOpen) return;
+    if (dexOpen || houseOpen || lootOpen) return;
     if (ev.code !== 'Space') return;
     if (typeof isFocusedFn === 'function' && !isFocusedFn()) return;
     if (snapshot?.mode !== 'manual') return;
@@ -2269,7 +2940,7 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
       if (manual.feedbackTimer === 0 && snapshot?.mode === 'manual') updateTimingUi();
     }
 
-    if (snapshot?.mode === 'manual' && !dexOpen) {
+    if (snapshot?.mode === 'manual' && !dexOpen && !houseOpen) {
       if (manual.phase === 'waiting') {
         manual.timerMs -= dt * 1000;
         if (manual.timerMs <= 0) {
@@ -2291,7 +2962,7 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
       }
     }
 
-    if (!dexOpen) drawScene(dt);
+    if (!dexOpen && !houseOpen) drawScene(dt);
     rafId = requestAnimationFrame(frame);
   }
   rafId = requestAnimationFrame(frame);
@@ -2331,7 +3002,7 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
       lastSeenAutoSeq = Number(next.lastAutoSeq) || 0;
     } else if (Number(next.lastAutoSeq) > lastSeenAutoSeq && next.lastAutoCatch) {
       lastSeenAutoSeq = Number(next.lastAutoSeq);
-      if (!dexOpen) triggerFishLeap(next.lastAutoCatch);
+      if (!dexOpen && !houseOpen) triggerFishLeap(next.lastAutoCatch);
     }
 
     updateTimingUi();
@@ -2339,6 +3010,7 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
     if (next.rev !== lastRenderedRev) {
       lastRenderedRev = next.rev;
       if (dexOpen) renderDexGrid();
+      if (houseOpen) renderHouseGrid();
     }
   }
 

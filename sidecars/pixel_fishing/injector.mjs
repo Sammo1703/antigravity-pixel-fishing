@@ -389,11 +389,11 @@ function buildPageBundle(owner) {
     const dragStrip = winShadow.querySelector('[data-el="drag-strip"]');
     dragStrip.addEventListener('pointerdown', ev => startWindowDrag(ev, dragStrip));
 
-    // Also allow dragging anywhere along the Encyclopedia / Auto-Loot header bar (outside buttons)
+    // Also allow dragging anywhere along the Encyclopedia / Trophy Wall / Auto-Loot header bar (outside buttons)
     contentEl.addEventListener('pointerdown', ev => {
       if (ev.button !== 0) return;
       if (ev.target.closest?.('button')) return;
-      if (ev.target.closest?.('.pf-dex-head, .pf-loot-head')) {
+      if (ev.target.closest?.('.pf-dex-head, .pf-loot-head, .pf-house-head')) {
         startWindowDrag(ev, contentEl);
       }
     });

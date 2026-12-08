@@ -32,6 +32,8 @@ export function createFishingEngine({ stateFile, onChange }) {
     dex: {},
     rods: defaultRods(),
     equippedRodId: catalog.DEFAULT_ROD_ID,
+    badges: {},
+    equippedBadgeId: null,
     recentCatches: [],
     autoInbox: [],
     stats: {
@@ -106,6 +108,26 @@ export function createFishingEngine({ stateFile, onChange }) {
       const equippedRodId = raw.equippedRodId && rods[raw.equippedRodId] && catalog.ROD_BY_ID[raw.equippedRodId]
         ? raw.equippedRodId
         : catalog.DEFAULT_ROD_ID;
+      const badges = {};
+      if (raw.badges && typeof raw.badges === 'object') {
+        for (const [id, entry] of Object.entries(raw.badges)) {
+          if (!catalog.BADGE_BY_ID[id] || !entry || typeof entry !== 'object') continue;
+          badges[id] = {
+            unlockedAt: Number(entry.unlockedAt) || Date.now(),
+            unseen: Boolean(entry.unseen),
+          };
+        }
+      }
+      // Retroactively evaluate any newly earned badges from existing dex
+      const nowInit = Date.now();
+      for (const b of catalog.BADGE_LIST) {
+        if (!badges[b.id] && catalog.checkBadgeProgress(b, dex).unlocked) {
+          badges[b.id] = { unlockedAt: nowInit, unseen: true };
+        }
+      }
+      const equippedBadgeId = raw.equippedBadgeId && badges[raw.equippedBadgeId] && catalog.BADGE_BY_ID[raw.equippedBadgeId]
+        ? raw.equippedBadgeId
+        : null;
       const recent = Array.isArray(raw.recentCatches)
         ? raw.recentCatches
             .filter(c => c && typeof c === 'object' && catalog.FISH_BY_ID[c.fishId])
@@ -127,6 +149,8 @@ export function createFishingEngine({ stateFile, onChange }) {
         dex,
         rods,
         equippedRodId,
+        badges,
+        equippedBadgeId,
         recentCatches: recent,
         autoInbox,
         stats: {
@@ -223,6 +247,14 @@ export function createFishingEngine({ stateFile, onChange }) {
       unlockedRodId = droppedRodId;
     }
 
+    const unlockedBadgeIds = [];
+    for (const b of catalog.BADGE_LIST) {
+      if (!state.badges[b.id] && catalog.checkBadgeProgress(b, state.dex).unlocked) {
+        state.badges[b.id] = { unlockedAt: now, unseen: true };
+        unlockedBadgeIds.push(b.id);
+      }
+    }
+
     const env = catalog.getEnvironment(now);
     const entry = {
       id: `${now}-${Math.random().toString(36).slice(2, 7)}`,
@@ -236,6 +268,7 @@ export function createFishingEngine({ stateFile, onChange }) {
       isNew,
       isRecord,
       droppedRodId: unlockedRodId,
+      unlockedBadgeIds,
       timeOfDay: timeOfDay || env.timeOfDay,
       weather: weather || env.weather,
     };
@@ -254,7 +287,7 @@ export function createFishingEngine({ stateFile, onChange }) {
       }
       if (!state.windowOpen) {
         state.unreadCount += 1;
-        if (unlockedRodId || isNew || isShiny || fish.rarity === 'epic' || fish.rarity === 'legendary') {
+        if (unlockedBadgeIds.length > 0 || unlockedRodId || isNew || isShiny || fish.rarity === 'epic' || fish.rarity === 'legendary') {
           state.unreadRare = true;
         }
       }
@@ -391,6 +424,34 @@ export function createFishingEngine({ stateFile, onChange }) {
         }
         return { ok: true };
       }
+      case 'mark_badge_seen': {
+        const entry = state.badges[action.badgeId];
+        if (entry && entry.unseen) {
+          entry.unseen = false;
+          touch();
+        }
+        return { ok: true };
+      }
+      case 'equip_badge': {
+        const badgeId = action.badgeId || null;
+        if (badgeId === null) {
+          if (state.equippedBadgeId !== null) {
+            state.equippedBadgeId = null;
+            touch();
+          }
+          return { ok: true };
+        }
+        if (catalog.BADGE_BY_ID[badgeId] && state.badges[badgeId]) {
+          if (state.badges[badgeId].unseen) state.badges[badgeId].unseen = false;
+          if (state.equippedBadgeId !== badgeId) {
+            state.equippedBadgeId = badgeId;
+            touch();
+          } else {
+            touch();
+          }
+        }
+        return { ok: true };
+      }
       case 'record_manual_catch': {
         const entry = recordCatch({
           fishId: action.fishId,
@@ -408,6 +469,8 @@ export function createFishingEngine({ stateFile, onChange }) {
         state.dex = {};
         state.rods = defaultRods();
         state.equippedRodId = catalog.DEFAULT_ROD_ID;
+        state.badges = {};
+        state.equippedBadgeId = null;
         state.recentCatches = [];
         state.autoInbox = [];
         state.unreadCount = 0;
@@ -440,6 +503,8 @@ export function createFishingEngine({ stateFile, onChange }) {
       dex: state.dex,
       rods: state.rods,
       equippedRodId: state.equippedRodId,
+      badges: state.badges,
+      equippedBadgeId: state.equippedBadgeId,
       recentCatches: state.recentCatches,
       autoInbox: state.autoInbox,
       stats: state.stats,
