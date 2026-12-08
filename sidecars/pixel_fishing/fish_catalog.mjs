@@ -3266,6 +3266,7 @@ export function createFishCatalog() {
     getRod,
     rollRodDrop,
     renderRodToCanvas,
+    BADGE_SHAPES,
     BADGE_LIST,
     BADGE_BY_ID,
     checkBadgeProgress,

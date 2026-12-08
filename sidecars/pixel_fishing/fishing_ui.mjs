@@ -829,7 +829,7 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
   const {
     RARITIES, RARITY_ORDER, FISH_LIST, FISH_BY_ID,
     DEFAULT_ROD_ID, ROD_LIST, ROD_BY_ID, getRod, rollRodDrop, renderRodToCanvas,
-    BADGE_LIST, BADGE_BY_ID, checkBadgeProgress, renderBadgeToCanvas,
+    BADGE_SHAPES, BADGE_LIST, BADGE_BY_ID, checkBadgeProgress, renderBadgeToCanvas,
     rollFish, renderFishToCanvas,
   } = catalog;
 
@@ -1727,46 +1727,47 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
       ctx.fillRect(cx - 13, barY - 1, 2, 4);
       ctx.fillRect(cx + 11, barY - 1, 2, 4);
 
-      // Hanging vertical banner with progressive top-to-bottom breeze wave + fluttering swallowtail!
+      // Hanging vertical banner with progressive top-to-bottom breeze wave + cloth-locked emblem print! (Solution 1)
       const bx = cx - 9;
       const by = barY + 4;
-      const gust = 0.72 + 0.28 * Math.sin(t * 1.45);
+      const gust = 0.72 + 0.26 * Math.sin(t * 1.45);
+      const freq = 4.2;
       const rowOffset = dy => {
         if (dy < 3) return 0; // pinned at top crossbar
-        const amp = Math.min(2.2, (dy / 26) * 2.4 * gust);
-        return Math.round(Math.sin(t * 4.4 - dy * 0.16) * amp);
+        const amp = Math.min(2.2, (dy / 26) * 2.2 * gust);
+        return Math.round(Math.sin(t * freq - dy * 0.17) * amp);
       };
 
-      // Pass 1: chunky Tiny Swords dark outline per 2px horizontal strip
+      // Pass 1: chunky Tiny Swords dark outline per 1px horizontal row
       ctx.fillStyle = '#1c2330';
-      for (let dy = 0; dy < 20; dy += 2) {
+      for (let dy = 0; dy < 20; dy++) {
         const dx = rowOffset(dy);
-        ctx.fillRect(bx - 2 + dx, by - 1 + dy, 22, 3);
+        ctx.fillRect(bx - 2 + dx, by - 1 + dy, 22, 2);
       }
       // Swallowtail bottom outline (2 forks with subtle independent wind curl)
       const tailDx = rowOffset(22);
       const tipDx = rowOffset(26);
-      const leftLift = Math.sin(t * 4.4 - 3.6) > 0.25 ? -1 : 0;
-      const rightLift = Math.sin(t * 4.4 - 4.4) > 0.25 ? -1 : 0;
+      const leftLift = Math.sin(t * freq - 3.6) > 0.25 ? -1 : 0;
+      const rightLift = Math.sin(t * freq - 4.4) > 0.25 ? -1 : 0;
       ctx.fillRect(bx - 2 + tailDx, by + 19, 10, 6 + leftLift);
       ctx.fillRect(bx + 10 + tailDx, by + 19, 10, 6 + rightLift);
       ctx.fillRect(bx + tipDx, by + 24 + leftLift, 6, 4);
       ctx.fillRect(bx + 12 + tipDx, by + 24 + rightLift, 6, 4);
 
-      // Pass 2: trim border + inner cloth + moving wind-ripple highlight/shadow per 2px strip
-      for (let dy = 0; dy < 20; dy += 2) {
+      // Pass 2: trim border + inner cloth + moving wind-ripple highlight/shadow per 1px row
+      for (let dy = 0; dy < 20; dy++) {
         const dx = rowOffset(dy);
-        const wavePhase = Math.sin(t * 4.4 - dy * 0.16);
-        const stripFill = wavePhase > 0.55 ? clothLight : wavePhase < -0.55 ? clothDark : cloth;
+        const wavePhase = Math.sin(t * freq - dy * 0.17);
+        const stripFill = wavePhase > 0.5 ? clothLight : wavePhase < -0.5 ? clothDark : cloth;
         ctx.fillStyle = trim;
-        ctx.fillRect(bx + dx, by + dy, 18, 2);
+        ctx.fillRect(bx + dx, by + dy, 18, 1);
         ctx.fillStyle = stripFill;
-        ctx.fillRect(bx + 2 + dx, by + dy, 14, 2);
+        ctx.fillRect(bx + 2 + dx, by + dy, 14, 1);
         // Side fold highlight & shadow
         ctx.fillStyle = clothLight;
-        ctx.fillRect(bx + 2 + dx, by + dy, 2, 2);
+        ctx.fillRect(bx + 2 + dx, by + dy, 2, 1);
         ctx.fillStyle = clothDark;
-        ctx.fillRect(bx + 14 + dx, by + dy, 2, 2);
+        ctx.fillRect(bx + 14 + dx, by + dy, 2, 1);
       }
       // Top crossbar cast shadow under seam
       ctx.fillStyle = clothDark;
@@ -1782,11 +1783,26 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
       ctx.fillRect(bx + 2 + tailDx, by + 19, 4, 4 + leftLift);
       ctx.fillRect(bx + 12 + tailDx, by + 19, 4, 4 + rightLift);
 
-      // Crisp 12x12 pixel badge emblem riding the mid-banner breeze sway!
-      const midDx = rowOffset(10);
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.30)';
-      ctx.fillRect(bx + 3 + midDx, by + 4, 12, 12);
-      renderBadgeToCanvas(ctx, eqBadge, { x: bx + 3 + midDx, y: by + 4, scale: 1 });
+      // Pass 3: Per-row cloth-locked badge print with synchronized wave fold shading (no dark box!)
+      const bGrid = (BADGE_SHAPES && BADGE_SHAPES[eqBadge.id]) || null;
+      const bPal = eqBadge.colors || {};
+      if (bGrid) {
+        for (let r = 0; r < bGrid.length; r++) {
+          const line = bGrid[r];
+          const dy = 4 + r;
+          const dx = rowOffset(dy);
+          const wavePhase = Math.sin(t * freq - dy * 0.17);
+          const shadeMult = wavePhase > 0.5 ? 1.12 : wavePhase < -0.5 ? 0.80 : 0.96;
+          for (let c = 0; c < line.length; c++) {
+            const ch = line[c];
+            if (ch === '.') continue;
+            ctx.fillStyle = shadeHex(bPal[ch] || bPal.b, shadeMult);
+            ctx.fillRect(bx + 3 + c + dx, by + dy, 1, 1);
+          }
+        }
+      } else {
+        renderBadgeToCanvas(ctx, eqBadge, { x: bx + 3 + rowOffset(10), y: by + 4, scale: 1 });
+      }
     }
     if (ready(imgs.treeBirch)) {
       const f = Math.floor(t * 6.5 + 1) % 8;
