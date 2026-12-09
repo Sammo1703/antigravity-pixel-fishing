@@ -3368,7 +3368,222 @@ export function createFishCatalog() {
     ctx.restore();
   }
 
-  function rollFish({ mode = 'auto', qualityBonus = 0, rodId = DEFAULT_ROD_ID } = {}) {
+  // ---------- Fish Research Star Mastery (1-5★), Silent Bonuses, 4★ Hidden Lore & Style-2 Gem Icons ----------
+  const MASTERY_THRESHOLDS = {
+    common: [1, 5, 15, 30, 60],
+    uncommon: [1, 5, 15, 30, 60],
+    rare: [1, 4, 12, 25, 45],
+    epic: [1, 3, 8, 16, 30],
+    legendary: [1, 2, 4, 7, 12],
+  };
+
+  function getFishMastery(fish, count = 0) {
+    const c = Math.max(0, Number(count) || 0);
+    const th = MASTERY_THRESHOLDS[fish?.rarity] || MASTERY_THRESHOLDS.common;
+    let stars = 0;
+    for (let i = 0; i < th.length; i++) {
+      if (c >= th[i]) stars = i + 1;
+    }
+    const nextTarget = stars < 5 ? th[stars] : null;
+    const progress = nextTarget
+      ? Math.max(0, Math.min(1, c / Math.max(1, nextTarget)))
+      : 1;
+    // Silent per-species bonuses (applied under the hood without exposing raw numbers in UI!)
+    const bonuses = {
+      crownTriggerMult: stars >= 5 ? 1.60 : stars === 4 ? 1.45 : stars === 3 ? 1.30 : stars === 2 ? 1.15 : 1.0,
+      sizeBoost: stars >= 5 ? 0.08 : stars === 4 ? 0.06 : stars === 3 ? 0.04 : 0,
+      shinyMult: stars >= 5 ? 2.0 : stars === 4 ? 1.5 : 1.0,
+      zoneWidthMult: stars >= 5 ? 1.10 : 1.0,
+    };
+    return { stars, count: c, nextTarget, progress, bonuses };
+  }
+
+  const MASTERY_GEM_PAL = {
+    '#': '#1c2330',
+    'w': '#ffffff',
+    'g': '#22c55e',
+    'e': '#15803d',
+    'i': '#bae6fd',
+    'c': '#38bdf8',
+    'd': '#0369a1',
+    'v': '#a855f7',
+    'm': '#f472b6',
+    'y': '#facc15',
+    'l': '#fef08a',
+  };
+
+  const MASTERY_GEM_SHAPES = {
+    3: [
+      '....#....',
+      '...#g#...',
+      '..#gwg#..',
+      '.#gggge#.',
+      '..#gee#..',
+      '...#e#...',
+      '....#....',
+      '.........',
+      '.........',
+    ],
+    4: [
+      '....#....',
+      '...#i#...',
+      '..#iwc#..',
+      '.#icccd#.',
+      '..#cdd#..',
+      '...#d#...',
+      '....#....',
+      '.........',
+      '.........',
+    ],
+    5: [
+      '....#....',
+      '...#i#...',
+      '..#wvm#..',
+      '.#icyly#.',
+      '..#vmy#..',
+      '...#v#...',
+      '....#....',
+      '.........',
+      '.........',
+    ],
+  };
+
+  function renderMasteryGem(ctx, stars, { x = 0, y = 0, scale = 2 } = {}) {
+    const grid = MASTERY_GEM_SHAPES[stars];
+    if (!grid) return;
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    for (let r = 0; r < grid.length; r++) {
+      const line = grid[r];
+      for (let c = 0; c < line.length; c++) {
+        const ch = line[c];
+        if (ch === '.') continue;
+        ctx.fillStyle = MASTERY_GEM_PAL[ch] || '#ffffff';
+        ctx.fillRect(c * scale, r * scale, scale, scale);
+      }
+    }
+    ctx.restore();
+  }
+
+  // Handcrafted humorous 4★ hidden lore for signature/iconic species + witty pools for all 231 species
+  const FISH_LORE_CUSTOM = {
+    glasses_frog: '其实那副黑框眼镜根本没有度数，但它坚信只要推一下镜框，整口池塘就没人敢质疑它的鱼生经验。',
+    pond_frog: '每次咬钩都只是为了免费蹭电梯上高台看风景，放生后不到三分钟又会一脸无辜地游回浮漂底下。',
+    rubber_duck: '肚皮底下印着模糊的“Made in Debug”，至今没人承认是哪位程序员洗澡时把它忘进池塘的。',
+    axolotl: '把鱼饵怼到鼻尖前三厘米，它也要先放空思考人生三秒，然后精准咬空并露出自信微笑。',
+    blobfish: '它再三强调自己在深海里其实是肌肉猛男，上岸后变成这副“不想上班”脸纯属气压背锅。',
+    frogfish: '曾与小渔夫隔着水面互甩鱼竿对峙半小时，最后双方都钓起了一团水草并决定握手言和。',
+    platypus: '如果深夜看见一只戴礼帽的鸭嘴兽鬼鬼祟祟路过蓝顶小屋，别问——它刚下班，而且不认识你。',
+    sperm_whale: '通体雪白的那头其实脾气好得很，就是烦透了每次浮出水面都有人冲它大喊“白鲸哪里跑”。',
+    star_whale: '相传钓起它当天能少出三个 Bug；如果代码还是报错，它甩尾表示那属于你自己的业务逻辑问题。',
+    siren_pearl_dragon: '它怀里那颗宝贝夜明珠其实是一枚超大号防水夜光弹珠，谁要是想借去看看它能追你三条街。',
+    penglai_turtle: '背上那棵青松一直长不高，它本人怀疑是因为每天游太慢，路过的太阳都不愿意在头顶多停一秒。',
+    clockwork_fish: '凑近能听见清脆的“滴答”声，但它其实每天慢两分钟——用它的话说，摸鱼讲究的就是松弛感。',
+    aurora_koi: '它坚持说自己的极光是天生仙气，但隔壁泥鳅作证它上周确实误吞了半截防水 RGB 灯带。',
+    luna_jelly: '它以为自己掌控潮汐，其实只是每天晚上按点浮上来蹭月亮光，顺便省了一笔深海电费。',
+    kraken_ling: '顶着“北海巨妖”的霸气头衔，私底下最怕的东西却是岸边小羊突然低头“咩”它一声。',
+    leviathan_serpent: '每次想在池塘里帅气盘成一圈摆造型，结果因为池塘太小总是不小心咬到自己尾巴。',
+    glass_octopus: '它坚信自己开启了完美隐身，完全没意识到偷吃虾米时整只胃都在水里发着粉红荧光。',
+    coelacanth: '四亿年没换过造型，被鱼群吐槽穿搭复古时，它会淡淡回一句：“懂什么，这叫经典永不过时。”',
+    blue_whale: '没人想明白二十多米长的蓝鲸是怎么塞进这口小池塘的，它本人淡定回应：“别问，问就是空间折叠。”',
+    megalodon: '其实它每次咬钩都收着九成力气，生怕一不小心连鱼竿带高台把小渔夫一起拖进水里。',
+    bubble_slime_fish: '戳它肚皮会发出拧开汽水瓶的“啵”声，池塘里的鱼无聊时经常排队来把它当解压捏捏乐。',
+    teacup_octopus: '它极其挑剔租房品味，上一只缺了口的瓷杯住了两天就果断退租，理由是“漏风且影响颜值”。',
+    mimic_chest_hermit: '它把所有钓客骗得团团转，结果打开箱子一看，里面只藏着三颗鹅卵石和一张“再来一瓶”瓶盖。',
+    brass_sub_whale: '潜望镜后面压根没有船员，那阵听起来很唬人的蒸汽喷气其实只是它在水底偷偷打了个饱嗝。',
+    astrolabe_jelly: '它天天板着脸装作在推演宇宙星图，其实只是在拿青铜刻度尺算今天午饭还差几分钟开饭。',
+    moonlight_dolphin: '额头那根月光晶角晚上太亮，搞得它自己经常失眠，最后被迫学会了把头埋进沙子里睡觉。',
+    nebula_phoenix_ray: '游过的地方老是掉星尘，被池塘保洁大闸蟹正式发过三次整改通知，理由是“闪片太难扫”。',
+    atlantis_isle_turtle: '背上那座微型神殿现在已经成了池塘热门打卡点，每天都有五六只小虾免费在柱子底下蹭海景房。',
+    trident_sea_wyrm: '雷雨天爱把尾巴伸出水面给自己快充，代价是每次充完电方圆三米的鱼全被电出了爆炸头。',
+    sunken_bell_kraken: '一到整点就忍不住拿触手敲头顶古钟，吵得整池鱼集体失眠，现在大家见了它都绕道游。',
+    cocoa_mug_frog: '杯子里常年恒温 42℃，冬天一到，池塘里半数以上的鱼都爱假装路过顺便贴着杯壁蹭暖气。',
+    snowman_octopus: '它的小黑礼帽是用捡来的瓶盖改的，每次游太快都要腾出两条触手死死按帽檐，生怕当场秃头。',
+    snow_globe_jelly: '它特别讨厌被鱼竿晃来晃去，每次摇完罩子里都要下三分钟暴风雪，把它自己冻得直打喷嚏。',
+    polar_frost_wyrm: '嘴上说着自己是高冷北极冰龙，其实一闻到蓝顶小屋飘出来的烤红薯味就会悄悄游到岸边咽口水。',
+    glacier_ark_turtle: '背上的蓝冰洞常年被两只不怕冷的小海鹦强行白嫖当宿舍，它游了十年还没收上来一分房租。',
+    yule_sleigh_whale: '每年冬天都以为自己要派送礼物，结果因为总找不到烟囱，最后把礼物全塞进了小渔夫的钓桶。',
+    winter_rime_phoenix: '振翅就能把水面冻出漂亮雪花纹，但偶尔控制不好力度，把自己也顺手封进冰块里半小时。',
+    greenland_shark: '游得慢不是因为懒，据它说活到四百岁以后，出门前光是回忆“今天想吃啥”就得花掉半天。',
+    bowhead_whale: '顶破半米厚海冰对它来说轻轻松松，唯一的烦恼是顶完冰脑袋上总沾着一堆甩不掉的碎冰碴。',
+    antarctic_icefish: '因为血液透明压根不会脸红，哪怕众目睽睽之下咬错了空钩，它也能面不改色地装作无事发生。',
+    baikal_oilfish: '全身滑溜得像抹了一整瓶护手霜，老渔夫感叹：“拉上来不难，难的是怎么才能不让它从手里呲溜飞走。”',
+    reindeer_seadragon: '鼻尖自带红灯原本很酷，直到有天晚上大雾，三条迷糊小鱼排着队在它面前老老实实等绿灯。',
+    hearth_turtle: '冬天池塘里的鱼都抢着和它做邻居，搞得它龟壳边整天挤满蹭暖气的小鱼，差点变成公共澡堂。',
+    knit_beanie_jelly: '据说是渔村奶奶织错针扔掉的毛线帽成精了，所以它最怕听见别人夸它“针脚挺随意啊”。',
+    candy_cane_eel: '常被嘴馋的大鱼误认成薄荷拐杖糖追着啃，气得它在海底立了块牌子：“纯观赏，咬不动！”',
+    snowball_puffer: '一下雪就爱浮出水面假装自己是雪球，结果上次差点被岸边小羊一脚踢去滚雪人。',
+  };
+
+  const HABITAT_LORE_POOL = {
+    浅海: [
+      '与它交手多次后你终于看穿了它的套路：每次都要绕着浮漂假装不感兴趣，等你不看它时一口闷。',
+      '它总觉得自己藏在水草影子里天衣无缝，其实那截露在外面的小尾巴早就把它卖得干干净净。',
+      '据池塘八卦周刊报道，它是浅水区最爱凑热闹的鱼——哪儿有鱼饵落水，哪儿就有它抢第一排。',
+    ],
+    珊瑚: [
+      '它对自己的配色极度自信，每次被钓上来都不挣扎，仿佛在配合你拍一张高清证件照。',
+      '在珊瑚礁里横着走惯了，结果一咬钩发现竟然拉不动鱼线，表情里写满了“这不科学”。',
+      '它其实记住了放生后的每一条回家近道，顺便还把你鱼钩的位置标在了鱼群“避坑地图”上。',
+    ],
+    深海: [
+      '深海黑灯瞎火太无聊了，它咬钩纯粹是想上来顺便瞄一眼今天地面上到底是不是晴天。',
+      '虽然来自万米深海气场很足，其实胆子小得要命，被小黄鸭撞一下都能在原地愣三秒。',
+      '它号称见过深海所有大风大浪，唯独没想明白为什么每次都栽在这么一颗普通鱼饵手里。',
+    ],
+    冰海: [
+      '在零下冰海里混迹多年，它唯一的弱点是抵挡不住热乎乎的八卦和刚好飘到嘴边的鱼饵。',
+      '它坚称自己游得慢是为了保持北极绅士风度，绝对不是因为海水太凉懒得动弹。',
+      '被你钓起这么多次后，它现在一听见浮漂落水声就会自觉排好队，省得大家互相抢钩。',
+    ],
+    冰湖: [
+      '冰层底下实在安静得发慌，它每次咬钩都像是在隔着冰面敲门问：“喂，今天又在摸鱼啊？”',
+      '它偷偷观察过小渔夫很久，至今搞不懂为什么人类宁愿在冷风里吹着也要盯着一根小浮漂发呆。',
+      '它自封为“冰湖第一滑冰冠军”，虽然评委只有它自己和一块不小心滑倒的石头。',
+    ],
+    冬塘: [
+      '池边的小黄鸭已经和它混成哥们了，每次你没注意时，它俩都在水面上偷偷讨论今天几时下班。',
+      '哪怕大雪纷飞它也精神抖擞，用它的话说：“只要我不怕冷，冷的就是岸上握鱼竿的人。”',
+      '经过这么多次亲切会晤，它现在被拉出水面甚至会主动摆个 Pose，熟练得像老牌演员。',
+    ],
+    星海: [
+      '顶着“星海来客”的神秘滤镜，其实私底下最关心的事还是“今天的鱼饵是不是草莓味的”。',
+      '它总爱装作高深莫测地仰望星空，其实只是脖子有点酸，顺便看看浮漂有没有动静。',
+      '听说它把每次被你钓起来的经历都写进了星海日记，最新一页写着：“那个人又来摸鱼了。”',
+    ],
+    沉船: [
+      '它每天都在沉船残骸里翻找宝藏，翻了三年只翻出一只左脚皮靴，但依然坚信明天就能暴富。',
+      '老水手说沉船里的鱼都沾了点海盗脾气——咬钩之前一定要先对着鱼饵挑剔三秒才肯下嘴。',
+      '它觉得自己守着一船绝世秘宝，殊不知在鱼群眼里它只是个爱囤破铜烂铁的强迫症邻居。',
+    ],
+    古海: [
+      '活了这么多万年，它对世间万物早已看淡，唯独对“明明不想咬怎么嘴又张开了”深感困惑。',
+      '它动不动就拿“想当年白垩纪的时候”开头讲古，搞得现在年轻小鱼见了它都赶紧假装没听见。',
+      '虽然出身远古名门，但它非常接地气——只要鱼饵够香，亿年老祖宗照样爽快上钩。',
+    ],
+    秘境: [
+      '秘境生灵原本神龙见首不见尾，结果因为你天天蹲点打卡，它只好无奈把你加进了白名单。',
+      '它私下觉得小渔夫的毅力比自己还离谱：“我都躲进秘境了，你怎么还能一竿甩我脑门上？”',
+      '现在每次上钩它都不慌了，甚至还会用眼神点评一句：“嗯，今天这竿甩得比昨天稳。”',
+    ],
+  };
+
+  const DEFAULT_LORE_POOL = [
+    '钓了这么多次，你俩已经默契到不需要鱼饵了——浮漂刚一落水，它就自觉游过来准备打卡上班。',
+    '它曾发誓绝不再上同一个渔夫的当，然后十分钟后一边嚼着鱼饵一边陷入了沉思。',
+    '放生时它总会气鼓鼓地甩你一脸水花，但过不了半小时又会嘴馋地游回来问还有没有加餐。',
+  ];
+
+  function getFishLore(fish) {
+    if (!fish) return '';
+    if (FISH_LORE_CUSTOM[fish.id]) return FISH_LORE_CUSTOM[fish.id];
+    const pool = HABITAT_LORE_POOL[fish.habitat] || DEFAULT_LORE_POOL;
+    let h = 0;
+    for (let i = 0; i < fish.id.length; i++) h = (h * 31 + fish.id.charCodeAt(i)) >>> 0;
+    return pool[h % pool.length];
+  }
+
+  function rollFish({ mode = 'auto', qualityBonus = 0, rodId = DEFAULT_ROD_ID, dex = null } = {}) {
     const isManual = mode === 'manual';
     const rod = getRod(rodId);
     const st = rod.stats || {};
@@ -3403,13 +3618,18 @@ export function createFishCatalog() {
     const pool = FISH_LIST.filter(f => f.rarity === chosenRarity);
     const fish = pool[Math.floor(Math.random() * pool.length)] || FISH_LIST[0];
 
-    // Step 3: Roll size (cm), crown, and shiny (auto & manual share the same base rates + rod perks)
+    // Step 3: Roll size (cm), crown, and shiny (auto & manual share the same base rates + rod perks + silent star mastery!)
+    const mastery = getFishMastery(fish, dex?.[fish.id]?.count || 0);
+    const mb = mastery.bonuses;
     let u = (Math.random() + Math.random()) / 2;
     u = Math.min(1, u + 0.10 + (isManual ? qualityBonus * 0.12 : 0));
     if (st.sizeBoost) {
       u = Math.min(1, u + st.sizeBoost);
     }
-    const bigTrigger = 0.12 * (st.crownTriggerMult || 1);
+    if (mb.sizeBoost) {
+      u = Math.min(1, u + mb.sizeBoost);
+    }
+    const bigTrigger = 0.12 * (st.crownTriggerMult || 1) * (mb.crownTriggerMult || 1);
     if (Math.random() < bigTrigger) {
       u = 0.86 + Math.random() * 0.14;
     }
@@ -3420,7 +3640,7 @@ export function createFishCatalog() {
     const ratio = (cm - fish.minCm) / Math.max(1, fish.maxCm - fish.minCm);
     const crown = ratio >= 0.94 ? 'gold' : ratio >= 0.83 ? 'silver' : '';
 
-    const shinyRate = (0.045 + (isManual ? qualityBonus * 0.035 : 0)) * (st.shinyMult || 1);
+    const shinyRate = (0.045 + (isManual ? qualityBonus * 0.035 : 0)) * (st.shinyMult || 1) * (mb.shinyMult || 1);
     const shiny = Math.random() < shinyRate;
 
     return {
@@ -3713,6 +3933,20 @@ export function createFishCatalog() {
       '............',
       '............',
     ],
+    dream_angler: [
+      '....gggg....',
+      '..ggllg.aaa.',
+      '.gllg.....a.',
+      '.glg.....a..',
+      '.glg....aaa.',
+      '.glg..bbbb..',
+      '.glg..llll..',
+      '.gllg..ee...',
+      '..ggllg..g..',
+      '....ggggg...',
+      '............',
+      '............',
+    ],
   };
 
   const LEGENDARY_IDS = FISH_LIST.filter(f => f.rarity === 'legendary').map(f => f.id);
@@ -3918,11 +4152,23 @@ export function createFishCatalog() {
       colors: { b: '#22c55e', a: '#7dd3fc', l: '#fef9c3', f: '#15803d', e: '#0f172a', g: '#ffffff' },
       flag: { cloth: '#15803d', trim: '#fde047', emblem: '#e0f2fe' },
     },
+    {
+      id: 'dream_angler',
+      name: '梦游钓客',
+      group: 'hidden',
+      hidden: true,
+      hasOfflineToggle: true,
+      rarity: 'legendary',
+      desc: '小渔夫打盹时悟出了梦游甩竿法！开启开关后，退出反重力或电脑关机，回来也会按离线时长自动结算挂机渔获。',
+      hint: '听说自动挂机累计钓满 10 条鱼后，小渔夫会在打盹时悟出一门神秘秘技……',
+      colors: { b: '#ef4444', a: '#38bdf8', l: '#fef9c3', f: '#1e1b4b', e: '#0f172a', g: '#fde047' },
+      flag: { cloth: '#1e1b4b', trim: '#facc15', emblem: '#fde047' },
+    },
   ];
 
   const BADGE_BY_ID = Object.fromEntries(BADGE_LIST.map(b => [b.id, b]));
 
-  function checkBadgeProgress(badge, dex = {}) {
+  function checkBadgeProgress(badge, dex = {}, stats = null) {
     if (!badge) return { unlocked: false, current: 0, total: 1 };
     if (Array.isArray(badge.requiredIds)) {
       const current = badge.requiredIds.filter(id => Boolean(dex[id])).length;
@@ -3956,6 +4202,14 @@ export function createFishCatalog() {
       const ids = ['pond_frog', 'cocoa_mug_frog', 'glasses_frog'];
       const cur = ids.filter(id => Boolean(dex[id])).length;
       return { unlocked: cur >= ids.length, current: cur, total: ids.length };
+    }
+    if (badge.id === 'dream_angler') {
+      const total = 10;
+      const autoCount = stats && Number.isFinite(Number(stats.autoCaught))
+        ? Math.max(0, Math.floor(Number(stats.autoCaught)))
+        : Object.values(dex).reduce((sum, rec) => sum + (Number(rec?.count) || 0), 0);
+      const cur = Math.min(total, autoCount);
+      return { unlocked: cur >= total, current: cur, total };
     }
     return { unlocked: false, current: 0, total: 1 };
   }
@@ -3994,6 +4248,11 @@ export function createFishCatalog() {
     BADGE_BY_ID,
     checkBadgeProgress,
     renderBadgeToCanvas,
+    MASTERY_THRESHOLDS,
+    MASTERY_GEM_SHAPES,
+    getFishMastery,
+    getFishLore,
+    renderMasteryGem,
     getEnvironment,
     rollFish,
     renderFishToCanvas,

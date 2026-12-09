@@ -8,6 +8,11 @@ const AUTO_MIN_MS = 90_000;
 const AUTO_MAX_MS = 180_000;
 const MAX_RECENT = 80;
 const MAX_AUTO_INBOX = 120;
+const MAX_COMPANIONS = 3;
+const MAX_OFFLINE_MS = 7 * 24 * 3600 * 1000; // Cap single offline settlement to 7 days
+const MAX_OFFLINE_CATCHES = 4000; // Hard safety cap against abnormal clock jumps
+const HEARTBEAT_MS = 30_000; // Detects OS sleep/hibernate gaps and keeps lastActiveAt fresh
+const ACTIVE_PERSIST_MS = 60_000;
 const WINDOW_ASPECT = 1.5; // Locked 3:2 aspect ratio matching the pond scene
 const DEFAULT_W = 420;
 const DEFAULT_H = Math.round(DEFAULT_W / WINDOW_ASPECT);
@@ -34,6 +39,10 @@ export function createFishingEngine({ stateFile, onChange }) {
     equippedRodId: catalog.DEFAULT_ROD_ID,
     badges: {},
     equippedBadgeId: null,
+    offlineFishingEnabled: false,
+    lastActiveAt: Date.now(),
+    offlineSummary: null,
+    companions: [],
     recentCatches: [],
     autoInbox: [],
     stats: {
@@ -108,6 +117,12 @@ export function createFishingEngine({ stateFile, onChange }) {
       const equippedRodId = raw.equippedRodId && rods[raw.equippedRodId] && catalog.ROD_BY_ID[raw.equippedRodId]
         ? raw.equippedRodId
         : catalog.DEFAULT_ROD_ID;
+      const stats = {
+        totalCaught: Math.max(0, Math.floor(Number(raw.stats?.totalCaught) || 0)),
+        autoCaught: Math.max(0, Math.floor(Number(raw.stats?.autoCaught) || 0)),
+        manualCaught: Math.max(0, Math.floor(Number(raw.stats?.manualCaught) || 0)),
+        shinyCaught: Math.max(0, Math.floor(Number(raw.stats?.shinyCaught) || 0)),
+      };
       const badges = {};
       if (raw.badges && typeof raw.badges === 'object') {
         for (const [id, entry] of Object.entries(raw.badges)) {
@@ -118,16 +133,53 @@ export function createFishingEngine({ stateFile, onChange }) {
           };
         }
       }
-      // Retroactively evaluate any newly earned badges from existing dex
+      // Retroactively evaluate any newly earned badges from existing dex & stats
       const nowInit = Date.now();
+      let retroBadgeAdded = false;
       for (const b of catalog.BADGE_LIST) {
-        if (!badges[b.id] && catalog.checkBadgeProgress(b, dex).unlocked) {
+        if (!badges[b.id] && catalog.checkBadgeProgress(b, dex, stats).unlocked) {
           badges[b.id] = { unlockedAt: nowInit, unseen: true };
+          retroBadgeAdded = true;
         }
       }
       const equippedBadgeId = raw.equippedBadgeId && badges[raw.equippedBadgeId] && catalog.BADGE_BY_ID[raw.equippedBadgeId]
         ? raw.equippedBadgeId
         : null;
+      const offlineFishingEnabled = Boolean(raw.offlineFishingEnabled && badges.dream_angler);
+      const savedLastActiveAt = Number(raw.lastActiveAt);
+      const hasSavedLastActiveAt = Number.isFinite(savedLastActiveAt) && savedLastActiveAt > 0;
+      const lastActiveAt = hasSavedLastActiveAt ? savedLastActiveAt : nowInit;
+      const rawSum = raw.offlineSummary;
+      const offlineSummary = rawSum && typeof rawSum === 'object' && Number(rawSum.count) > 0
+        ? {
+            count: Math.max(1, Math.floor(Number(rawSum.count) || 0)),
+            elapsedMs: Math.max(0, Math.floor(Number(rawSum.elapsedMs) || 0)),
+            newSpecies: Math.max(0, Math.floor(Number(rawSum.newSpecies) || 0)),
+            shinyCount: Math.max(0, Math.floor(Number(rawSum.shinyCount) || 0)),
+            epicCount: Math.max(0, Math.floor(Number(rawSum.epicCount) || 0)),
+            legendaryCount: Math.max(0, Math.floor(Number(rawSum.legendaryCount) || 0)),
+            rodCount: Math.max(0, Math.floor(Number(rawSum.rodCount) || 0)),
+            badgeCount: Math.max(0, Math.floor(Number(rawSum.badgeCount) || 0)),
+            settledAt: Number(rawSum.settledAt) || nowInit,
+          }
+        : null;
+      const companions = [];
+      const seenComp = new Set();
+      if (Array.isArray(raw.companions)) {
+        for (const item of raw.companions) {
+          const fid = typeof item === 'string' ? item : item?.fishId;
+          const fish = fid && catalog.FISH_BY_ID[fid];
+          const rec = fid && dex[fid];
+          if (!fish || !rec || seenComp.has(fid)) continue;
+          if (catalog.getFishMastery(fish, rec.count).stars < 5) continue;
+          seenComp.add(fid);
+          companions.push({
+            fishId: fid,
+            shiny: Boolean((typeof item === 'object' && item?.shiny) && rec.shinyCount > 0),
+          });
+          if (companions.length >= MAX_COMPANIONS) break;
+        }
+      }
       const recent = Array.isArray(raw.recentCatches)
         ? raw.recentCatches
             .filter(c => c && typeof c === 'object' && catalog.FISH_BY_ID[c.fishId])
@@ -151,27 +203,33 @@ export function createFishingEngine({ stateFile, onChange }) {
         equippedRodId,
         badges,
         equippedBadgeId,
+        offlineFishingEnabled,
+        lastActiveAt,
+        offlineSummary,
+        _meta: { hasSavedLastActiveAt, retroBadgeAdded },
+        companions,
         recentCatches: recent,
         autoInbox,
-        stats: {
-          totalCaught: Math.max(0, Math.floor(Number(raw.stats?.totalCaught) || 0)),
-          autoCaught: Math.max(0, Math.floor(Number(raw.stats?.autoCaught) || 0)),
-          manualCaught: Math.max(0, Math.floor(Number(raw.stats?.manualCaught) || 0)),
-          shinyCaught: Math.max(0, Math.floor(Number(raw.stats?.shinyCaught) || 0)),
-        },
+        stats,
       };
     } catch {
       return defaults();
     }
   }
 
-  let state = loadState();
+  const loaded = loadState();
+  const startupMeta = loaded._meta || { hasSavedLastActiveAt: false, retroBadgeAdded: false };
+  delete loaded._meta;
+  let state = loaded;
   let rev = 1;
   let autoTimer = null;
+  let heartbeatTimer = null;
   let autoNextCatchAt = null;
   let autoCastStartedAt = null;
   let lastAutoSeq = 0;
   let lastAutoCatch = null;
+  let lastHeartbeatAt = Date.now();
+  let lastPersistedActiveAt = Date.now();
   let stopped = false;
 
   function saveState() {
@@ -183,6 +241,7 @@ export function createFishingEngine({ stateFile, onChange }) {
           copyFileSync(stateFile, backupFile);
         } catch {}
       }
+      lastPersistedActiveAt = Date.now();
       writeFileSync(stateFile, JSON.stringify(state, null, 2) + '\n', 'utf8');
     } catch (err) {
       console.error('[pixel-fishing] failed to save state:', err.message);
@@ -191,14 +250,42 @@ export function createFishingEngine({ stateFile, onChange }) {
 
   function touch() {
     rev++;
+    state.lastActiveAt = Date.now();
     saveState();
     onChange?.();
   }
 
-  function recordCatch({ fishId, cm, crown, shiny, mode, timeOfDay, weather, droppedRodId = null }) {
+  function isHighlightEntry(entry) {
+    if (!entry) return false;
+    return Boolean(
+      entry.droppedRodId
+      || (Array.isArray(entry.unlockedBadgeIds) && entry.unlockedBadgeIds.length > 0)
+      || entry.isNew
+      || entry.shiny
+      || entry.rarity === 'epic'
+      || entry.rarity === 'legendary'
+    );
+  }
+
+  function trimAutoInboxPreservingHighlights() {
+    if (state.autoInbox.length <= MAX_AUTO_INBOX) return;
+    const highlights = [];
+    const normals = [];
+    for (const item of state.autoInbox) {
+      if (isHighlightEntry(item)) highlights.push(item);
+      else normals.push(item);
+    }
+    const keptHighlights = highlights.slice(0, MAX_AUTO_INBOX);
+    const remainingSlots = Math.max(0, MAX_AUTO_INBOX - keptHighlights.length);
+    const combined = [...keptHighlights, ...normals.slice(0, remainingSlots)];
+    combined.sort((a, b) => (Number(b.caughtAt) || 0) - (Number(a.caughtAt) || 0));
+    state.autoInbox = combined;
+  }
+
+  function recordCatch({ fishId, cm, crown, shiny, mode, timeOfDay, weather, droppedRodId = null, nowOverride = null, silent = false }) {
     const fish = catalog.FISH_BY_ID[fishId];
     if (!fish) return null;
-    const now = Date.now();
+    const now = Number.isFinite(nowOverride) ? nowOverride : Date.now();
     const clampedCm = Math.round(
       Math.max(fish.minCm, Math.min(fish.maxCm, Number(cm) || fish.minCm)) * 10
     ) / 10;
@@ -249,7 +336,7 @@ export function createFishingEngine({ stateFile, onChange }) {
 
     const unlockedBadgeIds = [];
     for (const b of catalog.BADGE_LIST) {
-      if (!state.badges[b.id] && catalog.checkBadgeProgress(b, state.dex).unlocked) {
+      if (!state.badges[b.id] && catalog.checkBadgeProgress(b, state.dex, state.stats).unlocked) {
         state.badges[b.id] = { unlockedAt: now, unseen: true };
         unlockedBadgeIds.push(b.id);
       }
@@ -279,13 +366,15 @@ export function createFishingEngine({ stateFile, onChange }) {
     }
 
     if (mode === 'auto') {
-      lastAutoSeq += 1;
-      lastAutoCatch = entry;
-      state.autoInbox.unshift(entry);
-      if (state.autoInbox.length > MAX_AUTO_INBOX) {
-        state.autoInbox.length = MAX_AUTO_INBOX;
+      if (!silent) {
+        lastAutoSeq += 1;
+        lastAutoCatch = entry;
       }
-      if (!state.windowOpen) {
+      state.autoInbox.unshift(entry);
+      if (!silent && state.autoInbox.length > MAX_AUTO_INBOX) {
+        trimAutoInboxPreservingHighlights();
+      }
+      if (!state.windowOpen || silent) {
         state.unreadCount += 1;
         if (unlockedBadgeIds.length > 0 || unlockedRodId || isNew || isShiny || fish.rarity === 'epic' || fish.rarity === 'legendary') {
           state.unreadRare = true;
@@ -293,8 +382,78 @@ export function createFishingEngine({ stateFile, onChange }) {
       }
     }
 
-    touch();
+    if (!silent) touch();
     return entry;
+  }
+
+  function settleOfflineCatches(elapsedMs, now = Date.now()) {
+    if (!state.offlineFishingEnabled || !state.badges.dream_angler) return null;
+    if (!Number.isFinite(elapsedMs) || elapsedMs <= 0) return null;
+    const rod = catalog.getRod(state.equippedRodId);
+    const scale = rod.stats?.autoIntervalScale || 1;
+    const minMs = Math.round(AUTO_MIN_MS * scale);
+    const maxMs = Math.round(AUTO_MAX_MS * scale);
+    const clampedElapsed = Math.min(elapsedMs, MAX_OFFLINE_MS);
+    if (clampedElapsed < minMs) return null;
+
+    let remaining = clampedElapsed;
+    let cursor = Math.max(0, now - clampedElapsed);
+    let count = 0;
+    let newSpecies = 0;
+    let shinyCount = 0;
+    let epicCount = 0;
+    let legendaryCount = 0;
+    let rodCount = 0;
+    let badgeCount = 0;
+
+    while (count < MAX_OFFLINE_CATCHES) {
+      const stepMs = minMs + Math.floor(Math.random() * (maxMs - minMs + 1));
+      if (remaining < stepMs) break;
+      remaining -= stepMs;
+      cursor += stepMs;
+      const rolled = catalog.rollFish({ mode: 'auto', rodId: state.equippedRodId, dex: state.dex });
+      const droppedRod = catalog.rollRodDrop({ ownedRods: state.rods, mode: 'auto' });
+      const env = catalog.getEnvironment(cursor);
+      const entry = recordCatch({
+        fishId: rolled.fish.id,
+        cm: rolled.cm,
+        crown: rolled.crown,
+        shiny: rolled.shiny,
+        mode: 'auto',
+        droppedRodId: droppedRod ? droppedRod.id : null,
+        timeOfDay: env.timeOfDay,
+        weather: env.weather,
+        nowOverride: cursor,
+        silent: true,
+      });
+      if (!entry) continue;
+      count += 1;
+      if (entry.isNew) newSpecies += 1;
+      if (entry.shiny) shinyCount += 1;
+      if (entry.rarity === 'epic') epicCount += 1;
+      if (entry.rarity === 'legendary') legendaryCount += 1;
+      if (entry.droppedRodId) rodCount += 1;
+      if (Array.isArray(entry.unlockedBadgeIds)) badgeCount += entry.unlockedBadgeIds.length;
+    }
+
+    if (count === 0) return null;
+
+    trimAutoInboxPreservingHighlights();
+    const prev = state.offlineSummary;
+    state.offlineSummary = {
+      count: (prev?.count || 0) + count,
+      elapsedMs: (prev?.elapsedMs || 0) + Math.round(clampedElapsed),
+      newSpecies: (prev?.newSpecies || 0) + newSpecies,
+      shinyCount: (prev?.shinyCount || 0) + shinyCount,
+      epicCount: (prev?.epicCount || 0) + epicCount,
+      legendaryCount: (prev?.legendaryCount || 0) + legendaryCount,
+      rodCount: (prev?.rodCount || 0) + rodCount,
+      badgeCount: (prev?.badgeCount || 0) + badgeCount,
+      settledAt: now,
+    };
+    state.lastActiveAt = now;
+    touch();
+    return state.offlineSummary;
   }
 
   function clearAutoTimer() {
@@ -319,7 +478,7 @@ export function createFishingEngine({ stateFile, onChange }) {
     autoTimer = setTimeout(() => {
       autoTimer = null;
       if (stopped || state.mode !== 'auto') return;
-      const rolled = catalog.rollFish({ mode: 'auto', rodId: state.equippedRodId });
+      const rolled = catalog.rollFish({ mode: 'auto', rodId: state.equippedRodId, dex: state.dex });
       const droppedRod = catalog.rollRodDrop({ ownedRods: state.rods, mode: 'auto' });
       recordCatch({
         fishId: rolled.fish.id,
@@ -336,7 +495,43 @@ export function createFishingEngine({ stateFile, onChange }) {
     if (typeof autoTimer.unref === 'function') autoTimer.unref();
   }
 
-  // Strictly only schedule auto-fishing if currently in 'auto' mode; no offline catch settlement on startup.
+  // Settle offline catches on startup only when the hidden "梦游钓客" offline switch is enabled.
+  {
+    const startupNow = Date.now();
+    let settled = null;
+    if (startupMeta.hasSavedLastActiveAt && state.offlineFishingEnabled) {
+      settled = settleOfflineCatches(startupNow - state.lastActiveAt, startupNow);
+    }
+    if (!settled) {
+      state.lastActiveAt = startupNow;
+      if (startupMeta.retroBadgeAdded || !startupMeta.hasSavedLastActiveAt) {
+        saveState();
+      }
+    }
+  }
+
+  // Heartbeat keeps lastActiveAt fresh (resilient to sudden power off) and settles OS sleep/hibernate gaps.
+  heartbeatTimer = setInterval(() => {
+    if (stopped) return;
+    const now = Date.now();
+    const gapMs = now - lastHeartbeatAt;
+    lastHeartbeatAt = now;
+    const rod = catalog.getRod(state.equippedRodId);
+    const minMs = Math.round(AUTO_MIN_MS * (rod.stats?.autoIntervalScale || 1));
+    if (state.offlineFishingEnabled && gapMs >= minMs) {
+      const settled = settleOfflineCatches(gapMs, now);
+      if (settled && state.mode === 'auto') {
+        scheduleNextAutoCatch();
+      }
+      return;
+    }
+    state.lastActiveAt = now;
+    if (now - lastPersistedActiveAt >= ACTIVE_PERSIST_MS) {
+      saveState();
+    }
+  }, HEARTBEAT_MS);
+  if (typeof heartbeatTimer.unref === 'function') heartbeatTimer.unref();
+
   if (state.mode === 'auto') {
     scheduleNextAutoCatch();
   }
@@ -392,8 +587,9 @@ export function createFishingEngine({ stateFile, onChange }) {
         return { ok: true };
       }
       case 'clear_auto_inbox': {
-        if (state.autoInbox.length > 0) {
+        if (state.autoInbox.length > 0 || state.offlineSummary) {
           state.autoInbox = [];
+          state.offlineSummary = null;
           touch();
         }
         return { ok: true };
@@ -452,6 +648,43 @@ export function createFishingEngine({ stateFile, onChange }) {
         }
         return { ok: true };
       }
+      case 'set_offline_fishing': {
+        const nextEnabled = Boolean(action.enabled);
+        if (nextEnabled && !state.badges.dream_angler) {
+          return { ok: false, error: 'badge_locked' };
+        }
+        if (state.offlineFishingEnabled !== nextEnabled) {
+          state.offlineFishingEnabled = nextEnabled;
+          touch();
+        }
+        return { ok: true };
+      }
+      case 'toggle_companion': {
+        const fishId = action.fishId;
+        const fish = fishId && catalog.FISH_BY_ID[fishId];
+        const rec = fishId && state.dex[fishId];
+        if (!fish || !rec) return { ok: false };
+        const idx = state.companions.findIndex(c => c.fishId === fishId);
+        if (idx >= 0) {
+          // If shiny state toggled explicitly while already swimming, allow switching normal <-> shiny; otherwise remove
+          const wantShiny = action.shiny !== undefined ? Boolean(action.shiny && rec.shinyCount > 0) : state.companions[idx].shiny;
+          if (action.updateShinyOnly && state.companions[idx].shiny !== wantShiny) {
+            state.companions[idx].shiny = wantShiny;
+          } else {
+            state.companions.splice(idx, 1);
+          }
+          touch();
+          return { ok: true };
+        }
+        if (catalog.getFishMastery(fish, rec.count).stars < 5) return { ok: false };
+        const useShiny = Boolean(action.shiny && rec.shinyCount > 0);
+        if (state.companions.length >= MAX_COMPANIONS) {
+          state.companions.shift();
+        }
+        state.companions.push({ fishId, shiny: useShiny });
+        touch();
+        return { ok: true };
+      }
       case 'record_manual_catch': {
         const entry = recordCatch({
           fishId: action.fishId,
@@ -471,6 +704,10 @@ export function createFishingEngine({ stateFile, onChange }) {
         state.equippedRodId = catalog.DEFAULT_ROD_ID;
         state.badges = {};
         state.equippedBadgeId = null;
+        state.offlineFishingEnabled = false;
+        state.offlineSummary = null;
+        state.lastActiveAt = Date.now();
+        state.companions = [];
         state.recentCatches = [];
         state.autoInbox = [];
         state.unreadCount = 0;
@@ -505,6 +742,9 @@ export function createFishingEngine({ stateFile, onChange }) {
       equippedRodId: state.equippedRodId,
       badges: state.badges,
       equippedBadgeId: state.equippedBadgeId,
+      offlineFishingEnabled: state.offlineFishingEnabled,
+      offlineSummary: state.offlineSummary,
+      companions: state.companions,
       recentCatches: state.recentCatches,
       autoInbox: state.autoInbox,
       stats: state.stats,
@@ -515,6 +755,12 @@ export function createFishingEngine({ stateFile, onChange }) {
   function stop() {
     stopped = true;
     clearAutoTimer();
+    if (heartbeatTimer) {
+      clearInterval(heartbeatTimer);
+      heartbeatTimer = null;
+    }
+    state.lastActiveAt = Date.now();
+    saveState();
   }
 
   return {

@@ -387,6 +387,104 @@ export const FISHING_UI_CSS = `
   text-shadow: 0 1px 0 #1c2330;
   pointer-events: none;
 }
+.pf-dex-card.fish-card {
+  gap: 4px;
+  padding-top: 8px;
+}
+.pf-dex-card.fish-card canvas:not(.pf-dex-gem) {
+  width: 42px;
+  height: 26px;
+}
+.pf-dex-card canvas.pf-dex-gem {
+  position: absolute;
+  top: 5px;
+  right: 4px;
+  width: 12px;
+  height: 12px;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.pf-dex-card.mastered {
+  background: linear-gradient(180deg, #fffdf5 0%, #eff8ff 100%);
+  border-color: #0369a1;
+  box-shadow: inset 0 0 0 1px #bae6fd, inset 0 -2px 0 #7dd3fc;
+}
+.pf-dex-card.mastered.shiny-view {
+  background: linear-gradient(180deg, #fffbe8 0%, #eef7ff 100%);
+}
+.pf-dex-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  font-size: 9px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.pf-dex-stars .st-on { color: #e69d24; text-shadow: 0 1px 0 rgba(120, 53, 15, 0.35); }
+.pf-dex-stars .st-max { color: #0284c7; text-shadow: 0 0 4px #67e8f9; }
+.pf-dex-stars .st-off { color: #cbb692; }
+.pf-dex-lore {
+  font-size: 10px;
+  color: #5b432a;
+  background: rgba(217, 179, 114, 0.22);
+  border-left: 2px solid #c9943c;
+  padding: 2px 6px;
+  border-radius: 0 3px 3px 0;
+  line-height: 1.35;
+  margin-top: 1px;
+}
+.pf-dex-lore-hint {
+  font-size: 9.5px;
+  color: #8c7355;
+  font-style: italic;
+}
+.pf-star-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 1px;
+}
+.pf-star-bar {
+  width: 66px;
+  height: 5px;
+  border-radius: 3px;
+  background: #dfd0b1;
+  border: 1px solid #8a7352;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.pf-star-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #f59e0b, #fde047);
+}
+.pf-star-fill.max {
+  background: linear-gradient(90deg, #0284c7, #67e8f9);
+}
+.pf-star-num {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #6b5338;
+  font-variant-numeric: tabular-nums;
+}
+.pf-comp-btn {
+  appearance: none;
+  margin-left: auto;
+  padding: 0 7px;
+  height: 18px;
+  border-radius: 4px;
+  border: 1.5px solid #1c2330;
+  background: #0284c7;
+  color: #ffffff;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.pf-comp-btn:hover { background: #0369a1; }
+.pf-comp-btn.active {
+  background: #2f7d32;
+}
+.pf-comp-btn.active:hover { background: #256628; }
 .pf-dex-card.shiny-view {
   background: #fff9e3;
   box-shadow: inset 0 -2px 0 #e6c36e;
@@ -604,6 +702,27 @@ export const FISHING_UI_CSS = `
 }
 .pf-loot-list::-webkit-scrollbar { width: 5px; }
 .pf-loot-list::-webkit-scrollbar-thumb { background: #b59b6d; border-radius: 3px; }
+.pf-loot-offline-banner {
+  background: linear-gradient(90deg, #1e1b4b 0%, #312e81 100%);
+  border: 2px solid #1c2330;
+  border-radius: 5px;
+  padding: 5px 8px;
+  color: #fef9c3;
+  font-size: 10.5px;
+  line-height: 1.4;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.pf-loot-offline-banner strong {
+  color: #fde047;
+  font-weight: 800;
+}
+.pf-loot-offline-meta {
+  font-size: 10px;
+  color: #cbd5e1;
+}
 .pf-loot-row {
   display: flex;
   align-items: center;
@@ -733,7 +852,7 @@ export const FISHING_UI_CSS = `
   background: #e9d7b1;
   box-shadow: inset 0 2px 6px rgba(43, 26, 16, 0.25);
 }
-.pf-badge-grid.has-detail { padding-bottom: 92px; }
+.pf-badge-grid.has-detail { padding-bottom: 106px; }
 .pf-badge-grid::-webkit-scrollbar { width: 5px; }
 .pf-badge-grid::-webkit-scrollbar-thumb { background: #a88754; border-radius: 3px; }
 .pf-badge-card {
@@ -823,6 +942,73 @@ export const FISHING_UI_CSS = `
   cursor: pointer;
 }
 .pf-equip-btn.unequip:hover { background: #735436; }
+.pf-offline-pill {
+  position: absolute;
+  top: 5px;
+  right: 4px;
+  padding: 0 4px;
+  height: 12px;
+  line-height: 12px;
+  border-radius: 3px;
+  background: #8a7962;
+  color: #fffaf0;
+  font-size: 7.5px;
+  font-weight: 800;
+  pointer-events: none;
+}
+.pf-offline-pill.on {
+  background: #2f7d32;
+  color: #ffffff;
+}
+.pf-offline-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 3px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: rgba(30, 27, 75, 0.08);
+  border: 1px solid rgba(28, 35, 48, 0.24);
+}
+.pf-offline-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: #2c241c;
+  white-space: nowrap;
+}
+.pf-offline-switch {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px 2px 5px;
+  height: 20px;
+  border-radius: 10px;
+  border: 1.5px solid #1c2330;
+  background: #8a7962;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.14s ease;
+}
+.pf-offline-switch:hover { filter: brightness(1.06); }
+.pf-offline-switch.on {
+  background: #2f7d32;
+  flex-direction: row-reverse;
+  padding: 2px 5px 2px 7px;
+}
+.pf-offline-knob {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #fffdf5;
+  border: 1px solid #1c2330;
+  flex-shrink: 0;
+}
 `;
 
 export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction, isFocusedFn }) {
@@ -830,6 +1016,7 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
     RARITIES, RARITY_ORDER, FISH_LIST, FISH_BY_ID,
     DEFAULT_ROD_ID, ROD_LIST, ROD_BY_ID, getRod, rollRodDrop, renderRodToCanvas,
     BADGE_SHAPES, BADGE_LIST, BADGE_BY_ID, checkBadgeProgress, renderBadgeToCanvas,
+    getFishMastery, getFishLore, renderMasteryGem,
     rollFish, renderFishToCanvas,
   } = catalog;
 
@@ -1296,13 +1483,14 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
   function startReeling() {
     const g = getPondGeom();
     const rod = getEquippedRod();
-    const roll = rollFish({ mode: 'manual', qualityBonus: 0, rodId: rod.id });
+    const roll = rollFish({ mode: 'manual', qualityBonus: 0, rodId: rod.id, dex: snapshot?.dex });
     const r = RARITIES[roll.fish.rarity];
+    const mastery = getFishMastery(roll.fish, snapshot?.dex?.[roll.fish.id]?.count || 0);
     manual.hookedRoll = roll;
     manual.phase = 'reeling';
     manual.cursor = 0.08;
     manual.dir = 1;
-    manual.zoneWidth = Math.min(0.45, r.zoneWidth * (rod.stats?.zoneWidthMult || 1));
+    manual.zoneWidth = Math.min(0.48, r.zoneWidth * (rod.stats?.zoneWidthMult || 1) * (mastery.bonuses.zoneWidthMult || 1));
     manual.zoneCenter = 0.26 + Math.random() * 0.48;
     manual.speed = r.cursorSpeed;
     manual.progress = 12;
@@ -1385,8 +1573,13 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
             : { count: 1, maxCm: cm, minCm: cm, shinyCount: shiny ? 1 : 0, crown, unseen: true },
         };
         const nextBadges = { ...getOwnedBadges() };
+        const nextStats = {
+          ...(snapshot.stats || {}),
+          totalCaught: (Number(snapshot.stats?.totalCaught) || 0) + 1,
+          manualCaught: (Number(snapshot.stats?.manualCaught) || 0) + 1,
+        };
         for (const b of BADGE_LIST) {
-          if (!nextBadges[b.id] && checkBadgeProgress(b, nextDex).unlocked) {
+          if (!nextBadges[b.id] && checkBadgeProgress(b, nextDex, nextStats).unlocked) {
             nextBadges[b.id] = { unlockedAt: Date.now(), unseen: true };
             unlockedBadgeIds.push(b.id);
           }
@@ -1485,23 +1678,49 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
       ctx.fillRect(sx, sy, 10 + (i % 3) * 4, 2);
     }
 
-    // Swimming underwater fish silhouettes inside the pond
-    ctx.fillStyle = 'rgba(24, 84, 92, 0.36)';
-    for (const pf of anim.pondFish) {
+    // Swimming underwater fish inside the pond (5★ companions swim as real pixel sprites; remaining slots stay subtle silhouettes!)
+    const companions = Array.isArray(snapshot?.companions) ? snapshot.companions : [];
+    for (let idx = 0; idx < anim.pondFish.length; idx++) {
+      const pf = anim.pondFish[idx];
       pf.ox += pf.vx * 0.016;
-      if (pf.ox > pw * 0.32) { pf.ox = pw * 0.32; pf.vx = -Math.abs(pf.vx); }
-      if (pf.ox < -pw * 0.32) { pf.ox = -pw * 0.32; pf.vx = Math.abs(pf.vx); }
+      if (pf.ox > pw * 0.30) { pf.ox = pw * 0.30; pf.vx = -Math.abs(pf.vx); }
+      if (pf.ox < -pw * 0.30) { pf.ox = -pw * 0.30; pf.vx = Math.abs(pf.vx); }
       const fx = Math.round(cx + pf.ox);
-      const fy = Math.round(cy + pf.oy);
-      const s = pf.size;
-      ctx.fillRect(fx, fy, s, 4);
-      ctx.fillRect(fx + 2, fy - 2, s - 4, 8);
-      if (pf.vx >= 0) {
-        ctx.fillRect(fx - 4, fy - 2, 3, 2);
-        ctx.fillRect(fx - 4, fy + 4, 3, 2);
+      const fy = Math.round(cy + pf.oy + Math.sin(t * 2.4 + idx * 2.1) * 1.8);
+      const comp = companions[idx];
+      const compFish = comp && FISH_BY_ID[comp.fishId];
+      if (compFish) {
+        ctx.save();
+        // Soft underwater shadow beneath the swimming companion
+        ctx.fillStyle = 'rgba(14, 52, 62, 0.28)';
+        ctx.beginPath();
+        ctx.ellipse(fx, fy + 8, 12, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 0.90;
+        renderFishToCanvas(ctx, compFish, {
+          x: fx - 16,
+          y: fy - 10,
+          scale: 2,
+          shiny: Boolean(comp.shiny),
+          flipX: pf.vx < 0,
+        });
+        // Subtle water surface glint line passing lightly over the submerged companion
+        ctx.globalAlpha = 0.32;
+        ctx.fillStyle = '#dcfaf6';
+        ctx.fillRect(fx - 8, fy - 2, 14, 1);
+        ctx.restore();
       } else {
-        ctx.fillRect(fx + s + 1, fy - 2, 3, 2);
-        ctx.fillRect(fx + s + 1, fy + 4, 3, 2);
+        ctx.fillStyle = 'rgba(24, 84, 92, 0.36)';
+        const s = pf.size;
+        ctx.fillRect(fx, fy, s, 4);
+        ctx.fillRect(fx + 2, fy - 2, s - 4, 8);
+        if (pf.vx >= 0) {
+          ctx.fillRect(fx - 4, fy - 2, 3, 2);
+          ctx.fillRect(fx - 4, fy + 4, 3, 2);
+        } else {
+          ctx.fillRect(fx + s + 1, fy - 2, 3, 2);
+          ctx.fillRect(fx + s + 1, fy + 4, 3, 2);
+        }
       }
     }
 
@@ -2276,16 +2495,59 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
         <div class="pf-dex-kv"><span>栖息 ${fish.habitat}</span><span>体型 ${fish.minCm}-${fish.maxCm}cm</span></div>
       `;
     } else {
+      const mastery = getFishMastery(fish, rec.count);
+      const starsHtml = Array.from({ length: 5 }, (_, i) => {
+        const cls = i < mastery.stars ? (mastery.stars >= 5 ? 'st-max' : 'st-on') : 'st-off';
+        return `<span class="${cls}">★</span>`;
+      }).join('');
+      const progText = mastery.nextTarget ? `${rec.count}/${mastery.nextTarget}` : '已满星';
+      const companions = Array.isArray(snapshot?.companions) ? snapshot.companions : [];
+      const isCompanion = companions.some(c => c && c.fishId === fish.id);
+      const compBtnHtml = mastery.stars >= 5
+        ? `<button type="button" class="pf-comp-btn${isCompanion ? ' active' : ''}" data-el="toggle-companion" title="最多同时放 3 种满星鱼进池塘伴游">${isCompanion ? '伴游中 ✓' : '池塘伴游'}</button>`
+        : '';
+      const loreHtml = mastery.stars >= 4
+        ? `<div class="pf-dex-lore">✦ 秘闻：${getFishLore(fish)}</div>`
+        : '<div class="pf-dex-lore-hint">4★ 解锁隐藏秘闻 · 5★ 解锁池塘伴游</div>';
+
       bodyEl.innerHTML = `
-        <div class="pf-dex-detail-top"><strong>${fish.name}</strong>${tags.join('')}</div>
+        <div class="pf-dex-detail-top"><strong>${fish.name}</strong>${tags.join('')}${compBtnHtml}</div>
         <div class="pf-dex-desc">${fish.desc}</div>
-        <div class="pf-dex-kv"><span>×${rec.count}</span><span>最大 ${rec.maxCm}cm</span><span>闪光 ${rec.shinyCount}</span><span>${fish.habitat}</span></div>
+        ${loreHtml}
+        <div class="pf-star-row">
+          <span class="pf-dex-stars">${starsHtml}</span>
+          <span class="pf-star-bar"><span class="pf-star-fill${mastery.stars >= 5 ? ' max' : ''}" style="display:block;width:${Math.round(mastery.progress * 100)}%"></span></span>
+          <span class="pf-star-num">${progText}</span>
+          <span class="pf-dex-kv" style="margin-left:auto"><span>最大 ${rec.maxCm}cm</span><span>闪光 ${rec.shinyCount}</span></span>
+        </div>
       `;
       const toggleBtn = bodyEl.querySelector('[data-el="toggle-shiny"]');
       if (toggleBtn) {
         toggleBtn.addEventListener('click', ev => {
           ev.stopPropagation();
           previewShiny = !previewShiny;
+          if (isCompanion) {
+            onAction({ type: 'toggle_companion', fishId: fish.id, shiny: previewShiny, updateShinyOnly: true });
+          }
+          renderDexDetail();
+        });
+      }
+      const compBtn = bodyEl.querySelector('[data-el="toggle-companion"]');
+      if (compBtn) {
+        compBtn.addEventListener('click', ev => {
+          ev.stopPropagation();
+          const wantShiny = Boolean(hasShiny && previewShiny);
+          if (snapshot) {
+            const nextList = Array.isArray(snapshot.companions) ? [...snapshot.companions] : [];
+            const idx = nextList.findIndex(c => c && c.fishId === fish.id);
+            if (idx >= 0) nextList.splice(idx, 1);
+            else {
+              if (nextList.length >= 3) nextList.shift();
+              nextList.push({ fishId: fish.id, shiny: wantShiny });
+            }
+            snapshot = { ...snapshot, companions: nextList };
+          }
+          onAction({ type: 'toggle_companion', fishId: fish.id, shiny: wantShiny });
           renderDexDetail();
         });
       }
@@ -2406,9 +2668,10 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
       const r = RARITIES[fish.rarity];
 
       const showCardShiny = dexFilter === 'shiny' && hasShiny;
+      const mastery = unlocked ? getFishMastery(fish, rec.count) : { stars: 0 };
       const card = document.createElement('button');
       card.type = 'button';
-      card.className = `pf-dex-card${unlocked ? '' : ' locked'}${showCardShiny ? ' shiny-view' : ''}${selectedFishId === fish.id ? ' selected' : ''}`;
+      card.className = `pf-dex-card fish-card${unlocked ? '' : ' locked'}${mastery.stars >= 5 ? ' mastered' : ''}${showCardShiny ? ' shiny-view' : ''}${selectedFishId === fish.id ? ' selected' : ''}`;
 
       const bar = document.createElement('span');
       bar.className = `pf-dex-bar ${fish.rarity}`;
@@ -2428,6 +2691,17 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
         nb.className = 'pf-dex-new';
         nb.textContent = 'NEW';
         card.appendChild(nb);
+      } else if (unlocked && mastery.stars >= 3) {
+        // Style 2: Pure 9x9 pixel gem corner icon (3★ Emerald, 4★ Sapphire, 5★ Prismatic Diamond — zero text!)
+        const gem = document.createElement('canvas');
+        gem.className = 'pf-dex-gem';
+        gem.width = 18;
+        gem.height = 18;
+        gem.setAttribute('aria-hidden', 'true');
+        const gctx = gem.getContext('2d');
+        gctx.imageSmoothingEnabled = false;
+        renderMasteryGem(gctx, mastery.stars, { x: 0, y: 0, scale: 2 });
+        card.appendChild(gem);
       }
 
       const cv = document.createElement('canvas');
@@ -2444,10 +2718,12 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
       nm.textContent = unlocked ? fish.name : '???';
       card.appendChild(nm);
 
-      const mt = document.createElement('span');
-      mt.className = 'pf-dex-meta';
-      mt.textContent = unlocked ? `${rec.maxCm}cm` : r.label;
-      card.appendChild(mt);
+      if (!unlocked) {
+        const mt = document.createElement('span');
+        mt.className = 'pf-dex-meta';
+        mt.textContent = r.label;
+        card.appendChild(mt);
+      }
 
       card.addEventListener('click', ev => {
         ev.stopPropagation();
@@ -2518,7 +2794,7 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
     const equipped = snapshot?.equippedBadgeId === badge.id;
     const r = RARITIES[badge.rarity];
     const dex = snapshot?.dex || {};
-    const prog = checkBadgeProgress(badge, dex);
+    const prog = checkBadgeProgress(badge, dex, snapshot?.stats);
 
     detailEl.classList.add('show');
     gridEl.classList.add('has-detail');
@@ -2551,9 +2827,20 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
       const btnHtml = equipped
         ? '<button type="button" class="pf-equip-btn unequip" data-el="equip-badge-btn">卸下旗帜</button>'
         : '<button type="button" class="pf-equip-btn" data-el="equip-badge-btn">佩戴旗帜</button>';
+      const offlineOn = Boolean(snapshot?.offlineFishingEnabled);
+      const offlineRowHtml = badge.hasOfflineToggle
+        ? `<div class="pf-offline-row">
+            <span class="pf-offline-label">离线挂机（关机 / 退出继续）</span>
+            <button type="button" class="pf-offline-switch${offlineOn ? ' on' : ''}" data-el="offline-toggle-btn" role="switch" aria-checked="${offlineOn ? 'true' : 'false'}">
+              <span class="pf-offline-knob" aria-hidden="true"></span>
+              <span>${offlineOn ? '已开启' : '已关闭'}</span>
+            </button>
+          </div>`
+        : '';
       bodyEl.innerHTML = `
         <div class="pf-dex-detail-top"><strong>${badge.name}</strong>${tags.join('')}${btnHtml}</div>
         <div class="pf-dex-desc">${badge.desc}</div>
+        ${offlineRowHtml}
       `;
       const eqBtn = bodyEl.querySelector('[data-el="equip-badge-btn"]');
       if (eqBtn) {
@@ -2562,6 +2849,17 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
           const nextId = equipped ? null : badge.id;
           if (snapshot) snapshot = { ...snapshot, equippedBadgeId: nextId };
           onAction({ type: 'equip_badge', badgeId: nextId });
+          renderHouseGrid();
+          renderHouseDetail();
+        });
+      }
+      const offBtn = bodyEl.querySelector('[data-el="offline-toggle-btn"]');
+      if (offBtn) {
+        offBtn.addEventListener('click', ev => {
+          ev.stopPropagation();
+          const nextEnabled = !Boolean(snapshot?.offlineFishingEnabled);
+          if (snapshot) snapshot = { ...snapshot, offlineFishingEnabled: nextEnabled };
+          onAction({ type: 'set_offline_fishing', enabled: nextEnabled });
           renderHouseGrid();
           renderHouseDetail();
         });
@@ -2589,7 +2887,8 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
       const rec = owned[badge.id] || null;
       const unlocked = Boolean(rec);
       const isEquipped = snapshot?.equippedBadgeId === badge.id;
-      const prog = checkBadgeProgress(badge, dex);
+      const prog = checkBadgeProgress(badge, dex, snapshot?.stats);
+      const offlineOn = Boolean(badge.hasOfflineToggle && snapshot?.offlineFishingEnabled);
 
       const card = document.createElement('button');
       card.type = 'button';
@@ -2611,6 +2910,11 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
         nb.className = 'pf-dex-new';
         nb.textContent = 'NEW';
         card.appendChild(nb);
+      } else if (unlocked && badge.hasOfflineToggle) {
+        const op = document.createElement('span');
+        op.className = `pf-offline-pill${offlineOn ? ' on' : ''}`;
+        op.textContent = offlineOn ? '离线开' : '离线关';
+        card.appendChild(op);
       }
 
       const cv = document.createElement('canvas');
@@ -2632,7 +2936,7 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
       mt.textContent = isEquipped
         ? '旗帜展示中'
         : unlocked
-          ? '已解锁'
+          ? (badge.hasOfflineToggle ? (offlineOn ? '离线挂机中' : '点此开启') : '已解锁')
           : badge.hidden
             ? '隐藏彩蛋'
             : `${prog.current}/${prog.total}`;
@@ -2668,11 +2972,22 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
     }
   }
 
+  function formatOfflineDuration(ms) {
+    const totalMin = Math.max(1, Math.round((Number(ms) || 0) / 60000));
+    const days = Math.floor(totalMin / 1440);
+    const hours = Math.floor((totalMin % 1440) / 60);
+    const mins = totalMin % 60;
+    if (days > 0) return hours > 0 ? `${days}天${hours}小时` : `${days}天`;
+    if (hours > 0) return mins > 0 ? `${hours}小时${mins}分` : `${hours}小时`;
+    return `${mins}分钟`;
+  }
+
   function updateLootButton() {
     const btn = $('[data-el="loot-btn"]');
     const badge = $('[data-el="loot-badge"]');
     const list = Array.isArray(snapshot?.autoInbox) ? snapshot.autoInbox : [];
-    const count = list.length;
+    const offCount = Number(snapshot?.offlineSummary?.count) || 0;
+    const count = Math.max(list.length, offCount);
     btn.classList.toggle('show', count > 0);
     badge.textContent = count > 99 ? '99+' : String(count);
   }
@@ -2685,19 +3000,40 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
 
   function openAutoLootLog() {
     const items = Array.isArray(snapshot?.autoInbox) ? [...snapshot.autoInbox] : [];
-    if (!items.length) return;
+    const offSum = snapshot?.offlineSummary && Number(snapshot.offlineSummary.count) > 0
+      ? { ...snapshot.offlineSummary }
+      : null;
+    if (!items.length && !offSum) return;
 
     // Immediately clear inbox so the button disappears on this single click and next session starts fresh!
     pendingLootClearSeq = Number(snapshot?.lastAutoSeq) || 0;
-    if (snapshot) snapshot = { ...snapshot, autoInbox: [] };
+    if (snapshot) snapshot = { ...snapshot, autoInbox: [], offlineSummary: null };
     updateLootButton();
     onAction({ type: 'clear_auto_inbox' });
 
     const listEl = $('[data-el="loot-list"]');
-    $('[data-el="loot-sub"]').textContent = `本次共 ${items.length} 条`;
+    const totalCount = Math.max(items.length, offSum ? offSum.count : 0);
+    $('[data-el="loot-sub"]').textContent = offSum ? `共 ${totalCount} 条（含离线）` : `本次共 ${totalCount} 条`;
     listEl.innerHTML = '';
 
     const frag = document.createDocumentFragment();
+    if (offSum) {
+      const banner = document.createElement('div');
+      banner.className = 'pf-loot-offline-banner';
+      const bits = [];
+      if (offSum.newSpecies > 0) bits.push(`新图鉴 ${offSum.newSpecies}`);
+      if (offSum.shinyCount > 0) bits.push(`闪光 ${offSum.shinyCount}`);
+      if (offSum.legendaryCount > 0) bits.push(`传说 ${offSum.legendaryCount}`);
+      if (offSum.epicCount > 0) bits.push(`史诗 ${offSum.epicCount}`);
+      if (offSum.rodCount > 0) bits.push(`鱼竿 ${offSum.rodCount}`);
+      if (offSum.badgeCount > 0) bits.push(`徽章 ${offSum.badgeCount}`);
+      const extraNote = offSum.count > items.length ? ` · 精选展示 ${items.length} 条` : '';
+      banner.innerHTML = `
+        <div>🌙 <strong>梦游钓客 · 离线结算</strong>（离开 ${formatOfflineDuration(offSum.elapsedMs)}，共钓获 <strong>${offSum.count}</strong> 条）</div>
+        ${bits.length || extraNote ? `<div class="pf-loot-offline-meta">${bits.join(' · ')}${extraNote}</div>` : ''}
+      `;
+      frag.appendChild(banner);
+    }
     for (const entry of items) {
       const droppedRod = entry.droppedRodId && ROD_BY_ID[entry.droppedRodId];
       if (droppedRod) {
@@ -2999,10 +3335,11 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
     if (pendingLootClearSeq >= 0) {
       const nextSeq = Number(next.lastAutoSeq) || 0;
       const nextInbox = Array.isArray(next.autoInbox) ? next.autoInbox : [];
-      if (nextInbox.length === 0 || nextSeq > pendingLootClearSeq) {
+      const nextOff = next.offlineSummary && Number(next.offlineSummary.count) > 0 ? next.offlineSummary : null;
+      if ((nextInbox.length === 0 && !nextOff) || nextSeq > pendingLootClearSeq) {
         pendingLootClearSeq = -1;
       } else {
-        normalized = { ...next, autoInbox: [] };
+        normalized = { ...next, autoInbox: [], offlineSummary: null };
       }
     }
     snapshot = normalized;
