@@ -3047,7 +3047,7 @@ export function createFishCatalog() {
     mk('glasses_frog', '黑框眼镜蛙', 'Spectacled Frog', 'legendary', '秘境', 'any', 'any', 26, 68, 'glasses_frog',
       { b: '#22c55e', l: '#fef9c3', f: '#15803d', a: '#7dd3fc', e: '#0f172a', g: '#ffffff' },
       { b: '#10b981', l: '#fef08a', f: '#065f46', a: '#fde047', e: '#0f172a', g: '#ffffff' },
-      '苟利国家生死以……'),
+      '戴上黑框眼镜的那一刻，它便不再是一只普通的池塘青蛙：“年轻人，钓鱼也要讲究基本法。”'),
 
     // === 40 种冬季主题鱼类与冰雪水生生物（普通 10 / 优良 10 / 稀有 10 / 史诗 5 / 传说 5，全部独立轮廓） ===
     // --- 普通冬季 (10) ---
