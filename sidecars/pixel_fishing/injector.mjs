@@ -284,6 +284,7 @@ function buildPageBundle(owner) {
       winHost.classList.toggle('open', isOpen);
       if (isOpen) {
         applyWindowRect();
+        app?.onWindowShown?.();
         winFocused = true;
       } else {
         winFocused = false;
@@ -584,8 +585,10 @@ function buildPageBundle(owner) {
         if (isOpen) ensureWindow();
         if (winHost) {
           winHost.classList.toggle('open', isOpen);
-          if (isOpen) applyWindowRect();
-          else if (changed) app?.pauseManual?.();
+          if (isOpen) {
+            applyWindowRect();
+            if (changed) app?.onWindowShown?.();
+          } else if (changed) app?.pauseManual?.();
         }
       }
       if (isOpen) ensureWindow();

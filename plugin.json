@@ -1,7 +1,7 @@
 {
   "name": "pixel-fishing",
   "displayName": "Pixel Fishing · 像素垂钓",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "内置在 Antigravity 的离线 2D 像素钓鱼插件：底栏一键开关、3:2 等比页内浮窗、自动挂机与手动垂钓、像素水生图鉴与彩蛋鱼竿收集。",
   "logo": "assets/logo.svg"
 }

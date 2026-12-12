@@ -2387,6 +2387,16 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
   }
 
   // ---------- Encyclopedia (Dex) Overlay ----------
+  function selectDexFilter(filter) {
+    dexFilter = filter;
+    selectedFishId = null;
+    selectedRodId = null;
+    previewShiny = false;
+    renderDexFilters();
+    renderDexGrid();
+    $('[data-el="dex-grid"]').scrollTop = 0;
+  }
+
   function renderDexFilters() {
     const el = $('[data-el="dex-filters"]');
     const items = [
@@ -2401,11 +2411,7 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
     for (const btn of el.querySelectorAll('.pf-chip')) {
       btn.addEventListener('click', ev => {
         ev.stopPropagation();
-        dexFilter = btn.dataset.filter;
-        selectedFishId = null;
-        selectedRodId = null;
-        renderDexFilters();
-        renderDexGrid();
+        selectDexFilter(btn.dataset.filter);
       });
     }
   }
@@ -2657,6 +2663,7 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
 
     if (!filtered.length) {
       grid.innerHTML = '<div class="pf-empty" style="grid-column:1/-1">暂无匹配鱼种</div>';
+      renderDexDetail();
       return;
     }
 
@@ -2746,18 +2753,29 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
     renderDexDetail();
   }
 
+  function resetDexView() {
+    syncUiScale();
+    selectDexFilter('all');
+    $('[data-el="dex-filters"]').scrollLeft = 0;
+  }
+
   function setDexOpen(next) {
     dexOpen = Boolean(next);
     if (dexOpen && lootOpen) setLootOpen(false);
     if (dexOpen && houseOpen) setHouseOpen(false);
     $('[data-el="dex-overlay"]').classList.toggle('open', dexOpen);
-    if (dexOpen) {
-      syncUiScale();
-      renderDexGrid();
-    }
+    if (dexOpen) resetDexView();
   }
 
   // ---------- Fisherman's Cottage Trophy Wall (Option 3) ----------
+  function selectHouseFilter(filter) {
+    houseFilter = filter;
+    selectedBadgeId = null;
+    renderHouseFilters();
+    renderHouseGrid();
+    $('[data-el="badge-grid"]').scrollTop = 0;
+  }
+
   function renderHouseFilters() {
     const el = $('[data-el="house-filters"]');
     const items = [
@@ -2771,10 +2789,7 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
     for (const btn of el.querySelectorAll('.pf-chip')) {
       btn.addEventListener('click', ev => {
         ev.stopPropagation();
-        houseFilter = btn.dataset.hfilter;
-        selectedBadgeId = null;
-        renderHouseFilters();
-        renderHouseGrid();
+        selectHouseFilter(btn.dataset.hfilter);
       });
     }
   }
@@ -2958,6 +2973,12 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
     renderHouseDetail();
   }
 
+  function resetHouseView() {
+    syncUiScale();
+    selectHouseFilter('all');
+    $('[data-el="house-filters"]').scrollLeft = 0;
+  }
+
   function setHouseOpen(next) {
     houseOpen = Boolean(next);
     if (houseOpen && dexOpen) setDexOpen(false);
@@ -2966,9 +2987,7 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
     if (houseOpen) {
       hoverHouse = false;
       canvas.style.cursor = '';
-      syncUiScale();
-      renderHouseFilters();
-      renderHouseGrid();
+      resetHouseView();
     }
   }
 
@@ -3318,7 +3337,6 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
     rafId = requestAnimationFrame(frame);
   }
   rafId = requestAnimationFrame(frame);
-  renderDexFilters();
 
   function updateModeButton() {
     const isManual = snapshot?.mode === 'manual';
@@ -3367,6 +3385,13 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
     }
   }
 
+  function onWindowShown() {
+    // Always reopen on the pond. The dex and trophy wall reset when entered.
+    if (dexOpen) setDexOpen(false);
+    if (houseOpen) setHouseOpen(false);
+    if (lootOpen) setLootOpen(false);
+  }
+
   function pauseManual() {
     if (manual.phase !== 'idle') resetManualToIdle();
   }
@@ -3383,6 +3408,7 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
 
   return {
     applySnapshot,
+    onWindowShown,
     pauseManual,
     dispose,
   };
