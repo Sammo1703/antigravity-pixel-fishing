@@ -282,7 +282,7 @@ export function createFishingEngine({ stateFile, onChange }) {
     state.autoInbox = combined;
   }
 
-  function recordCatch({ fishId, cm, crown, shiny, mode, timeOfDay, weather, droppedRodId = null, nowOverride = null, silent = false }) {
+  function recordCatch({ fishId, cm, crown, shiny, mode, timeOfDay, weather, droppedRodId = null, bonusDouble = false, nowOverride = null, silent = false, deferTouch = false }) {
     const fish = catalog.FISH_BY_ID[fishId];
     if (!fish) return null;
     const now = Number.isFinite(nowOverride) ? nowOverride : Date.now();
@@ -354,6 +354,7 @@ export function createFishingEngine({ stateFile, onChange }) {
       caughtAt: now,
       isNew,
       isRecord,
+      bonusDouble: Boolean(bonusDouble),
       droppedRodId: unlockedRodId,
       unlockedBadgeIds,
       timeOfDay: timeOfDay || env.timeOfDay,
@@ -366,12 +367,12 @@ export function createFishingEngine({ stateFile, onChange }) {
     }
 
     if (mode === 'auto') {
-      if (!silent) {
+      if (!silent && !deferTouch) {
         lastAutoSeq += 1;
         lastAutoCatch = entry;
       }
       state.autoInbox.unshift(entry);
-      if (!silent && state.autoInbox.length > MAX_AUTO_INBOX) {
+      if (!silent && !deferTouch && state.autoInbox.length > MAX_AUTO_INBOX) {
         trimAutoInboxPreservingHighlights();
       }
       if (!state.windowOpen || silent) {
@@ -382,7 +383,7 @@ export function createFishingEngine({ stateFile, onChange }) {
       }
     }
 
-    if (!silent) touch();
+    if (!silent && !deferTouch) touch();
     return entry;
   }
 
@@ -427,13 +428,32 @@ export function createFishingEngine({ stateFile, onChange }) {
         silent: true,
       });
       if (!entry) continue;
-      count += 1;
-      if (entry.isNew) newSpecies += 1;
-      if (entry.shiny) shinyCount += 1;
-      if (entry.rarity === 'epic') epicCount += 1;
-      if (entry.rarity === 'legendary') legendaryCount += 1;
-      if (entry.droppedRodId) rodCount += 1;
-      if (Array.isArray(entry.unlockedBadgeIds)) badgeCount += entry.unlockedBadgeIds.length;
+      const entries = [entry];
+      const bonus = catalog.rollDoubleCatch(rolled.fish, { mode: 'auto', rodId: state.equippedRodId, dex: state.dex });
+      if (bonus && count + 1 < MAX_OFFLINE_CATCHES) {
+        const bonusEntry = recordCatch({
+          fishId: bonus.fish.id,
+          cm: bonus.cm,
+          crown: bonus.crown,
+          shiny: bonus.shiny,
+          mode: 'auto',
+          bonusDouble: true,
+          timeOfDay: env.timeOfDay,
+          weather: env.weather,
+          nowOverride: cursor,
+          silent: true,
+        });
+        if (bonusEntry) entries.push(bonusEntry);
+      }
+      for (const item of entries) {
+        count += 1;
+        if (item.isNew) newSpecies += 1;
+        if (item.shiny) shinyCount += 1;
+        if (item.rarity === 'epic') epicCount += 1;
+        if (item.rarity === 'legendary') legendaryCount += 1;
+        if (item.droppedRodId) rodCount += 1;
+        if (Array.isArray(item.unlockedBadgeIds)) badgeCount += item.unlockedBadgeIds.length;
+      }
     }
 
     if (count === 0) return null;
@@ -480,7 +500,8 @@ export function createFishingEngine({ stateFile, onChange }) {
       if (stopped || state.mode !== 'auto') return;
       const rolled = catalog.rollFish({ mode: 'auto', rodId: state.equippedRodId, dex: state.dex });
       const droppedRod = catalog.rollRodDrop({ ownedRods: state.rods, mode: 'auto' });
-      recordCatch({
+      const bonus = catalog.rollDoubleCatch(rolled.fish, { mode: 'auto', rodId: state.equippedRodId, dex: state.dex });
+      const firstEntry = recordCatch({
         fishId: rolled.fish.id,
         cm: rolled.cm,
         crown: rolled.crown,
@@ -489,7 +510,44 @@ export function createFishingEngine({ stateFile, onChange }) {
         droppedRodId: droppedRod ? droppedRod.id : null,
         timeOfDay: rolled.timeOfDay,
         weather: rolled.weather,
+        deferTouch: Boolean(bonus),
       });
+      if (bonus && firstEntry) {
+        const secondEntry = recordCatch({
+          fishId: bonus.fish.id,
+          cm: bonus.cm,
+          crown: bonus.crown,
+          shiny: bonus.shiny,
+          mode: 'auto',
+          bonusDouble: true,
+          timeOfDay: rolled.timeOfDay,
+          weather: rolled.weather,
+          deferTouch: true,
+        });
+        if (secondEntry) {
+          const bestCrown = CROWN_RANK[firstEntry.crown || ''] >= CROWN_RANK[secondEntry.crown || '']
+            ? firstEntry.crown
+            : secondEntry.crown;
+          lastAutoSeq += 1;
+          lastAutoCatch = {
+            ...firstEntry,
+            shiny: Boolean(firstEntry.shiny || secondEntry.shiny),
+            crown: bestCrown,
+            unlockedBadgeIds: [
+              ...(firstEntry.unlockedBadgeIds || []),
+              ...(secondEntry.unlockedBadgeIds || []),
+            ],
+            doublePair: [
+              { cm: firstEntry.cm, crown: firstEntry.crown, shiny: firstEntry.shiny },
+              { cm: secondEntry.cm, crown: secondEntry.crown, shiny: secondEntry.shiny },
+            ],
+          };
+          if (state.autoInbox.length > MAX_AUTO_INBOX) {
+            trimAutoInboxPreservingHighlights();
+          }
+          touch();
+        }
+      }
       scheduleNextAutoCatch();
     }, delayMs);
     if (typeof autoTimer.unref === 'function') autoTimer.unref();
@@ -686,6 +744,7 @@ export function createFishingEngine({ stateFile, onChange }) {
         return { ok: true };
       }
       case 'record_manual_catch': {
+        const hasBonus = Boolean(action.bonusFish && typeof action.bonusFish === 'object');
         const entry = recordCatch({
           fishId: action.fishId,
           cm: action.cm,
@@ -695,8 +754,22 @@ export function createFishingEngine({ stateFile, onChange }) {
           droppedRodId: action.droppedRodId || null,
           timeOfDay: action.timeOfDay,
           weather: action.weather,
+          deferTouch: hasBonus,
         });
-        return { ok: Boolean(entry), entry };
+        let bonusEntry = null;
+        if (hasBonus && entry) {
+          bonusEntry = recordCatch({
+            fishId: action.fishId,
+            cm: action.bonusFish.cm,
+            crown: action.bonusFish.crown,
+            shiny: action.bonusFish.shiny,
+            mode: 'manual',
+            bonusDouble: true,
+            timeOfDay: action.timeOfDay,
+            weather: action.weather,
+          });
+        }
+        return { ok: Boolean(entry), entry, bonusEntry };
       }
       case 'reset_progress': {
         state.dex = {};

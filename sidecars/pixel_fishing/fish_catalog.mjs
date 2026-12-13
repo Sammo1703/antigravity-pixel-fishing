@@ -2547,6 +2547,376 @@ export function createFishCatalog() {
       'bf..fllllblglgf.',
       '.....ff..ff.....',
     ],
+
+    // --- 热带珊瑚礁明星 ---
+    sponge_crab: [
+      '....aaaaaaaa....',
+      '...aaglaalaaa...',
+      '..aaalaaaglaaa..',
+      '..f.aaaaaaaa.f..',
+      '.ff..bbbbbb..ff.',
+      '..f.bbebbebb.f..',
+      '...bbbbllbbbb...',
+      '..f.bbbbbbbb.f..',
+      '.f.f..f..f..f.f.',
+      'f.....f..f.....f',
+    ],
+    cleaner_shrimp: [
+      '..gggggggg......',
+      '.g........gg....',
+      'g...llllll..g...',
+      '...lbbbbbbll.g..',
+      '..fflllllllbe...',
+      '.ffbbbbbbbbbgg..',
+      '..ffbbbaabbb....',
+      '....f.f.f.f.....',
+      '...f..f.f..f....',
+      '................',
+    ],
+    ribbon_eel: [
+      '...aaa....aaa...',
+      '..abbbba.abbba..',
+      '.abblbbbabblbbg.',
+      'abb..bbbbbb..beg',
+      'fb....bbbb....aa',
+      '.ff....bb....a..',
+      '..ff..aaaa..ff..',
+      '...f.abbbba.f...',
+      '....ffbllbff....',
+      '......ffff......',
+    ],
+    spanish_dancer: [
+      '..aa........aa..',
+      '.abba..gg..abba.',
+      'abllba.gg.abllba',
+      'abbbbbbbbbbbbbba',
+      '.abblllllllebba.',
+      '..fbbbbbbbbbbf..',
+      '.afbbllllllbbfa.',
+      'aabbbba..abbbbaa',
+      '.aabb......bbaa.',
+      '...ff......ff...',
+    ],
+    flamboyant_cuttlefish: [
+      '....aaaaaaaa....',
+      '..aaffbbbbffaa..',
+      '.afbbglbbglbbfa.',
+      'afbbagbbbbgabbfa',
+      'ffbbbllbbllbbebf',
+      '.ffbbggggggbbff.',
+      '..fffbbbbbbfff..',
+      '...ff.a..a.ff...',
+      '..ff..a..a..ff..',
+      '..f...f..f...f..',
+    ],
+    mimic_octopus: [
+      '.....bbllbb.....',
+      '....bllbbllb....',
+      '....bbeebbeb....',
+      '...llbbbbbbll...',
+      '.lb..bllbbl..bl.',
+      'lb.lb.bllb.bl.bl',
+      'b..b..l..l..b..b',
+      '.l.l.b....b.l.l.',
+      '..b..l....l..b..',
+      '.....b....b.....',
+    ],
+
+    // --- 远洋野生与史前巨兽 ---
+    marine_iguana: [
+      '.......f.f.f....',
+      '......fbfbfbf...',
+      '.....bbababbeb..',
+      '...ffbbbbbbbbgg.',
+      '..f.bbbabbbllbb.',
+      '.f..bbbbllllbb..',
+      'f...fbbbbbbbf...',
+      'ff..f..f..f.f...',
+      '....ff.ff.f.ff..',
+      '................',
+    ],
+    blue_footed_booby: [
+      '......llll......',
+      '.....lllelb.....',
+      '....fllllbbb....',
+      '...ffllllbb.....',
+      '..fffllllf......',
+      '..fflllllf......',
+      '...fllllf.......',
+      '....a..a........',
+      '...gga.gga......',
+      '..aaa..aaa......',
+    ],
+    hawksbill_turtle: [
+      '....f.a.f.a.....',
+      '...fabfbafbf....',
+      '..fbaaabaaabf...',
+      '.ffbfabfbafbbll.',
+      'f..fbbbbbbbbblel',
+      '...ffllllllffllf',
+      '..ff..f..ff..f..',
+      '.ff......fff....',
+      '.f........ff....',
+      '................',
+    ],
+    albatross: [
+      'ff............ff',
+      'fll..........llf',
+      '.flll......lllf.',
+      '..flllbbbblllf..',
+      '...fflllllleba..',
+      '.....fllllbaa...',
+      '......fllf......',
+      '.....ff..ff.....',
+      '....g..gg..g....',
+      '................',
+    ],
+    colossal_squid: [
+      '..ff............',
+      '.fllf.bbbbbb....',
+      'ffllfbbbbbbbb...',
+      '.fllfbbbbbgebb..',
+      '..ffbbbbbbggbbff',
+      '....fbbbbbbbbbfa',
+      '.....fffllllff.a',
+      '.......f.ff.f.aa',
+      '......a..aa..a..',
+      '.....aa......aa.',
+    ],
+    mosasaurus: [
+      'f...............',
+      'ff.....fffff....',
+      '.ff..ffbbbbbff..',
+      '..ffbbbabbbbebb.',
+      '.fffbbbbbbbbbggg',
+      '.f..ffbbllllbggg',
+      'f....fllllllbbb.',
+      '.....ff....ff...',
+      '....ff......ff..',
+      '................',
+    ],
+
+    // --- 火山热泉与深渊奇观 ---
+    sea_lily: [
+      '..a....aa....a..',
+      '.aba..abba..aba.',
+      '..lba.bllb.abl..',
+      '...abbbllbbba...',
+      '....abllllba....',
+      '.....ffbbff.....',
+      '.......ff.......',
+      '.......ff.......',
+      '......ffff......',
+      '.....ff..ff.....',
+    ],
+    giant_tube_worm: [
+      '......abba......',
+      '..aa..abbg..aa..',
+      '.abba.bllb.abba.',
+      '.bllb.fllf.bllb.',
+      '.fllf.fllf.fllf.',
+      '.fllf.fllf.fllf.',
+      '.fllf.fllf.fllf.',
+      '.fllf.fllf.fllf.',
+      'ffffffffffffffff',
+      '................',
+    ],
+    scaly_foot_snail: [
+      '....fffff.......',
+      '...ffbbbff......',
+      '..fblbbblbf.....',
+      '.fbblfbblbbf....',
+      '.fbblfbbbblbf...',
+      '..ffbbbbbbbbb...',
+      '..fafafafafafe..',
+      '.ffafafafafaffg.',
+      '..ffffffffffff..',
+      '................',
+    ],
+    piglet_squid: [
+      '.....f.f.f......',
+      '....f.fff.f.....',
+      '....fflllff.....',
+      '...fbllllgbf....',
+      '..fblblllbblf...',
+      '..fblellleblf...',
+      '..fbllaaallbf...',
+      '...fblaaalbf....',
+      '....ffbblff.....',
+      '......fff.......',
+    ],
+    black_seadevil: [
+      '..........aaa...',
+      '.........a..ag..',
+      '....ffff.a..gg..',
+      '..ffbbbbff......',
+      '.fbbbbbbebbl....',
+      'ffbbbbbbbblll...',
+      'ffbbbbbbbl.l.l..',
+      '.fbbbbbbblllll..',
+      '..ffbbbbbbff....',
+      '....ffffff......',
+    ],
+    siphonophore: [
+      '...ggg..........',
+      '..gabag....ggg..',
+      '.ga...ag..gabag.',
+      '..g...ag.ga...ag',
+      '......ag.g....ag',
+      '.....ag.......ag',
+      '....ag..ggg..ag.',
+      '...ag..gabagag..',
+      '..ag....ggg.....',
+      '..g.............',
+    ],
+
+    // --- 海底甜品铺 ---
+    matcha_daifuku_puffer: [
+      '................',
+      '....llllllll....',
+      '...lbbbbbbbbl...',
+      '..fbbbbgbbbbbf..',
+      '.ffbbbbbbbbebff.',
+      '.ffbbbbbbaabbf..',
+      '..fbbbbbbbbbf...',
+      '...ffbbbbbff....',
+      '.....fffff......',
+      '................',
+    ],
+    pudding_jelly: [
+      '....ffffffff....',
+      '...fffaaaafff...',
+      '..ffafbbbbafaf..',
+      '..fbbbbllgbbbf..',
+      '..bbbbllllbbbb..',
+      '.fbbbebbbebbbf..',
+      '..fffllllllfff..',
+      '...a..a..a..a...',
+      '..a...a..a...a..',
+      '................',
+    ],
+    strawberry_sundae_snail: [
+      '......ff........',
+      '.....fbgb.......',
+      '.....bbbb.......',
+      '....llllll......',
+      '...alllllla.....',
+      '..llllllllll....',
+      '.aaalllllaaaa...',
+      '..fflllllllff...',
+      '...flllllllbe...',
+      '....ffffffff....',
+    ],
+    dorayaki_ray: [
+      '.....ffffff.....',
+      '...ffbbbbbbff...',
+      '..fbbbllllbbbf..',
+      '.fbbbblgglbbbbf.',
+      'faaaaaaaaaaaaaaf',
+      'ffbbbbebbebbbbff',
+      '.ffbbbbbbbbbbff.',
+      '...ffllllllff...',
+      '......ffff......',
+      '.......ff.......',
+    ],
+    macaron_clam: [
+      '................',
+      '...bbbbbbbbbb...',
+      '..bbblgggglbbb..',
+      '..fbbbbbbbbbbf..',
+      '.llllllllllllll.',
+      '.lllggllllgglll.',
+      '..faaaaaaaaaaf..',
+      '..aaaaaaaaaaaa..',
+      '...aaaaaaaaaa...',
+      '................',
+    ],
+    souffle_whale: [
+      '....g....g......',
+      '...ll..llll.....',
+      '..llllllllll....',
+      '.llbbbbbbbblb...',
+      'llbbbbbbbbbbeb..',
+      '.fbbbbbbbbbbbf..',
+      '..ffffffffffff..',
+      '..fafafafafaff..',
+      '...ffffffffff...',
+      '................',
+    ],
+
+    // --- 东方山海神兽 ---
+    coin_turtle: [
+      '.....bbbbbb.....',
+      '...bbllllllbb...',
+      '..bblbbffbbbbb..',
+      '.fblbbf..fbblaa.',
+      '.fblbbf..fbblaea',
+      '..bblbbffbbblaa.',
+      '...bbllllllbb...',
+      '...aa.bbbb.aa...',
+      '..aa........aa..',
+      '................',
+    ],
+    porcelain_koi: [
+      '......bbbbb.....',
+      '....bblllllb....',
+      '..a.llbbllblb...',
+      '.aallblllllleb..',
+      '.aallllbblllggb.',
+      '.aalbblllllllb..',
+      '..a.llllbllll...',
+      '.....bblllb.....',
+      '.......bb.......',
+      '................',
+    ],
+    chiru_fish: [
+      '....aaaaa.......',
+      '..aabbbbbaa.....',
+      '.abbbgbbllla....',
+      'abbbbblllella...',
+      'fbbbbblllllla...',
+      '.abbbgbbllla....',
+      '..aabbbbbaa.....',
+      '...ff.aaa.ff....',
+      '..ff.......ff...',
+      '................',
+    ],
+    wenyao_fish: [
+      '....gbb..bbg....',
+      '...gbbb..bbbg...',
+      '..gbbbbbbbbbbg..',
+      '.ffbbbbbbllleaa.',
+      'ffbbbbbbbllllaa.',
+      '..ffbbbbblllf...',
+      '...gbbbbbbbg....',
+      '....gbb..bbg....',
+      '.....f....f.....',
+      '................',
+    ],
+    xuangu_turtle: [
+      '.....ffffff.....',
+      '...ffbbggbbff...',
+      '..fbgbbffbbgbf..',
+      '.fbbfbgbbgfbbll.',
+      'f.fbbbbbbbbbleaa',
+      'ff.ffbbbbbbffll.',
+      '.ff..ff..ff.....',
+      '..f..ff..ff.....',
+      '................',
+      '................',
+    ],
+    beiming_kun: [
+      '...gaa....aag...',
+      '..gabba..abbag..',
+      '.gabbbbbbbbbag..',
+      'f.bbbgbbbbbbebb.',
+      'ffbbbbbbbbbbbggb',
+      '.ffbblllllllbbb.',
+      '..f.aabbbbaa....',
+      '....gaa..aag....',
+      '.....g....g.....',
+      '................',
+    ],
   };
 
   // Helper to construct each fish species with clean defaults & bespoke shiny colors
@@ -3517,108 +3887,238 @@ export function createFishCatalog() {
       '拖着冰晶雾凇长尾羽的凛冬神鱼，振鳍时水面便凝出一朵朵盛开的冰花。'),
 
     // --- 深海怪客 ---
-    mk('sea_pig', '海猪', 'Sea Pig', 'common', '深海', 'any', 'any', 6, 16, 'sea_pig',
+    mk('sea_pig', '粉嫩海猪', 'Sea Pig', 'common', '深海', 'any', 'any', 6, 16, 'sea_pig',
       { b: '#f393ac', l: '#ffcbbc', f: '#c95785', a: '#a74375', e: '#52234a', g: '#fff1d4' },
       { b: '#6ad4c4', l: '#c1f6cb', f: '#338994', a: '#3763a1', e: '#203158', g: '#f4ffe4' },
-      '海底的粉色小推车，蹭着泥走一圈就吃饱了。'),
-    mk('tripod_fish', '三脚架鱼', 'Tripod Fish', 'uncommon', '深海', 'any', 'any', 18, 45, 'tripod_fish',
+      '通体粉嫩半透明、迈着一排圆润管足在深海泥沙上慢悠悠散步的奇特海参。'),
+    mk('tripod_fish', '高跷三脚鱼', 'Tripod Fish', 'uncommon', '深海', 'any', 'any', 18, 45, 'tripod_fish',
       { b: '#547fc8', l: '#b6d8ef', f: '#343e72', a: '#eb8467', e: '#19253e', g: '#fff3bf' },
       { b: '#d48b4f', l: '#f6d393', f: '#8b4a67', a: '#41c5dc', e: '#332139', g: '#ffffff' },
-      '在海底架好三脚架，等了半天，没一只鱼愿意说茄子。'),
-    mk('silver_hatchetfish', '银斧鱼', 'Silver Hatchetfish', 'rare', '深海', 'any', 'any', 4, 12, 'silver_hatchetfish',
+      '靠三条比身子还长的硬质鳍条稳稳立在深海海床上，面向洋流静候猎物的守株奇鱼。'),
+    mk('silver_hatchetfish', '深海银斧鱼', 'Silver Hatchetfish', 'rare', '深海', 'any', 'any', 4, 12, 'silver_hatchetfish',
       { b: '#6e9dc5', l: '#c3e6f4', f: '#39476e', a: '#24dacd', e: '#12233f', g: '#ffffff' },
       { b: '#b46cba', l: '#f6cee2', f: '#543776', a: '#ffbd51', e: '#2a1647', g: '#fffae1' },
-      '它的肚皮自带一排小灯，路过的虾误以为到了机场。'),
-    mk('gulper_eel', '宽咽鱼', 'Gulper Eel', 'epic', '深海', 'any', 'any', 45, 100, 'gulper_eel',
+      '薄如银色小斧刃的深海异鱼，双眼直望海面，腹缘缀着一排能隐去影子的冷光灯珠。'),
+    mk('gulper_eel', '巨口宽咽鳗', 'Gulper Eel', 'epic', '深海', 'any', 'any', 45, 100, 'gulper_eel',
       { b: '#5c52ac', l: '#a898f2', f: '#302952', a: '#df5178', e: '#1e163b', g: '#82f5dc' },
       { b: '#2aa5a1', l: '#93edcb', f: '#224763', a: '#ff9b4b', e: '#142642', g: '#fff396' },
-      '尾巴上的灯负责引路，嘴负责把路一起吞进去。'),
-    mk('bigfin_squid', '大鳍乌贼', 'Bigfin Squid', 'epic', '深海', 'any', 'any', 130, 640, 'bigfin_squid',
+      '长着堪比鹈鹕巨囊的夸张大嘴与纤长鞭尾，尾尖悬着一粒碧绿微光的深渊猎手。'),
+    mk('bigfin_squid', '悬丝长臂鱿', 'Bigfin Squid', 'epic', '深海', 'any', 'any', 130, 640, 'bigfin_squid',
       { b: '#a384e3', l: '#d9c3ff', f: '#6555ae', a: '#36d4d5', e: '#24204e', g: '#fcf0ff' },
       { b: '#ff7a74', l: '#ffce90', f: '#b04461', a: '#72efc3', e: '#3c203f', g: '#fffff4' },
-      '把胳膊一弯，正好给深海测出四个直角。'),
-    mk('giant_phantom_jelly', '冥河水母', 'Giant Phantom Jelly', 'legendary', '深海', 'any', 'any', 320, 1050, 'giant_phantom_jelly',
+      '展开宽大紫韵侧鳍、将细长腕足折成诡异直角悬垂海沟中的神秘深海巨鱿。'),
+    mk('giant_phantom_jelly', '冥河红帷水母', 'Giant Phantom Jelly', 'legendary', '深海', 'any', 'any', 320, 1050, 'giant_phantom_jelly',
       { b: '#bc2954', l: '#fc7f6b', f: '#651e4a', a: '#ef4856', e: '#3c1d42', g: '#ffc48b' },
       { b: '#38c6ce', l: '#b5f3f9', f: '#315ba2', a: '#6386ea', e: '#29285a', g: '#ffffea' },
-      '深渊里飘来四幅红帘。原来海底剧院今晚有加演。'),
+      '拖着四条十米绯红丝绒绸带在无光深渊中悄然舒展的百年巨型幽影水母。'),
 
     // --- 远古海洋 ---
-    mk('ammonite', '菊石', 'Ammonite', 'common', '古海', 'any', 'any', 9, 48, 'ammonite',
+    mk('ammonite', '古海金菊石', 'Ammonite', 'common', '古海', 'any', 'any', 9, 48, 'ammonite',
       { b: '#eb9943', l: '#ffdb87', f: '#a8543c', a: '#478f9e', e: '#26254a', g: '#fff1c2' },
       { b: '#60c5ac', l: '#c8f49b', f: '#2d6985', a: '#f18484', e: '#152c46', g: '#ffffe3' },
-      '活的时候背着房子，变成化石以后，房子比它出名。'),
-    mk('eurypterid', '板足鲎', 'Sea Scorpion', 'uncommon', '古海', 'any', 'any', 26, 140, 'eurypterid',
+      '背负精致金褐螺旋房壳的远古软体旅者，从壳口探出几缕青蓝小触腕悠然喷水前行。'),
+    mk('eurypterid', '巨桨板足鲎', 'Sea Scorpion', 'uncommon', '古海', 'any', 'any', 26, 140, 'eurypterid',
       { b: '#338aa1', l: '#7bd4ce', f: '#204366', a: '#e67442', e: '#102840', g: '#f5dfa3' },
       { b: '#d088c4', l: '#f2c7eb', f: '#844b99', a: '#5dd6c1', e: '#281c43', g: '#fff6d7' },
-      '两把桨划得飞快。打算超车时，才发现前面的是自己的影子。'),
-    mk('opabinia', '欧巴宾虫', 'Opabinia', 'rare', '古海', 'any', 'any', 4, 8, 'opabinia',
+      '身披青铜蓝分节甲壳、摆动宽大船桨后肢在古生代浅海疾驰的昔日海蝎霸主。'),
+    mk('opabinia', '五眼欧巴宾', 'Opabinia', 'rare', '古海', 'any', 'any', 4, 8, 'opabinia',
       { b: '#ee873b', l: '#ffcca0', f: '#a14339', a: '#279c96', e: '#2a2843', g: '#fff3c6' },
       { b: '#62cba9', l: '#dcfaad', f: '#277175', a: '#a880e0', e: '#242747', g: '#fffff6' },
-      '五只眼都盯着你，只有鼻子在偷偷夹鱼饵。'),
-    mk('anomalocaris', '奇虾', 'Anomalocaris', 'rare', '古海', 'any', 'any', 25, 85, 'anomalocaris',
+      '额顶并排长着五只柄眼、吻端伸出一根灵巧带爪长鼻的寒武纪奇特古生物。'),
+    mk('anomalocaris', '寒武纪奇虾', 'Anomalocaris', 'rare', '古海', 'any', 'any', 25, 85, 'anomalocaris',
       { b: '#dc5938', l: '#fda952', f: '#963458', a: '#2fadb3', e: '#24263a', g: '#fff2ad' },
       { b: '#6073d9', l: '#9bd9fb', f: '#493178', a: '#ed71ae', e: '#212447', g: '#ffffff' },
-      '两只前附肢弯得刚刚好，看见什么都想夹一筷子。'),
-    mk('dunkleosteus', '邓氏鱼', 'Dunkleosteus', 'epic', '古海', 'any', 'any', 220, 430, 'dunkleosteus',
+      '展开波浪侧叶与翡翠扇尾、挥舞一对弯钩前附肢巡游五亿年前古海的初代顶级猎手。'),
+    mk('dunkleosteus', '铁甲邓氏鱼', 'Dunkleosteus', 'epic', '古海', 'any', 'any', 220, 430, 'dunkleosteus',
       { b: '#53698c', l: '#a0bac9', f: '#283855', a: '#e66746', e: '#151c34', g: '#fff0c0' },
       { b: '#9b6046', l: '#e9bb76', f: '#573c52', a: '#6be2c9', e: '#291f33', g: '#fff3ca' },
-      '别的鱼换牙，它磨骨板。咬合声曾让整片礁石安静了三秒。'),
-    mk('plesiosaur', '蛇颈龙', 'Plesiosaur', 'legendary', '古海', 'any', 'any', 310, 1080, 'plesiosaur',
+      '头胸覆满厚重钢灰骨甲、以锋利骨刃取代牙齿的泥盆纪超级盾皮巨鱼。'),
+    mk('plesiosaur', '沧海蛇颈龙', 'Plesiosaur', 'legendary', '古海', 'any', 'any', 310, 1080, 'plesiosaur',
       { b: '#258e95', l: '#8dd8ce', f: '#1c496a', a: '#f6b648', e: '#102239', g: '#ffecab' },
       { b: '#ce6890', l: '#fbc5bd', f: '#774178', a: '#65dad6', e: '#292047', g: '#fff9c9' },
-      '它先探头来吃早饭。等尾巴游到餐桌，大家已经在收碗了。'),
+      '划动两对修长鳍肢优雅穿行中生代碧海、高挑脖颈时常探出迷雾水面的远古沧海巨龙。'),
 
     // --- 东海灯市 ---
-    mk('lantern_seabream', '灯笼小鲷', 'Lantern Seabream', 'common', '近海', 'any', 'any', 12, 28, 'lantern_seabream',
+    mk('lantern_seabream', '朱红宫灯鲷', 'Lantern Seabream', 'common', '近海', 'any', 'any', 12, 28, 'lantern_seabream',
       { b: '#f14536', l: '#ffa949', f: '#9e2841', a: '#ffbf34', e: '#3e1936', g: '#fff3af' },
       { b: '#148da9', l: '#5adacf', f: '#285099', a: '#e5a4ff', e: '#1f2148', g: '#fffedf' },
-      '有一盏灯总是挂不正。点灯人伸手去扶，灯游走了。'),
-    mk('tanghulu_shrimp', '糖葫芦虾', 'Tanghulu Shrimp', 'uncommon', '近海', 'any', 'any', 7, 18, 'tanghulu_shrimp',
+      '通体朱红镶金边、腹下缀着一缕流苏微光的喜庆小鲷，夜游时宛若一盏飘荡水面的小宫灯。'),
+    mk('tanghulu_shrimp', '冰糖葫芦虾', 'Tanghulu Shrimp', 'uncommon', '近海', 'any', 'any', 7, 18, 'tanghulu_shrimp',
       { b: '#ed414f', l: '#ff9760', f: '#a92949', a: '#f3b44e', e: '#321e37', g: '#fff4be' },
       { b: '#8053cb', l: '#c097f9', f: '#483285', a: '#58cabd', e: '#272047', g: '#fffdde' },
-      '尾巴上少了一颗。问了半天，它只肯承认那颗最甜。'),
-    mk('paper_parasol_jelly', '纸伞水母', 'Paper Parasol Jelly', 'rare', '幻海', 'any', 'any', 23, 62, 'paper_parasol_jelly',
+      '虾尾卷成三颗晶莹红亮糖球、虾须弯如竹签的东海庙会小精灵，游过处总带着一丝焦糖甜香。'),
+    mk('paper_parasol_jelly', '油纸伞水母', 'Paper Parasol Jelly', 'rare', '幻海', 'any', 'any', 23, 62, 'paper_parasol_jelly',
       { b: '#ed5b54', l: '#ffce95', f: '#8c3652', a: '#229e95', e: '#332442', g: '#fff6cd' },
       { b: '#7062c9', l: '#b5bcff', f: '#44307e', a: '#ffb84b', e: '#23183d', g: '#fff8f6' },
-      '它等了一辈子雨，至今没弄明白伞里面为什么也是湿的。'),
-    mk('firework_urchin', '烟花海胆', 'Firework Urchin', 'rare', '幻海', 'any', 'any', 12, 36, 'firework_urchin',
+      '伞盖撑开如一柄彩绘油纸伞、檐下垂着翠玉流苏触手的幻海雅客，偏爱在细雨微澜时浮现。'),
+    mk('firework_urchin', '焰火星海胆', 'Firework Urchin', 'rare', '幻海', 'any', 'any', 12, 36, 'firework_urchin',
       { b: '#6545ae', l: '#e796f2', f: '#35296c', a: '#f56652', e: '#211f48', g: '#ffc332' },
       { b: '#087f9d', l: '#75ffca', f: '#263780', a: '#f797cf', e: '#232451', g: '#ffdf72' },
-      '它一打喷嚏，整条街都开始倒数。'),
-    mk('lion_dance_grouper', '醒狮石斑', 'Lion Dance Grouper', 'epic', '幻海', 'any', 'any', 65, 160, 'lion_dance_grouper',
+      '紫晶棘刺尖端绽放着点点鎏金星火的幻海海胆，一受惊便在水底炸出一朵无声小烟花。'),
+    mk('lion_dance_grouper', '瑞彩醒狮斑', 'Lion Dance Grouper', 'epic', '幻海', 'any', 'any', 65, 160, 'lion_dance_grouper',
       { b: '#db3540', l: '#ffe58a', f: '#992241', a: '#f79b25', e: '#282036', g: '#fff7de' },
       { b: '#39a48c', l: '#fff7c4', f: '#28606f', a: '#f29a63', e: '#152645', g: '#ffffff' },
-      '鼓点一响，它就跃出水面。彩头是岸边小羊舍不得吃的那颗生菜。'),
-    mk('lantern_town_whale', '万家灯火鲸', 'Lantern Town Whale', 'legendary', '幻海', 'any', 'any', 880, 1980, 'lantern_town_whale',
+      '生着金角绒眉与炯炯圆目的喜庆红金巨斑，每次甩尾跃出水面都像一场热热闹闹的水上舞狮。'),
+    mk('lantern_town_whale', '千灯浮市鲸', 'Lantern Town Whale', 'legendary', '幻海', 'any', 'any', 880, 1980, 'lantern_town_whale',
       { b: '#237fa8', l: '#87e5d8', f: '#243663', a: '#f05638', e: '#151d36', g: '#ffd26b' },
       { b: '#6c559c', l: '#ffc7ce', f: '#3f306e', a: '#53d4bf', e: '#221f45', g: '#fff0a1' },
-      '海图上的那座小镇每天都在搬家。好在卖夜宵的摊位一直开着。'),
+      '背脊驮着一片飞檐红瓦与万点暖黄灯火的东海神鲸，每逢潮夜便载着流动夜市巡游星波。'),
 
     // --- 摸鱼办公室 ---
-    mk('paperclip_eel', '回形针鳗', 'Paperclip Eel', 'common', '浅海', 'any', 'any', 16, 42, 'paperclip_eel',
+    mk('paperclip_eel', '别针卷卷鳗', 'Paperclip Eel', 'common', '浅海', 'any', 'any', 16, 42, 'paperclip_eel',
       { b: '#5189bc', l: '#92d3f8', f: '#335081', a: '#f09c43', e: '#1b2642', g: '#ffffff' },
       { b: '#d96373', l: '#ffb8b4', f: '#96335a', a: '#e7b83b', e: '#371a38', g: '#fff8ef' },
-      '刚把文件夹好，发现最后一页是自己的放生申请。'),
-    mk('backspace_crab', '退格键小蟹', 'Backspace Crab', 'uncommon', '浅海', 'any', 'any', 5, 16, 'backspace_crab',
+      '浑身泛着冷冽钢蓝光泽、爱把自己首尾盘成一枚标准回形针的浅海奇鳗。'),
+    mk('backspace_crab', '退格键帽蟹', 'Backspace Crab', 'uncommon', '浅海', 'any', 'any', 5, 16, 'backspace_crab',
       { b: '#6374a0', l: '#b5c9dd', f: '#344365', a: '#f37646', e: '#1b233c', g: '#f2feff' },
       { b: '#56ab97', l: '#b7f6c4', f: '#256278', a: '#ff857c', e: '#182639', g: '#fff8db' },
-      '横着路过会议纪要，删掉了三个字：自愿的。'),
-    mk('necktie_squid', '领带小鱿', 'Necktie Squid', 'uncommon', '近海', 'any', 'any', 12, 35, 'necktie_squid',
+      '背甲天生印着一枚雪白左箭头的方壳小蟹，一受惊便习惯性地横着倒退好几步。'),
+    mk('necktie_squid', '领带打工鱿', 'Necktie Squid', 'uncommon', '近海', 'any', 'any', 12, 35, 'necktie_squid',
       { b: '#52a9c8', l: '#a8e5ed', f: '#356291', a: '#e6494f', e: '#192947', g: '#fff7dc' },
       { b: '#c486db', l: '#fbc4ec', f: '#754b9e', a: '#138d8e', e: '#29204f', g: '#ffffdd' },
-      '刚入职就负责喷墨。打印机一缺墨，全组都看它。'),
-    mk('offline_ray', '断网电鳐', 'Offline Electric Ray', 'rare', '深海', 'any', 'any', 35, 100, 'offline_ray',
+      '触手总是不小心打结、胸前却笔直系着一条鲜红领带的职场新鱿，自带满满打工人气质。'),
+    mk('offline_ray', '断线信号鳐', 'Offline Electric Ray', 'rare', '深海', 'any', 'any', 35, 100, 'offline_ray',
       { b: '#39bbc7', l: '#3e82cf', f: '#243c7b', a: '#f45159', e: '#111f3b', g: '#fcffff' },
       { b: '#dd6958', l: '#ffd27f', f: '#853569', a: '#55ebf8', e: '#2c1b34', g: '#fffffe' },
-      '它一翻身，整个海沟都掉线了。再翻一次，大家又能开会了。'),
-    mk('octo_typist', '八爪打字员', 'Octopus Typist', 'epic', '沉船', 'any', 'any', 50, 145, 'octo_typist',
+      '背脊浮着三道幽蓝信号弧纹、尾尖却拖着一截红色断线的神秘电鳐，所过之处电波尽散。'),
+    mk('octo_typist', '八手码字章', 'Octopus Typist', 'epic', '沉船', 'any', 'any', 50, 145, 'octo_typist',
       { b: '#a863d8', l: '#e7a0fa', f: '#673f9e', a: '#4597a6', e: '#2d2751', g: '#fff7d5' },
       { b: '#f3755a', l: '#ffc463', f: '#b03758', a: '#4772af', e: '#302141', g: '#fffad9' },
-      '八只手同时敲键盘，七只在撤销，剩下一只在写周报。'),
-    mk('clock_out_shark', '准点下班鲨', 'Clock-Out Shark', 'legendary', '秘境', 'any', 'any', 180, 460, 'clock_out_shark',
+      '栖息沉船残骸、怀抱一整排沉底键盘飞速敲击的紫色奇章，八腕翻飞仿佛永远在赶截止日期。'),
+    mk('clock_out_shark', '闹钟下班鲨', 'Clock-Out Shark', 'legendary', '秘境', 'any', 'any', 180, 460, 'clock_out_shark',
       { b: '#3b87b8', l: '#badce9', f: '#214571', a: '#f6a435', e: '#17203c', g: '#fff6cd' },
       { b: '#ae61d7', l: '#e2c5ff', f: '#4d387d', a: '#20bfaf', e: '#281f44', g: '#fff9df' },
-      '一到六点，海面上只剩一道白线。连鱼钩都没反应过来。'),
+      '背鳍长成一只金壳双铃大闹钟的秘境疾风鲨，指针一指六点便化作白浪疾驰而去。'),
+
+    // --- 热带珊瑚礁明星 ---
+    mk('sponge_crab', '海绵小螃蟹', 'Sponge Crab', 'common', '珊瑚礁', 'any', 'any', 6, 15, 'sponge_crab',
+      { b: '#e06d53', l: '#fde68a', f: '#9a3412', a: '#facc15', e: '#1e293b', g: '#fef9c3' },
+      { b: '#38bdf8', l: '#f5d0fe', f: '#1e3a8a', a: '#e879f9', e: '#0f172a', g: '#ffffff' },
+      '用后足稳稳顶着一块蓬松明黄海绵当遮阳帽的憨萌小蟹，走哪儿都自带一片阴凉。'),
+    mk('cleaner_shrimp', '白须清洁虾', 'Cleaner Shrimp', 'common', '珊瑚礁', 'any', 'any', 4, 10, 'cleaner_shrimp',
+      { b: '#ef4444', l: '#ffffff', f: '#991b1b', a: '#fca5a5', e: '#0f172a', g: '#f8fafc' },
+      { b: '#2563eb', l: '#fef08a', f: '#1e3a8a', a: '#93c5fd', e: '#0f172a', g: '#ffffff' },
+      '身披红白醒目纵纹、舞动一双超长雪白触须的珊瑚礁小虾，专门给大鱼提供洗牙服务。'),
+    mk('ribbon_eel', '蓝金缎带鳗', 'Blue Ribbon Eel', 'uncommon', '珊瑚礁', 'any', 'any', 55, 120, 'ribbon_eel',
+      { b: '#2563eb', l: '#93c5fd', f: '#1e3a8a', a: '#facc15', e: '#0f172a', g: '#fef08a' },
+      { b: '#1e293b', l: '#94a3b8', f: '#0f172a', a: '#34d399', e: '#fde047', g: '#a7f3d0' },
+      '电光宝蓝身躯配一整条明黄锯齿背鳍的优雅细鳗，在礁缝间起伏宛若一条飘舞缎带。'),
+    mk('spanish_dancer', '西班牙舞娘', 'Spanish Dancer', 'rare', '珊瑚礁', 'any', 'any', 18, 42, 'spanish_dancer',
+      { b: '#dc2626', l: '#fecaca', f: '#7f1d1d', a: '#fb7185', e: '#1e1b4b', g: '#fef08a' },
+      { b: '#7c3aed', l: '#e9d5ff', f: '#4c1d95', a: '#f472b6', e: '#0f172a', g: '#67e8f9' },
+      '舒展绯红波浪宽裙在水中翩然翻飞的艳丽大海蛞蝓，每一下摆动都宛如跳起弗拉门戈。'),
+    mk('flamboyant_cuttlefish', '火焰花墨鱼', 'Flamboyant Cuttlefish', 'rare', '珊瑚礁', 'any', 'any', 5, 12, 'flamboyant_cuttlefish',
+      { b: '#581c87', l: '#facc15', f: '#1e1b4b', a: '#ec4899', e: '#fef08a', g: '#f97316' },
+      { b: '#0f766e', l: '#67e8f9', f: '#134e4a', a: '#a855f7', e: '#ffffff', g: '#fde047' },
+      '披着深紫、烈焰红与明黄霓虹波纹的袖珍彩墨鱼，偏爱撑着短腕足在沙底优雅走猫步。'),
+    mk('mimic_octopus', '千面拟态章', 'Mimic Octopus', 'epic', '珊瑚礁', 'any', 'any', 35, 65, 'mimic_octopus',
+      { b: '#3f2e21', l: '#fef3c7', f: '#1c1917', a: '#b45309', e: '#facc15', g: '#ffffff' },
+      { b: '#1e3a8a', l: '#e0f2fe', f: '#0f172a', a: '#38bdf8', e: '#fde047', g: '#ffffff' },
+      '身披醒目棕白斑马纹的珊瑚礁伪装影帝，能随心变换姿态模仿海蛇、比目鱼与狮子鱼。'),
+
+    // --- 远洋野生与史前巨兽 ---
+    mk('marine_iguana', '礁石海鬣蜥', 'Marine Iguana', 'uncommon', '近海', 'any', 'any', 45, 115, 'marine_iguana',
+      { b: '#334155', l: '#94a3b8', f: '#0f172a', a: '#dc2626', e: '#facc15', g: '#e2e8f0' },
+      { b: '#15803d', l: '#bbf7d0', f: '#14532d', a: '#f97316', e: '#fde047', g: '#ffffff' },
+      '头背竖着一排锯齿棘刺、能潜入冰冷海水啃食海藻的礁石小巨龙，出水后总爱趴着晒太阳。'),
+    mk('blue_footed_booby', '蓝脚鲣鸟', 'Blue-Footed Booby', 'rare', '近海', 'any', 'any', 65, 88, 'blue_footed_booby',
+      { b: '#64748b', l: '#f8fafc', f: '#334155', a: '#06b6d4', e: '#0f172a', g: '#67e8f9' },
+      { b: '#7c3aed', l: '#ffffff', f: '#4c1d95', a: '#facc15', e: '#0f172a', g: '#fef08a' },
+      '踩着一双抢眼土耳其蓝大脚丫的逗趣海鸟，扎进海面抓鱼时一不小心咬住了你的浮漂。'),
+    mk('hawksbill_turtle', '琥珀玳瑁龟', 'Hawksbill Turtle', 'rare', '珊瑚礁', 'any', 'any', 60, 110, 'hawksbill_turtle',
+      { b: '#b45309', l: '#fde68a', f: '#451a03', a: '#f59e0b', e: '#0f172a', g: '#fef3c7' },
+      { b: '#0d9488', l: '#ccfbf1', f: '#134e4a', a: '#2dd4bf', e: '#0f172a', g: '#ffffff' },
+      '背甲镶嵌琥珀与黑褐锯齿花纹、吻部微弯如鹰喙的瑰丽海龟，在珊瑚丛间优雅滑翔。'),
+    mk('albatross', '浪尖信天翁', 'Wandering Albatross', 'rare', '近海', 'any', 'any', 95, 135, 'albatross',
+      { b: '#e2e8f0', l: '#ffffff', f: '#1e293b', a: '#fb923c', e: '#0f172a', g: '#bae6fd' },
+      { b: '#fde68a', l: '#fffbeb', f: '#78350f', a: '#ef4444', e: '#0f172a', g: '#fef08a' },
+      '翼展宽阔如雪白滑翔机的远洋浪客，能借着海风贴浪滑翔数千里几乎不扇动一下翅膀。'),
+    mk('colossal_squid', '大王酸浆鱿', 'Colossal Squid', 'epic', '深海', 'any', 'any', 450, 1050, 'colossal_squid',
+      { b: '#b91c1c', l: '#fca5a5', f: '#450a0a', a: '#f97316', e: '#0f172a', g: '#fde047' },
+      { b: '#312e81', l: '#a5b4fc', f: '#1e1b4b', a: '#38bdf8', e: '#0f172a', g: '#67e8f9' },
+      '栖息南极冰冷深海的重量级巨鱿，生着餐盘般硕大的发光巨眼与带着旋转倒钩的粗壮触腕。'),
+    mk('mosasaurus', '白垩纪沧龙', 'Mosasaurus', 'legendary', '古海', 'any', 'any', 900, 1750, 'mosasaurus',
+      { b: '#334155', l: '#f1f5f9', f: '#1e293b', a: '#94a3b8', e: '#facc15', g: '#ffffff' },
+      { b: '#1e1b4b', l: '#e0e7ff', f: '#0f172a', a: '#818cf8', e: '#fde047', g: '#ffffff' },
+      '纵横白垩纪沧海的终极海洋爬行霸主，双排利齿寒光凛凛，强健尾鳍一摆便掀起滔天巨浪。'),
+
+    // --- 火山热泉与深渊奇观 ---
+    mk('sea_lily', '深海海百合', 'Sea Lily', 'common', '深海', 'any', 'any', 14, 38, 'sea_lily',
+      { b: '#f59e0b', l: '#fef3c7', f: '#92400e', a: '#fbbf24', e: '#451a03', g: '#ffffff' },
+      { b: '#ec4899', l: '#fce7f3', f: '#831843', a: '#f472b6', e: '#500724', g: '#ffffff' },
+      '宛如一朵盛开在深海岩床上的金色羽毛百合，实则是已存续数亿年的优雅棘皮动物。'),
+    mk('giant_tube_worm', '巨型管蠕虫', 'Giant Tube Worm', 'uncommon', '深海', 'any', 'any', 45, 150, 'giant_tube_worm',
+      { b: '#dc2626', l: '#f8fafc', f: '#94a3b8', a: '#fb7185', e: '#7f1d1d', g: '#fef08a' },
+      { b: '#0ea5e9', l: '#f0f9ff', f: '#475569', a: '#67e8f9', e: '#0c4a6e', g: '#ffffff' },
+      '簇生在深海热泉旁的雪白石管居民，管口绽放着鲜红如火炬般的娇艳羽冠。'),
+    mk('scaly_foot_snail', '火山铁甲螺', 'Scaly-Foot Snail', 'rare', '深海', 'any', 'any', 4, 9, 'scaly_foot_snail',
+      { b: '#475569', l: '#cbd5e1', f: '#0f172a', a: '#f97316', e: '#fbbf24', g: '#fde047' },
+      { b: '#ca8a04', l: '#fef08a', f: '#713f12', a: '#38bdf8', e: '#ffffff', g: '#e0f2fe' },
+      '栖息在深海火山热泉口的硬核金属海螺，壳与腹足竟覆满天然硫化铁锻造的黝黑鳞甲。'),
+    mk('piglet_squid', '笑脸玻璃鱿', 'Piglet Squid', 'rare', '深海', 'any', 'any', 6, 14, 'piglet_squid',
+      { b: '#7dd3fc', l: '#e0f2fe', f: '#0284c7', a: '#f472b6', e: '#0f172a', g: '#ffffff' },
+      { b: '#f9a8d4', l: '#fdf2f8', f: '#be185d', a: '#facc15', e: '#1e1b4b', g: '#ffffff' },
+      '圆滚滚如透明水气球的深海小鱿，头顶一撮呆毛触腕，腹面斑纹恰好拼出一张甜美笑脸。'),
+    mk('black_seadevil', '黑魔鬼鮟鱇', 'Black Seadevil', 'epic', '深海', 'any', 'any', 12, 28, 'black_seadevil',
+      { b: '#1e293b', l: '#f8fafc', f: '#020617', a: '#38bdf8', e: '#f43f5e', g: '#67e8f9' },
+      { b: '#581c87', l: '#fef08a', f: '#2e1065', a: '#f472b6', e: '#34d399', g: '#ffffff' },
+      '通体墨黑如夜、满口晶莹银牙的深渊女皇，额前弯杆悬着一盏摄人心魄的幽蓝冷火。'),
+    mk('siphonophore', '星链管水母', 'Giant Siphonophore', 'legendary', '深海', 'any', 'any', 1200, 3200, 'siphonophore',
+      { b: '#0ea5e9', l: '#e0f2fe', f: '#1e3a8a', a: '#c084fc', e: '#0f172a', g: '#67e8f9' },
+      { b: '#f59e0b', l: '#fef9c3', f: '#78350f', a: '#fb7185', e: '#1e1b4b', g: '#ffffff' },
+      '由无数发光个体串联而成的深渊星链巨兽，在无光海沟中盘旋如一条流动的霓虹银河。'),
+
+    // --- 海底甜品铺 ---
+    mk('matcha_daifuku_puffer', '抹茶大福豚', 'Matcha Daifuku Puffer', 'common', '浅海', 'any', 'any', 8, 18, 'matcha_daifuku_puffer',
+      { b: '#65a30d', l: '#dcfce7', f: '#3f6212', a: '#fb7185', e: '#1a2e05', g: '#ffffff' },
+      { b: '#f472b6', l: '#fdf2f8', f: '#9d174d', a: '#fde047', e: '#4c0519', g: '#ffffff' },
+      '浑身裹着细腻抹茶绿粉、双颊泛着甜美红豆腮红的圆胖小河豚，摸起来软糯 Q 弹。'),
+    mk('pudding_jelly', '布丁小水母', 'Caramel Pudding Jelly', 'common', '浅海', 'any', 'any', 10, 22, 'pudding_jelly',
+      { b: '#facc15', l: '#fef9c3', f: '#92400e', a: '#d97706', e: '#451a03', g: '#ffffff' },
+      { b: '#a78bfa', l: '#ede9fe', f: '#4c1d95', a: '#f472b6', e: '#1e1b4b', g: '#ffffff' },
+      '伞盖顶着一层晶亮焦糖淋酱的嫩黄布丁水母，每次游动都像被小勺轻拍般 Q 弹晃悠。'),
+    mk('strawberry_sundae_snail', '草莓圣代螺', 'Strawberry Sundae Snail', 'uncommon', '浅海', 'any', 'any', 10, 24, 'strawberry_sundae_snail',
+      { b: '#ef4444', l: '#fffbeb', f: '#16a34a', a: '#f472b6', e: '#1e293b', g: '#ffffff' },
+      { b: '#38bdf8', l: '#fdf4ff', f: '#ca8a04', a: '#c084fc', e: '#1e1b4b', g: '#ffffff' },
+      '螺壳旋转叠成三层奶油霜淇淋塔、尖顶还稳稳嵌着一颗鲜红大草莓的甜品海螺。'),
+    mk('dorayaki_ray', '铜锣烧小鳐', 'Dorayaki Ray', 'uncommon', '近海', 'any', 'any', 20, 48, 'dorayaki_ray',
+      { b: '#d97706', l: '#fde68a', f: '#78350f', a: '#7f1d1d', e: '#1c1917', g: '#fffbeb' },
+      { b: '#15803d', l: '#bbf7d0', f: '#14532d', a: '#f472b6', e: '#0f172a', g: '#ffffff' },
+      '焦糖色圆松饼背甲里夹着厚实红豆夹心纹路的香甜小鳐鱼，贴着海底沙盘滋滋滑行。'),
+    mk('macaron_clam', '马卡龙贝壳', 'Macaron Clam', 'rare', '幻海', 'any', 'any', 8, 20, 'macaron_clam',
+      { b: '#f472b6', l: '#fffbeb', f: '#be185d', a: '#38bdf8', e: '#1e293b', g: '#fef08a' },
+      { b: '#a78bfa', l: '#fef9c3', f: '#5b21b6', a: '#34d399', e: '#1e1b4b', g: '#ffffff' },
+      '粉蓝双色酥脆马卡龙贝瓣间夹着厚实珍珠奶油馅的幻海贝壳，开合时会吐出草莓甜香泡泡。'),
+    mk('souffle_whale', '舒芙蕾云鲸', 'Souffle Cloud Whale', 'epic', '星海', 'any', 'any', 280, 640, 'souffle_whale',
+      { b: '#fef3c7', l: '#ffffff', f: '#d97706', a: '#fb923c', e: '#451a03', g: '#fde68a' },
+      { b: '#e0e7ff', l: '#ffffff', f: '#6366f1', a: '#f472b6', e: '#1e1b4b', g: '#67e8f9' },
+      '顶着蓬松奶香烤云朵、腹下托着金纹瓷碗的温柔甜点巨鲸，换气喷出的水柱满是细雪糖霜。'),
+
+    // --- 东方山海神兽 ---
+    mk('coin_turtle', '铜钱小灵龟', 'Lucky Coin Turtle', 'common', '池塘', 'any', 'any', 9, 22, 'coin_turtle',
+      { b: '#d97706', l: '#fde68a', f: '#78350f', a: '#22c55e', e: '#1c1917', g: '#fef08a' },
+      { b: '#94a3b8', l: '#f8fafc', f: '#334155', a: '#38bdf8', e: '#0f172a', g: '#ffffff' },
+      '圆润背甲天生铸成一枚方孔古铜钱纹的吉祥小龟，游过池面时总带着清脆叮当铜鸣。'),
+    mk('porcelain_koi', '青花瓷锦鲤', 'Blue Porcelain Koi', 'uncommon', '秘境', 'any', 'any', 32, 75, 'porcelain_koi',
+      { b: '#1d4ed8', l: '#f8fafc', f: '#1e3a8a', a: '#3b82f6', e: '#0f172a', g: '#ffffff' },
+      { b: '#be123c', l: '#fffbeb', f: '#881337', a: '#f59e0b', e: '#1c1917', g: '#fef08a' },
+      '釉白如瓷的鱼身晕染着淡雅钴蓝青花缠枝纹，摆尾游弋间宛若一件跃出水面的传世瓷画。'),
+    mk('chiru_fish', '赤鱬灵鱼', 'Chiru Spirit Fish', 'rare', '古海', 'any', 'any', 45, 110, 'chiru_fish',
+      { b: '#dc2626', l: '#ffedd5', f: '#991b1b', a: '#f59e0b', e: '#1e1b4b', g: '#fef08a' },
+      { b: '#0284c7', l: '#e0f2fe', f: '#0c4a6e', a: '#a855f7', e: '#0f172a', g: '#67e8f9' },
+      '出自《山海经》青丘之水的祥瑞灵鱼，身披绯红云霞长鳍，游过处常闻清越鸳鸯鸣声。'),
+    mk('wenyao_fish', '文鳐飞翼鱼', 'Wenyao Winged Fish', 'epic', '星海', 'any', 'any', 65, 160, 'wenyao_fish',
+      { b: '#2563eb', l: '#f8fafc', f: '#1e3a8a', a: '#ef4444', e: '#0f172a', g: '#fde047' },
+      { b: '#9333ea', l: '#fdf4ff', f: '#4c1d95', a: '#facc15', e: '#0f172a', g: '#67e8f9' },
+      '白首赤喙、展开苍蓝锦羽双翼的《山海经》飞鱼，每逢星夜便乘风掠过西海浪尖。'),
+    mk('xuangu_turtle', '旋龟灵兽', 'Xuangu Mystic Turtle', 'epic', '古海', 'any', 'any', 85, 210, 'xuangu_turtle',
+      { b: '#2d6a4f', l: '#fef9c3', f: '#1b4332', a: '#f59e0b', e: '#ef4444', g: '#fde047' },
+      { b: '#7c2d12', l: '#ffedd5', f: '#431407', a: '#facc15', e: '#ffffff', g: '#fde047' },
+      '鸟首虺尾、玄青背甲刻着旋涡古纹的山海奇龟，传闻鸣声清脆如剖木，佩之可健步如飞。'),
+    mk('beiming_kun', '北冥鲲灵', 'Beiming Astral Kun', 'legendary', '星海', 'any', 'any', 1800, 4800, 'beiming_kun',
+      { b: '#312e81', l: '#c7d2fe', f: '#1e1b4b', a: '#38bdf8', e: '#fde047', g: '#fef08a' },
+      { b: '#065f46', l: '#fef9c3', f: '#022c22', a: '#f472b6', e: '#ffffff', g: '#fde047' },
+      '生于北冥浩瀚星渊的远古巨鲲，背负金色星冠与苍穹云翼，一朝振鳍便化鹏扶摇九万里。'),
   ];
 
   const FISH_BY_ID = Object.fromEntries(FISH_LIST.map(f => [f.id, f]));
@@ -3715,8 +4215,8 @@ export function createFishCatalog() {
       rarity: 'legendary',
       dropWeight: 7,
       starter: false,
-      perkText: '挂机 -10% · 稀有+20% · 闪光 ×1.4 · 体型 +15% · 判定区 +10%',
-      desc: '由星海流光锻造的大师钓竿，全能加持，竿尖常伴星尘微光。',
+      perkText: '挂机 -10% · 稀有+20% · 闪光 ×1.4 · 体型 +15% · 判定区 +10% · 15%双鱼',
+      desc: '由星海流光锻造的大师钓竿，全能加持，竿尖常伴星尘微光，有几率一竿双鱼。',
       colors: { b: '#8b5cf6', f: '#312e81', r: '#67e8f9', l: '#e0e7ff', a: '#38bdf8', w: '#fde047', g: '#fde047' },
       pond: { rod: '#8b5cf6', line: '#ddd6fe', bobTop: '#38bdf8', bobBot: '#fde047', sparkle: '#fde047' },
       stats: {
@@ -3727,6 +4227,7 @@ export function createFishCatalog() {
         crownTriggerMult: 1.15,
         sizeBoost: 0.03,
         zoneWidthMult: 1.10,
+        doubleCatchChance: 0.15,
       },
     },
   ];
@@ -3915,36 +4416,273 @@ export function createFishCatalog() {
     snowball_puffer: '一下雪就爱浮出水面假装自己是雪球，结果上次差点被岸边小羊一脚踢去滚雪人。',
 
     // 深海怪客
-    sea_pig: '为了抓到偷吃海底零食的家伙，它沿着脚印追了一圈，最后咬住了自己的后脚。',
-    tripod_fish: '它在海底站了三年没挪窝。昨天往左挪了两厘米，海图连夜出了修订版。',
-    silver_hatchetfish: '睡前要把肚皮上的灯一盏盏关掉。每次弯腰找最后一盏，前面的又被挤亮了。',
-    gulper_eel: '它打了个哈欠，隔壁鱼群少了两排。好在它接着打了个嗝，座位只是换了个顺序。',
-    bigfin_squid: '上次和朋友握手，双方都已经游回家了，手还留在原地客套。',
-    giant_phantom_jelly: '谢幕时四条绸带分别鞠了一躬。观众鼓了四次掌，它只好又演了四场。',
+    sea_pig: '因为长得实在太像小猪，每次浮上来换气都要大声澄清：“我真是海参，而且不爱拱白菜！”',
+    tripod_fish: '在海底支起三条大长腿一动不动像台专业三脚架，结果等了三年，愣是没一条鱼愿意上来喊声茄子。',
+    silver_hatchetfish: '肚皮底下一排冷光灯珠原本是用来隐身的，可惜亮度太足，路过的深海虾总以为误入了机场跑道。',
+    gulper_eel: '每次打哈欠都声势浩大，上次一不小心把隔壁路过的半队虾米全吸了进去，赶紧红着脸又吐了出来。',
+    bigfin_squid: '把几米长的细胳膊折成完美直角飘在深渊里，搞得深海鱼群一直以为它是海底测量局派来的。',
+    giant_phantom_jelly: '四条绯红大绸带自带舞台幕布气场，只要它一游进池塘，旁边的小鱼就下意识开始鼓掌等开演。',
 
     // 远古海洋
-    ammonite: '寄居蟹来敲门看房。它从壳里探出头：“化石展上那套才是空的。”',
-    eurypterid: '它第一次划船就破了纪录。裁判看了回放，发现船还在岸上。',
-    opabinia: '眼科大夫问哪只眼看不清。它想了想：“从您那边数，还是从我这边数？”',
-    anomalocaris: '每次去吃自助餐都被拦在门口。它只好再解释一遍：“这两把夹子是我自己长的。”',
-    dunkleosteus: '它帮邻居开了八百多个罐头，终于攒够钱买了一把开罐器。现在只收租金。',
-    plesiosaur: '小时候玩捉迷藏，头藏得特别好。大家顺着脖子找过去，顺便还排成了一队。',
+    ammonite: '总有不知情的寄居蟹跑来敲门问这栋螺旋房卖不卖，气得它在壳口挂了块牌子：“原住民自住，非化石！”',
+    eurypterid: '挥动两把宽大船桨冲刺得飞快，结果有回太得意忘记看路，直接一头铲进了五亿年后的钓鱼桶里。',
+    opabinia: '五只小眼睛一齐盯着浮漂看，看似万无一失，实际上每次都在争吵“到底归哪只眼负责发号施令”。',
+    anomalocaris: '顶着寒武纪初代霸主的威风名号，其实最常干的事是用一对弯钩前肢精准把鱼饵夹走再溜之大吉。',
+    dunkleosteus: '别的鱼年纪大了愁掉牙，它靠自带钢灰骨刃越磨越锋利，连池塘里最硬的铁罐头见了它都绕着漂。',
+    plesiosaur: '长脖子伸出水面时总被路人错认成水怪拍糊图，它本人很委屈：“我只是想凑近闻闻今天什么饵！”',
 
     // 东海灯市
-    lantern_seabream: '灯谜写着“打一种鱼”。猜了半宿都不对，直到它自己忍不住咬了钩。',
-    tanghulu_shrimp: '摊主往它身上又蘸了一层糖。它一路倒着游回家，顺便粘回来三位顾客。',
-    paper_parasol_jelly: '它把伞借给了海马。海马撑了一路，到了家才发现伞也想进屋坐坐。',
-    firework_urchin: '它最怕人许愿。上次刚亮了一下，岸边就有人闭着眼念了两页纸。',
-    lion_dance_grouper: '舞到一半，后半截忽然不跟拍了。它这才发现，搭档游去领红包了。',
-    lantern_town_whale: '镇上送外卖只写门牌，不写地址。小哥出发前得先问一句：“今天鲸往哪边游？”',
+    lantern_seabream: '元宵夜灯市上总有一盏红宫灯怎么挂都挂不正，点灯小哥刚伸手去扶，那盏灯“噗通”一下游回了海里。',
+    tanghulu_shrimp: '尾巴上原本串着四颗晶莹大糖球，问它为什么只剩三颗，它擦了擦虾须死活不肯承认半路偷吃过。',
+    paper_parasol_jelly: '顶着精致油纸伞在海里优雅漂了一辈子，至今没想明白为什么撑了伞头发和触手还是湿漉漉的。',
+    firework_urchin: '平时憋着不敢轻易打喷嚏，因为上次刚打了一个，整片池塘的鱼立刻以为过年了开始集体倒数。',
+    lion_dance_grouper: '一听见浮漂落水声就像听见了锣鼓点，二话不说跃出水面找彩头，盯上的正是岸边小羊嘴里的嫩草。',
+    lantern_town_whale: '海图上那座热闹的灯火夜市天天跟着它四处搬家，当地外卖小哥接单前第一句话都是：“鲸今天游哪儿了？”',
 
     // 摸鱼办公室
-    paperclip_eel: '它把辞职信和年终奖通知夹在了一起。两张纸在抽屉里僵持了一个下午。',
-    backspace_crab: '它在“周末加班”后面倒退了两格。周一，全公司联名推荐它当月度最佳员工。',
-    necktie_squid: '公司只给它发了一张工牌。它每天早上要摸八遍口袋，最后总在领带背面找到。',
-    offline_ray: '周一早会前，大家自发排队给它翻身。周五发工资时，连浪花都不许碰它。',
-    octo_typist: '它申请领八份工资。财务同意了，顺手给它排了八场同时开始的会。',
-    clock_out_shark: '它唯一一次六点零一分还在公司，是因为回去把忘记下班的同事叼走了。',
+    paperclip_eel: '职业病极其严重，看见两片飘过的水草都要顺手把自己绕上去夹整齐，顺便把鱼钩也归了档。',
+    backspace_crab: '横着爬过会议纪要时精准踩中了“周末加班”四个字，一连倒退好几格，当场获评池塘年度英雄。',
+    necktie_squid: '每天系着笔直红领带假装商务精英，偏偏一紧张就疯狂喷墨，打印机缺墨时全组鱼都齐刷刷看向它。',
+    offline_ray: '周一早会前整片池塘的鱼都排队帮它翻身求断网，唯有周五发鱼粮的时候，连浪花都不敢碰它一下。',
+    octo_typist: '八只触手同时在键盘上飞舞看着卷王十足，凑近屏幕一看：七只手在疯狂撤销，只有一只手在写周报。',
+    clock_out_shark: '指针差一秒到六点就开始热身，铃声一响整口池塘只剩一道笔直白浪，连鱼钩都没来得及收线。',
+
+    // 经典普通与浅海潮间带
+    crucian: '它坚称自己才是这口池塘的物业主任，浮漂每次点两下其实是在给你敲门收停车费。',
+    minnow: '白条群有个不成文的规矩：谁抢到第一口饵谁请客，结果每次大家都在半路抢着买单。',
+    loach: '它上岸后总爱往泥里钻，据它说这不是逃跑，是在给皮肤做免费的深海矿物泥膜。',
+    small_carp: '它每天对着水面苦练跳龙门，目前最高纪录是越过浮漂三厘米，并顺手撞翻了小黄鸭。',
+    river_shrimp: '半透明的身子让它毫无隐私可言，昨天偷吃几颗红豆，今天全溪的鱼都能数得清清楚楚。',
+    grass_carp: '它把池塘边的水草啃出了一片标准平头，岸边小羊路过时差点以为遇见了同行理发师。',
+    black_carp: '一身铁青厚鳞让它自信心爆棚，直到有天咬钩才发现，防得住蟹钳防不住鱼竿。',
+    tilapia: '水温一降它就缩进深水抱团取暖，还理直气壮地表示：“不是怕冷，是在开冬季研讨会。”',
+    sardine: '千万条沙丁鱼里它自认颜值最高，可惜每次挤进鱼群三秒钟，连它妈都找不着它。',
+    mackerel: '游得太快常在拐弯处刹车不及，上次一头扎进水草堆，还硬说自己在练习隐蔽突袭。',
+    anchovy: '傍晚成群涌进港湾时阵仗极大，结果一看鱼钩上挂着小虾米，全员瞬间原地解散。',
+    clownfish: '明明是租客却比房东海葵还霸道，只要有鱼靠近门口三寸，它就冲出来叉腰喊“不租了”。',
+    turbot: '贴在沙底装圆石装得太敬业，上次真被一只迷糊的寄居蟹当成地基在背上搭了违建。',
+    saury: '它最讨厌别人说它“看着就适合炭烤”，每次上岸都要先把身体绷直假装自己是一把菜刀。',
+    chub: '一到春天就换上粉绿婚装在溪边走秀，可惜观众席上只有两块青苔石头和一只打盹青蛙。',
+    pond_snail: '把耳朵凑近壳口听见的根本不是海潮声，而是它躲在壳里哼跑调小曲的混响。',
+    pond_turtle: '被拎出水面还慢悠悠划拉小短腿，它其实是在空气中坚持完成今日份的蛙泳打卡。',
+    starfish: '死死抱住鱼钩不是因为馋，纯粹是懒得自己爬上岸，想搭你的鱼线体验一回免费缆车。',
+    ranchu_goldfish: '头顶那团蓬松肉瘤沉得要命，游两步就得歇口气，所以它逢鱼就吹自己练的是配重潜泳。',
+    guppy: '拖着七彩大纱尾每天照水影半小时，唯一烦恼是尾巴太蓬松，老被水流吹成鸡窝头。',
+    sea_urchin: '它其实特别想和大家拥抱交朋友，但目前为止还没有哪条鱼愿意冒着扎成刺猬的风险赴约。',
+    scallop: '靠两片壳啪嗒啪嗒拍水赶路，每次路过安静的珊瑚区，都因为动静太大被邻居投诉扰民。',
+    flying_fish: '它一直觉得自己离考取民航驾照只差一步，可惜每次滑翔落地前总忘记放起落架。',
+    sea_cucumber: '一紧张就缩成一团装海藻团子，结果太像年糕，差点被路过的贪吃螃蟹拿去当下午茶。',
+    sea_anemone: '表面上像朵温柔盛开的粉菊花，其实谁要是碰乱了它的触手发型，当场就给你一点麻酥教训。',
+    razor_clam: '在沙滩里打洞速度堪比微型盾构机，唯一的弱点是看见食盐就会条件反射冒头喊“谁找我”。',
+    abalone: '壳上排着九个小孔通风极好，它骄傲地称自家是浅海唯一的九窗全景通风豪宅。',
+    barnacle_cluster: '三兄弟挤在一块礁石上住了十年，每天最大的娱乐就是伸出小触须比谁抓到的浮游渣多。',
+    sand_dollar: '长得太像古钱币，常被贪财的螃蟹揣进兜里当零花钱，气得它逢蟹就喊“我不是硬币！”。',
+    mudskipper: '靠两片胸鳍在泥滩上做俯卧撑练出了胸肌，每次遇见纯水生鱼都要炫耀一句“你会走路吗”。',
+    fiddler_crab: '左钳练成健美冠军、右钳细得像牙签，它辩解说那是刻意追求的不对称先锋美学。',
+    needlefish: '身子细得像根绣花针，上次迎面冲过来把一条大鱼吓坏了，以为海底裁缝来量尺寸了。',
+    sea_robin: '既长着蝴蝶大翅膀又能用鳍条在沙底散步，搞得它每天出门前都要纠结半小时：飞还是走？',
+    blue_mussel: '和同伴们用足丝抱团黏在礁石上，风浪再大也不松手，号称浅海最硬核的社恐抱团组织。',
+    brittle_star: '五条细腕软得像面条，每次和鱼群打招呼都能同时比出五个方向，把问路的虾绕晕在原地。',
+
+    // 优良经典与珊瑚礁
+    koi: '背上红斑长得极像一枚锦鲤转运印章，所以总有鱼游过来蹭它背祈祷明天别咬钩。',
+    rainbow_trout: '嫌弃湖水太温吞，专挑冷得发抖的山涧激流逆游，号称自己在做高端冷水有氧训练。',
+    bass: '每次伏击水花都炸得像拍动作大片，其实十次里有七次只是扑空了顺手啃了一口水莲叶。',
+    catfish: '长胡子一抖就神神秘秘预言地震，后来大家发现它只是肚子饿得咕咕叫震动了水草。',
+    mandarin_fish: '靠着一句“桃花流水鳜鱼肥”火了上千年，现在最头疼的是春天一到总有人拿尺子量它胖没胖。',
+    hairtail: '站着游泳的奇特姿势让它总觉得自己是海里的礼仪标兵，哪怕被钓起来也要保持笔直立正。',
+    pufferfish: '其实它生气鼓成球时心里慌得要命，憋着一口气连话都说不出，只能瞪大眼装作很凶。',
+    yellow_croaker: '一上岸就咕咕叫个不停，老渔夫以为它在求饶，翻译过来其实是在骂：“放开，别压我金鳞！”',
+    seahorse: '尾巴卷住海草就不撒手，连同海草一起被拉出水面时还一脸认真地问：“这根草能带走吗？”',
+    blue_tang: '刚游出三步就忘了刚才为什么咬钩，等被放回水里又眼前一亮：“哇，好香的鱼饵！”',
+    red_snapper: '喜庆的大红配色让它逢年过节通告不断，连池塘里的小鱼办乔迁宴都要请它去剪彩。',
+    flounder: '两只眼睛挤在同一侧省了不少转头力气，唯一烦恼是看立体电影时总觉得画面有点歪。',
+    hairy_crab: '八条腿横着走得理直气壮，上次和鱼线拔河输了，还在桶里举着大钳子要求重赛一局。',
+    cuttlefish: '心情好坏全写在皮肤波纹上，上次想偷偷溜走，结果紧张得浑身循环播放起了跑马灯。',
+    hermit_crab: '换壳比人类换手机还勤快，刚搬进新海螺三天，看见路过的瓶盖又开始心动比划尺码。',
+    pearl_clam: '不小心吞了粒沙子嫌硌得慌，结果顺手裹成了大珍珠，从此逢贝就凡尔赛：“唉，又长结石了。”',
+    betta_fish: '看见镜子里的自己能原地气鼓鼓比划两小时，直到游累了才嘀咕一句：“对面那小子还挺能扛。”',
+    yellow_boxfish: '方方正正的体型在像素世界如鱼得水，它自豪地宣称自己是全场唯一零锯齿的原住民。',
+    glass_catfish: '因为浑身透明连鱼刺都一览无余，它最怕去鱼群聚餐，吃多一口鱼食全桌都能当场看穿。',
+    butterflyfish: '黑眼带画得比烟熏妆还精致，每天巡逻珊瑚礁不是在找吃的，是在检查谁挡住了它的补光角度。',
+    garden_eel: '几十条挤在沙地里一起探头东张西望，一旦有动静集体“嗖”地缩回去，堪称海底打地鼠。',
+    moray_eel: '其实它张大嘴露牙并不是想咬人，纯粹是鳃盖太小，闭上嘴就喘不过气来，纯属长相吃亏。',
+    stonefish: '在礁石上趴了一整天假装自己是青苔石头，结果真有海星爬到它脑门上开起了茶话会。',
+    moorish_idol: '头顶那根超长飘带每天都要梳理半小时，最怕逆流游泳时飘带糊自己一脸。',
+    porcupinefish: '平时水汪汪大眼软萌无害，一旦被吓到瞬间变身带刺流星锤，主打一个“别惹老实鱼”。',
+    trumpetfish: '总爱头朝下倒立装树枝，有次装得太投入，结果被海流冲歪了还硬撑着斜了四十五度。',
+    cowfish: '顶着两只小牛角总想学斗牛冲锋，可惜方盒身材风阻太大，加速三秒才挪出半个身位。',
+    mandarinfish: '浑身油画配色艳丽得像打翻了颜料盘，每次路过素色鱼群都会自带一股高定秀场的气场。',
+    jawfish: '把碎石洞口收拾得比客厅还整齐，谁要是往它家门口掉一粒沙子，它能气呼呼吐回去三回。',
+    parrotfish: '靠着铁嘴一天到晚啃珊瑚，大家夸它制造了细腻白沙滩，它不好意思地挠头：“其实那是便便。”',
+    triggerfish: '背上那根扳机刺一锁定谁也拽不动，钻进珊瑚缝里就等于给自己上了防盗门反锁。',
+    sea_hare: '顶着一对长耳朵埋头炫海藻，圆滚滚的样子让陆地动物看了还以为谁把垂耳兔扔海里了。',
+    christmas_tree_worm: '稍微靠近一点就“嗖”地缩回石管里，比社恐听见门铃响躲进被窝的速度还快零点三秒。',
+    decorator_crab: '把海藻海绵全往头顶粘，走起来活像一盆移动多肉，结果好几次差点被草鱼顺口啃了帽子。',
+    sea_pen: '笔直插在深海泥沙里像支古典鹅毛笔，常有文艺小鱼游过来想借它写首海底抒情诗。',
+
+    // 稀有经典与海洋名角
+    sakura_trout: '每到樱花季身价倍增，其实它只是不小心游过落花水面，背上粘了几片粉花瓣没洗掉。',
+    moonfish: '圆得像一面银盘子，满月夜里总有迷糊小鱼围着它拜月，拜了半天才发现它翻了个白眼。',
+    lionfish: '一身华丽斑马羽鳍自带生人勿近气场，结果因为刺太张扬，每次钻珊瑚洞都得侧着身子挤。',
+    electric_eel: '自带充电宝体质让它极受欢迎，唯一烦恼是打喷嚏时会不小心把周围三米的水草电卷毛。',
+    red_arowana: '游姿端庄得像在巡视领地，但只要看见水面掉下一只小蚂蚱，三秒内就能破功表演原地起跳。',
+    bluefin_tuna: '作为深海超跑，它一辈子没停下过脚步——因为据它说，只要停下来歇气就会当场憋醒。',
+    manta_ray: '张开巨翼在水里滑翔安静得像风筝，最爱去清洁站排队让小鱼给它做免费全身搓澡。',
+    octopus: '拧开罐头瓶盖只需要三秒，顺手顺走你的浮漂只需要两秒，剩下的一秒用来冲你眨眼挑衅。',
+    sailfish: '冲刺时速破百的海上骑士，平时却爱把帅气大背帆收起来，省得顺风时被吹跑刹不住车。',
+    snow_crab: '一双大长腿走路自带模特猫步，可惜横着跨步幅度太大，老是把同行的海虾绊个跟头。',
+    crystal_shrimp: '腹中那点蓝光晚上亮得像小夜灯，每次想玩捉迷藏，还没藏好就被大伙一眼揪了出来。',
+    boston_lobster: '挥着两只超大红钳自称深海拳王，但只要有人拿出橡皮筋靠近，它就会光速倒车退回石头缝。',
+    sea_bunny: '毛茸茸白胖团子顶着一对黑耳朵，靠颜值躺赢海底人气榜，连凶猛大鱼见了都舍不得下嘴。',
+    green_sea_turtle: '跨越半个大洋都能精准找回出生地，却总在自家珊瑚礁门口转三圈才想起来停哪儿。',
+    peach_jellyfish: '对水质挑剔得像美食评论家，只要池塘稍微浑浊半点，它就立刻打包行李宣布闭门谢客。',
+    hammerhead_shark: '顶着 T 字大扁头自带 360 度全景视野，唯一死角是正鼻尖前面——所以经常一头撞上浮漂。',
+    giant_grouper: '咬钩后死沉得像挂了块礁石，其实它只是吃太撑了懒得动弹，顺便蹭你的鱼线做做拉伸。',
+    emperor_penguin: '穿着灰绒羽绒服摇摇摆摆盯着你的鱼桶，眼神里明晃晃写着：“钓这么多，分我一条不过分吧？”',
+    bottlenose_dolphin: '天生嘴角上扬自带微笑滤镜，哪怕刚恶作剧泼了你一身水，看起来也依然像个三好学生。',
+    mantis_shrimp: '出拳快到能把海水打出小火花，平时脾气暴躁，连路过的泡泡都要先挨它一记直拳。',
+    coconut_crab: '钳子连椰子都能咔嚓夹开，爬上岸发现鱼桶里全是鱼没有椰子后，露出了一脸失望的表情。',
+    horseshoe_crab: '顶着四亿年前的老款铜头盔横行沙滩，因为流着高级蓝血，每次体检都觉得自己身价不凡。',
+    swordfish: '顶着一柄长剑吻威风凛凛，可惜出门经常忘记算清车长，一转身就把身后的海带削成了丝。',
+    napoleon_wrasse: '脑门上的大鼓包越老越气派，鱼群开会时都默认它智商最高，其实里面装的全是吃货雷达。',
+    barracuda: '眼神凶悍得像深海保镖，偏偏对亮晶晶的东西毫无抵抗力，连浮漂反个光它都要冲上来盘一盘。',
+    mahi_mahi: '方方正正的大额头自带霸总气场，游得飞快，最怕别人叫它学名以外的任何花名。',
+    sawfish: '自带双向天然电锯出门极有排面，唯一苦恼是吃面条式的海带时老把食物直接锯成碎末。',
+    stingray: '贴着海底沙地滑行丝滑得像扫地机器人，就是偶尔忘看路，直接把刚藏好的比目鱼铲了出来。',
+    thresher_shark: '甩起和身子一样长的银色大尾巴像武林高手使长鞭，可惜新手期经常抽空顺手打到自己后背。',
+    wobbegong: '往礁石上一趴活脱脱一块流苏波斯地毯，上次有条小鱼游过来想歇脚，刚踩上去地毯打了个喷嚏。',
+    firefly_squid: '浑身蓝光一闪一闪宛若深海迪厅灯球，半夜聚会开得太嗨，常把楼上睡觉的鱼吵得集体搬家。',
+    spider_crab: '踩着十条超长高跷走路晃晃悠悠，每次从低矮礁石洞里经过都得劈叉才能勉强挤过去。',
+    giant_clam: '张开波浪巨壳炫耀电光蓝丝绒外套膜，谁要是敢伸手戳一下，它合壳的速度堪比防盗卷帘门。',
+    sea_lion: '拍着鳍掌冲你卖萌讨鱼吃，给一条拍三下手，不给就当场仰面翻肚皮表演绝食抗议。',
+    puffin: '明明是鸟却总爱往海里扎猛子，一嘴能横叼十几条小鱼，结果顺嘴把你的鱼钩也当配菜叼上了。',
+    pelican: '总觉得万事万物都能塞进它那只超大喉囊里，上次盯着池边小羊比划了三分钟才遗憾放弃。',
+
+    // 史诗与传说经典海洋生物
+    oarfish: '身子长得像一卷铺不开的红绸布，每次在深海里想掉头，光等尾巴转过弯就得先刷会儿手机。',
+    sunfish: '侧躺在水面晒太阳晒得极其安详，其实是因为游太慢被海流冲偏了航线，索性就地摆烂。',
+    anglerfish: '额头挂着小灯笼照亮深海，但它老是忘记关灯睡觉，搞得自己常年顶着一对深海黑眼圈。',
+    showa_koi: '墨黑红白三色排布极其讲究，据说每天照镜子都要确认一下自己背上的花纹有没有掉色。',
+    albino_eel: '通体雪白又自带微弱静电，冬夜里游过水草丛时噼里啪啦作响，活像一件忘放柔顺剂的毛衣。',
+    great_white: '背鳍划破水面时BGM自动拉满，其实它咬钩后第一反应是纳闷：“这根细线怎么拉不断？”',
+    sea_angel: '平时扑棱小翅膀萌得像极地小天使，唯有干饭时画风突变，吓得浮游生物连夜写遗书。',
+    giant_squid: '来自万米海沟的大块头，八腕两触手经常打结，每次解开一个死结都得找抹香鲸搭把手。',
+    sea_otter: '胸口兜里藏着一块用了五年的心爱敲贝石，要是弄丢了能抱着肚皮在水面上委屈漂一整天。',
+    spotted_seal: '圆滚滚像颗刚出锅的海盐大福，拍肚皮的节奏极稳，池塘乐队一直想挖它去当鼓手。',
+    blue_ring_octopus: '身上蓝环一亮全场自动清场三米，所以它永远不用排队，去哪儿都是海底 VIP 单间待遇。',
+    chinese_sturgeon: '顶着“水中大熊猫”的尊贵名号，洄游路上架子极大，非得水清风静才肯给面子咬上一口。',
+    whale_shark: '嘴张得比小木船还宽，结果一顿饭只筛进半勺浮游小虾米，堪称深海最佛系的养生巨兽。',
+    orca: '黑白配色酷得像穿高定西装，偏偏私底下是个爱顶冰块玩、还爱把海豹当皮球逗的调皮学霸。',
+    beluga_whale: '大脑门软得像果冻，最得意绝活是连吐三个套娃泡泡圈，吐完还要回头看你鼓没鼓掌。',
+    walrus: '顶着两根长牙看着像极地硬汉，其实一到午休就挤成一团打呼噜，鼾声能把浮冰震出裂纹。',
+    dugong: '慢悠悠啃海草啃出了“美人鱼”的千年误会，它本人听说后照了照水面：“水手们眼神真好。”',
+    nautilus: '螺壳严丝合缝贴合黄金螺旋，数学课代表见了想拿圆规量它，气得它赶紧喷水倒车溜走。',
+    giant_isopod: '能做到连续五年不吃饭光靠发呆过活，被池塘里的打工人奉为“终极省钱大师”。',
+    dumbo_octopus: '扇着头顶两只软萌大耳朵慢慢悠悠飘过深海，活脱脱一只忘带降落伞的粉色小飞象。',
+    leafy_seadragon: '浑身挂满仿真海藻叶，伪装技术炉火纯青，缺点是总被眼花的草鱼当成沙拉追着啃两口。',
+    ghost_shark: '苍蓝半透明的身躯飘过海沟毫无声息，经常把半夜加班巡逻的深海虾吓得原地蹦高三尺。',
+    goblin_shark: '嘴巴能像弹簧一样猛地往前弹出半截，平时从不轻易展示，生怕把新来的小鱼当场吓晕。',
+    frilled_shark: '脖子边六道绯红褶皱像穿了复古荷叶边领衬衫，逢鱼就强调自己走的是远古宫廷风。',
+    barreleye: '脑门顶着透明防风玻璃罩，别人都以为前面那俩小孔是眼睛，其实它正透过天窗偷偷瞄你呢。',
+    vampire_squid: '披着暗红天鹅绒斗篷起着最吓人的名字，结果一顿饭只吃海底飘落的碎屑，纯属中二社恐。',
+    yeti_crab: '两只毛绒大钳子上自带生态细菌农场，边挥手烤热泉边自给自足，堪称深海农家乐创始人。',
+    man_o_war: '顶着粉蓝透明小帆随风漂流，看似岁月静好，实际上是个出门不看天气预报的顺风赌徒。',
+    comb_jelly: '八排纤毛游起来自带七彩跑马灯特效，一进漆黑深海就自带全场焦点，想低调都低调不了。',
+    leopard_seal: '披着酷炫豹纹大衣在浮冰间巡逻，明明是南极顶级猎手，打起哈欠来却像只超大型长脸猫。',
+    leatherback_turtle: '背上不背硬壳改穿墨黑皮夹克，长途远航动辄上万公里，唯一的执念是顺路炫光所有水母。',
+    golden_arowana: '通体亮得像刚抛光的大金条，每次跃出水面都能把路过海鸥晃得眯起眼，自带防盗反光属性。',
+    narwhal: '头顶那根螺旋长牙其实是大门牙长歪出了头，但为了维护海洋独角兽的人设，它从不戳破真相。',
+    humpback_whale: '深海演唱会动辄连唱几小时不带喘气，每年还要换新曲谱，生怕隔壁海域的鲸说它江郎才尽。',
+    blue_dragon_slug: '仰面朝天漂在海面上晒肚皮，银蓝羽翼仙气飘飘，其实肚子里全攒着刚吞下来的水母毒刺。',
+
+    // 幻想海洋系列补全
+    coin_clam: '嘴里死死含着一枚古金币绝不撒口，每次你晃它想听响声，它就假装自己是一只静音存钱罐。',
+    paper_boat_crab: '最怕下雨天船身泡软解体，所以每次乌云一聚，这位“七海船长”跑得比谁都快。',
+    glow_kelp_sprite: '夜里发梢亮得像挂了串小彩灯，结果总招来一堆趋光小鱼围着它跳广场舞。',
+    soda_puff_fish: '只要被鱼竿颠两下就滋滋冒青柠气泡，老渔夫再三叮嘱：提它上岸千万别像摇可乐一样乱晃。',
+    bottle_message_shrimp: '号称使命必达的漂流瓶邮差，结果有封信在海里漂了八十年，打开一看写着“明天记得买葱”。',
+    starlight_starfish: '天天被鱼群围着许愿发财脱单，烦得它在背上贴了张告示：“本店只管发光，不管许愿售后。”',
+    key_eel: '身段长得跟复古铜钥匙一模一样，唯一尴尬的是至今还没找着能配得上自己的那把锁。',
+    prism_snail: '背着水晶壳晒太阳就能投出七彩彩虹，因此常被珊瑚礁的小鱼借去当露天舞台射灯。',
+    compass_ray: '无论丢到池塘哪个角落都执拗地朝正北游，有次撞上北岸石头还不肯转弯，硬在原地蹬水十分钟。',
+    cloud_jelly_pup: '摸起来软绵绵像刚弹好的棉花被，偶尔心情低落就会在自己头顶下起一阵局部彩虹毛毛雨。',
+    rune_trilobite: '背壳上的幽蓝符文看着像失传咒语，后来有学者破译了半天，发现只写着“水浅勿跳”。',
+    crystal_hippocampus: '阳光下晶莹得像件琉璃摆件，生怕游太快磕掉一块角，所以每次拐弯都要提前三秒打转向灯。',
+    lantern_spirit_jelly: '热心肠地替迷航水手指了一整夜归途，天亮才不好意思地发现自己把船引回了昨晚出发的码头。',
+    magma_vent_koi: '游过之处水温瞬间飙升到温泉档位，冬天一到，整池塘的鱼都排队跟在它屁股后面泡澡。',
+    ghost_ship_angler: '提着幽绿船灯在沉船甲板上巡逻，其实它自己也有点怕黑，每次路过暗舱都要哼歌壮胆。',
+    coral_golem_crab: '背着一整座活体珊瑚山满地跑，结果山顶住进了七八户小丑鱼，它走快一点全楼都在喊晕车。',
+    siren_harp_ray: '振翼拨出的潮汐和弦原本仙乐飘飘，唯有半夜抽筋时会不小心弹出一串极其魔性的跑调电音。',
+    aurora_ribbon_angel: '拖着霓虹极光绸带在星海跳丝带舞，跳得太忘我时偶尔会把两条绸带打成死结，得找海马帮忙解。',
+    chrono_nautilus: '号称能把错过的潮汐倒回三秒，但每次咬钩被拉出水面它都忘了按倒退键，只能干瞪眼叹气。',
+    corsair_nautilus: '螺壳上插着海盗小旗吹嘘自己藏了八百处宝藏，其实藏宝图画得太潦草，连它自己都找不着北。',
+
+    // 冬季冰雪系列补全
+    ice_smelt: '冰面刚凿开一个小洞它就迫不及待凑上来围观，堪称冰钓界最配合演出的头号群演。',
+    ice_cube_hermit: '背着方正蓝冰块当空调房极度拉风，唯一的心病是每年三月一到，房子就开始滴滴答答缩水。',
+    persimmon_goldfish: '头顶挂着一层甜甜白霜圆滚滚像冻柿子，最怕路过的吃货小鸟把它当成冬日甜点直接叼走。',
+    snowflake_starfish: '贴在冰层底下装雪花装得天衣无缝，直到有次不小心打了个哈欠露馅，吓坏了冰上滑冰的小鸭。',
+    frost_minnow: '成群在冰下排着队滑冰冲刺，谁要是刹不住车撞散了队形，晚上就得负责给大家守冰洞。',
+    mitten_crab_winter: '戴着两只红白针织连指手套看似暖和极了，其实每次想精准夹住一根细鱼线都笨拙得抓狂。',
+    marshmallow_slug: '白胖软糯得像刚掉进热可可里的棉花糖，每次遇见热可可杯蛙，它俩都互相警惕谁会把谁泡化。',
+    icicle_shrimp: '透明得像根精致小冰针，躲在冰棱影子底下根本看不见，全靠两根胡须一晃一晃暴露行踪。',
+    snow_loach: '刚钻进冰底软泥盖好被子准备冬眠，就被鱼钩连泥带鱼拎了出来，满脸写着“谁掀我被窝”。',
+    arctic_char: '青绿背配火红肚皮在雪白冰洞里格外显眼，每次上钩都自带“快给我拍张雪地大片”的自信。',
+    capelin: '肚皮里塞满沉甸甸的金黄鱼籽，游起来重心偏低，走哪儿都像揣着一兜叮当作响的小金豆。',
+    gingerbread_flounder: '背上画着糖霜波浪纹和小红钮扣，游过之处还带着淡淡姜饼香，总被馋嘴大鱼误当圣诞点心追。',
+    pinecone_shrimp: '缩成一团躲在松枝下跟真的小松果毫无差别，上次差点被岸边路过的小松鼠顺手打包带回家。',
+    arctic_cod: '体内自带天然抗冻蛋白，零下海水里照样光膀子冬泳，逢鱼就凡尔赛：“这天穿秋裤干嘛？”',
+    burbot: '下巴那根神气小胡须是它的骄傲，每到冰河封冻就自封河底老船长，其实只管得了方圆两米泥坑。',
+    frost_scallop: '每次开合壳瓣都会噗地喷出一团白雾，它自认像腾云驾雾的仙贝，邻居却嫌它把水底整得像桑拿房。',
+    greenland_halibut: '贴着北冰洋深海床睡懒觉一睡半个月，咬钩后那股死沉劲儿多半是起床气发作不想挪窝。',
+    icicle_swordfish: '冲刺起来能一头戳穿半寸薄冰，结果有回太用力把冰锥吻卡在冰层里，原地晃尾巴晃了十分钟。',
+    jingle_frost_conch: '被拉出水面时叮铃作响极有节日气氛，搞得它每次想偷偷溜走都被自己清脆的铃铛声当场出卖。',
+    baikal_whitefish: '常年在蓝冰湖底保持优雅流线身姿，自认是冰湖颜值天花板，连咬钩都要挑角度最好看的那一面。',
+    snow_fox_fish: '拖着蓬松雪白长尾鳍在冰水里轻盈摆动，总有鱼追着它问护发素牌子，其实它全靠冷水天然顺毛。',
+    frost_lantern_squid: '肚子里揣着一盏暖橘小冰灯走夜路，既能给自己照明，冷的时候还能顺便捂捂触手。',
+    frostfire_eel: '浑身蓝冰却冒着滚烫星火，搞得它自己天天陷入哲学困惑：我到底该算冰系还是火系？',
+    snowy_owl_ray: '滑翔过冰层下方悄无声息，瞪着一双圆溜溜金眼睛俯视鱼群，大家一度以为猫头鹰学会了潜水。',
+
+    // 热带珊瑚礁明星
+    sponge_crab: '它对头顶海绵的蓬松度极度挑剔，上次水流把海绵压扁了一点，它气得在礁石上原地抖了半小时毛。',
+    cleaner_shrimp: '它在珊瑚礁开了家口碑极佳的洗牙诊所，连大白鲨路过都要老老实实张嘴排号，绝不敢动歪心思。',
+    ribbon_eel: '它一生要换三次肤色穿搭，从纯黑到宝蓝再到金黄，被珊瑚礁鱼群一致封为海底时尚换装冠军。',
+    spanish_dancer: '每次在夜海里旋身起舞都要先清场三米，因为上次裙摆甩得太欢，不小心把路过的海马扇进了珊瑚洞。',
+    flamboyant_cuttlefish: '明明会游泳却偏要在海底用两条小腕足迈着大步散步，按它的说法：“走着走着才显得身价不凡。”',
+    mimic_octopus: '它一天能无缝切换八种海洋生物角色，唯一翻车的一次是太入戏模仿石头鱼，结果忘了自己其实不会扎人。',
+
+    // 远洋野生与史前巨兽
+    marine_iguana: '每次从海里爬上礁石都要帅气地朝天空打个喷嚏甩盐粒，其实是为了顺便把偷看它晒太阳的海鸥吓跑。',
+    blue_footed_booby: '它对自己的蓝脚丫自信到离谱，每次被钓上来都不忘先左右高抬腿走两步，硬要你夸一句“色号真纯”。',
+    hawksbill_turtle: '因为背壳花纹像极了精雕细琢的复古琥珀工艺品，每次游过沉船区都要提防海盗寄居蟹过来估价。',
+    albatross: '号称连续飞行半年不落地，结果一闻到小渔夫桶里刚钓上来的沙丁鱼味，三秒钟就果断降落蹭饭。',
+    colossal_squid: '明明体型比大王乌贼还沉一圈，却常被大家念错成“酸梅汤鱿”，气得它在冰海深处直吐墨汁抗议。',
+    mosasaurus: '它至今想不明白为什么自己称霸过整个白垩纪海洋，如今却每天老老实实在小池塘里跟鲫鱼抢一颗鱼饵。',
+
+    // 火山热泉与深渊奇观
+    sea_lily: '每天都要向路过的鱼科普十遍“我不是植物是动物！”，要是有人敢凑近闻花香，它立马把羽腕全合上。',
+    giant_tube_worm: '三根管子并排住着一家子，连嘴和胃都没有却活得白白胖胖，气得天天节食的灯笼鱼直呼不公平。',
+    scaly_foot_snail: '因为披着货真价实的天然铁甲，每次靠近指南针鱼都会把对方的指针吸偏九十度，堪称深海行走磁铁。',
+    piglet_squid: '明明整天头朝下倒立漂在漆黑深海里，脸上的微笑却比池塘里谁都灿烂，被大伙尊为深渊情绪价值之王。',
+    black_seadevil: '嘴里排着两圈透亮大牙看起来凶神恶煞，其实每天最发愁的事是塞牙了够不着，只能厚着脸皮找清洁虾帮忙。',
+    siphonophore: '因为身子太长、头尾隔着几十米远，经常前面已经咬钩上岸了，尾巴还在深海里慢悠悠地问“咱今天去哪儿”。',
+
+    // 海底甜品铺
+    matcha_daifuku_puffer: '被钓起来气鼓鼓胀成大福团子时，散发出浓郁的宇治抹茶香，每次放生前都得盯紧别让小黄鸭偷啃一口。',
+    pudding_jelly: '它最骄傲的绝活是原地跳果冻摇摆舞，唯一烦恼是游太快时头顶的焦糖淋酱总有种要滑下来的危机感。',
+    strawberry_sundae_snail: '它为了保住头顶那颗标志性大草莓不被偷吃，每天出门前都要反复确认草莓有没有粘牢在奶油尖上。',
+    dorayaki_ray: '某天一只蓝胖猫路过池塘边差点对着它流口水，吓得它赶紧埋进沙子里只露出一截小尾巴假装烤糊了。',
+    macaron_clam: '因为颜值实在太像法式高档甜点，每次开贝壳晒珍珠都要提防嘴馋的海龟冲过来问能不能打包半打。',
+    souffle_whale: '它一游进池塘整片水面都弥漫着刚出炉的香草蛋糕味，唯一规矩是钓起后三分钟内不拍完照就会委屈塌腰。',
+
+    // 东方山海神兽
+    coin_turtle: '听说摸一下它背上的方孔铜钱就能涨财运，结果每天排队摸壳的鱼太多，愣是把它背甲盘出了包浆。',
+    porcelain_koi: '它总担心自己哪天不小心撞到池底石头会碎成瓷片，所以游泳全程开启防撞雷达，拐弯比谁都丝滑。',
+    chiru_fish: '古书记载它叫起来像鸳鸯和鸣，可每次被鱼竿拉出水面，它只会气呼呼地发出“咕噜咕噜”的吐槽声。',
+    wenyao_fish: '它坚称自己现身代表今年风调雨顺、代码零报错，但要是你忘记保存文件断电了，它表示这不在保修范围。',
+    xuangu_turtle: '听说随身带着它走路不累脚，小渔夫刚想请它帮个忙，它晃了晃蛇尾淡淡回绝：“先帮我把鱼线解开再谈。”',
+    beiming_kun: '书上说它不知其几千里也，其实每天在池塘里都在偷偷练缩骨功，只为了能准时蹭上小渔夫甩下的这一竿。',
   };
 
   const HABITAT_LORE_POOL = {
@@ -4015,6 +4753,51 @@ export function createFishCatalog() {
     return pool[h % pool.length];
   }
 
+  function rollFishAttributes(fish, { mode = 'auto', qualityBonus = 0, rodId = DEFAULT_ROD_ID, dex = null } = {}) {
+    const isManual = mode === 'manual';
+    const rod = getRod(rodId);
+    const st = rod.stats || {};
+    const mastery = getFishMastery(fish, dex?.[fish.id]?.count || 0);
+    const mb = mastery.bonuses;
+    let u = (Math.random() + Math.random()) / 2;
+    u = Math.min(1, u + 0.10 + (isManual ? qualityBonus * 0.12 : 0));
+    if (st.sizeBoost) {
+      u = Math.min(1, u + st.sizeBoost);
+    }
+    if (mb.sizeBoost) {
+      u = Math.min(1, u + mb.sizeBoost);
+    }
+    const bigTrigger = 0.12 * (st.crownTriggerMult || 1) * (mb.crownTriggerMult || 1);
+    if (Math.random() < bigTrigger) {
+      u = 0.86 + Math.random() * 0.14;
+    }
+    const cm = Math.max(
+      fish.minCm,
+      Math.round((fish.minCm + (fish.maxCm - fish.minCm) * u) * 10) / 10
+    );
+    const ratio = (cm - fish.minCm) / Math.max(1, fish.maxCm - fish.minCm);
+    const crown = ratio >= 0.94 ? 'gold' : ratio >= 0.83 ? 'silver' : '';
+
+    const shinyRate = (0.045 + (isManual ? qualityBonus * 0.035 : 0)) * (st.shinyMult || 1) * (mb.shinyMult || 1);
+    const shiny = Math.random() < shinyRate;
+
+    return {
+      fish,
+      cm,
+      crown,
+      shiny,
+      timeOfDay: 'any',
+      weather: 'any',
+    };
+  }
+
+  function rollDoubleCatch(fish, { mode = 'auto', qualityBonus = 0, rodId = DEFAULT_ROD_ID, dex = null } = {}) {
+    if (!fish) return null;
+    const chance = getRod(rodId).stats?.doubleCatchChance || 0;
+    if (chance <= 0 || Math.random() >= chance) return null;
+    return rollFishAttributes(fish, { mode, qualityBonus, rodId, dex });
+  }
+
   function rollFish({ mode = 'auto', qualityBonus = 0, rodId = DEFAULT_ROD_ID, dex = null } = {}) {
     const isManual = mode === 'manual';
     const rod = getRod(rodId);
@@ -4051,38 +4834,17 @@ export function createFishCatalog() {
     const fish = pool[Math.floor(Math.random() * pool.length)] || FISH_LIST[0];
 
     // Step 3: Roll size (cm), crown, and shiny (auto & manual share the same base rates + rod perks + silent star mastery!)
-    const mastery = getFishMastery(fish, dex?.[fish.id]?.count || 0);
-    const mb = mastery.bonuses;
-    let u = (Math.random() + Math.random()) / 2;
-    u = Math.min(1, u + 0.10 + (isManual ? qualityBonus * 0.12 : 0));
-    if (st.sizeBoost) {
-      u = Math.min(1, u + st.sizeBoost);
-    }
-    if (mb.sizeBoost) {
-      u = Math.min(1, u + mb.sizeBoost);
-    }
-    const bigTrigger = 0.12 * (st.crownTriggerMult || 1) * (mb.crownTriggerMult || 1);
-    if (Math.random() < bigTrigger) {
-      u = 0.86 + Math.random() * 0.14;
-    }
-    const cm = Math.max(
-      fish.minCm,
-      Math.round((fish.minCm + (fish.maxCm - fish.minCm) * u) * 10) / 10
-    );
-    const ratio = (cm - fish.minCm) / Math.max(1, fish.maxCm - fish.minCm);
-    const crown = ratio >= 0.94 ? 'gold' : ratio >= 0.83 ? 'silver' : '';
+    return rollFishAttributes(fish, { mode, qualityBonus, rodId, dex });
+  }
 
-    const shinyRate = (0.045 + (isManual ? qualityBonus * 0.035 : 0)) * (st.shinyMult || 1) * (mb.shinyMult || 1);
-    const shiny = Math.random() < shinyRate;
-
-    return {
-      fish,
-      cm,
-      crown,
-      shiny,
-      timeOfDay: 'any',
-      weather: 'any',
-    };
+  function mixColorWithWater(hex, mix, waterRgb) {
+    if (!hex || hex[0] !== '#' || hex.length !== 7) return hex;
+    const n = parseInt(hex.slice(1), 16);
+    const r = (n >> 16) & 255;
+    const g = (n >> 8) & 255;
+    const b = n & 255;
+    const inv = 1 - mix;
+    return `rgb(${Math.round(r * inv + waterRgb[0] * mix)},${Math.round(g * inv + waterRgb[1] * mix)},${Math.round(b * inv + waterRgb[2] * mix)})`;
   }
 
   function renderFishToCanvas(ctx, fish, {
@@ -4092,35 +4854,53 @@ export function createFishCatalog() {
     shiny = false,
     silhouette = false,
     flipX = false,
+    waterMix = 0,
+    waterColor = [44, 122, 134],
+    rowWave = 0,
+    wavePhase = 0,
   } = {}) {
     const grid = SHAPES[fish.shape] || SHAPES.carp;
     const pal = shiny ? fish.shinyColors : fish.colors;
     const rows = grid.length;
     const cols = grid[0].length;
+    const tintedPal = (!silhouette && waterMix > 0)
+      ? Object.fromEntries(Object.entries(pal).map(([k, v]) => [k, mixColorWithWater(v, waterMix, waterColor)]))
+      : pal;
     ctx.save();
     ctx.translate(Math.round(x), Math.round(y));
     if (flipX) {
-      ctx.translate(cols * scale, 0);
+      ctx.translate(Math.round(cols * scale), 0);
       ctx.scale(-1, 1);
     }
+    const useIntSnap = !Number.isInteger(scale) || rowWave !== 0;
     for (let r = 0; r < rows; r++) {
       const line = grid[r];
+      const waveDx = rowWave ? Math.round(Math.sin(wavePhase + r * 0.85) * rowWave) : 0;
+      const ry = useIntSnap ? Math.round(r * scale) : r * scale;
+      const rh = useIntSnap ? Math.max(1, Math.round((r + 1) * scale) - ry) : scale;
       for (let c = 0; c < cols; c++) {
         const ch = line[c];
         if (ch === '.') continue;
         if (silhouette) {
           ctx.fillStyle = 'rgba(148, 163, 184, 0.28)';
         } else {
-          ctx.fillStyle = pal[ch] || pal.b;
+          ctx.fillStyle = tintedPal[ch] || tintedPal.b;
         }
-        ctx.fillRect(c * scale, r * scale, scale, scale);
+        if (useIntSnap) {
+          const rx = Math.round(c * scale);
+          const rw = Math.max(1, Math.round((c + 1) * scale) - rx);
+          ctx.fillRect(rx + waveDx, ry, rw, rh);
+        } else {
+          ctx.fillRect(c * scale, ry, scale, rh);
+        }
       }
     }
-    // Subtle shiny sparkle pixel corners
+    // Subtle shiny sparkle pixel corners (softened gently when submerged underwater)
     if (shiny && !silhouette) {
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(scale, 0, scale, scale);
-      ctx.fillRect((cols - 2) * scale, (rows - 2) * scale, scale, scale);
+      ctx.fillStyle = waterMix > 0 ? 'rgba(224, 252, 252, 0.85)' : '#ffffff';
+      const s = Math.max(1, Math.round(scale));
+      ctx.fillRect(Math.round(scale), 0, s, s);
+      ctx.fillRect(Math.round((cols - 2) * scale), Math.round((rows - 2) * scale), s, s);
     }
     ctx.restore();
   }
@@ -4392,6 +5172,9 @@ export function createFishCatalog() {
     // 东海灯市 and 摸鱼办公室 are fantasy species, including those outside 幻海.
     'lantern_seabream', 'tanghulu_shrimp', 'paper_parasol_jelly', 'firework_urchin', 'lion_dance_grouper', 'lantern_town_whale',
     'paperclip_eel', 'backspace_crab', 'necktie_squid', 'offline_ray', 'octo_typist', 'clock_out_shark',
+    // 海底甜品铺 & 东方山海神兽 (12 fantasy species)
+    'matcha_daifuku_puffer', 'pudding_jelly', 'strawberry_sundae_snail', 'dorayaki_ray', 'macaron_clam', 'souffle_whale',
+    'coin_turtle', 'porcelain_koi', 'chiru_fish', 'wenyao_fish', 'xuangu_turtle', 'beiming_kun',
     // Existing fantasy sanctuary species also count toward shiny fantasy achievement
     'luna_jelly', 'aurora_koi', 'star_whale', 'penglai_turtle', 'clockwork_fish', 'kraken_ling', 'leviathan_serpent', 'siren_pearl_dragon',
   ];
@@ -4690,6 +5473,8 @@ export function createFishCatalog() {
     renderMasteryGem,
     getEnvironment,
     rollFish,
+    rollFishAttributes,
+    rollDoubleCatch,
     renderFishToCanvas,
   };
 }

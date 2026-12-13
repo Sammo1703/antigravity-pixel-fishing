@@ -1017,7 +1017,7 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
     DEFAULT_ROD_ID, ROD_LIST, ROD_BY_ID, getRod, rollRodDrop, renderRodToCanvas,
     BADGE_SHAPES, BADGE_LIST, BADGE_BY_ID, checkBadgeProgress, renderBadgeToCanvas,
     getFishMastery, getFishLore, renderMasteryGem,
-    rollFish, renderFishToCanvas,
+    rollFish, rollDoubleCatch, renderFishToCanvas,
   } = catalog;
 
   // ---------- Load Official Tiny Swords Sprites from Embedded Data URIs ----------
@@ -1390,6 +1390,14 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
       { ox: 22, oy: -12, vx: -8, dir: -1, size: 10 },
       { ox: -6, oy: 36, vx: 7, dir: 1, size: 14 },
     ],
+    compBubbles: [
+      { x: 0, y: 0, life: 0.2, max: 1.7, slot: 0, active: false },
+      { x: 0, y: 0, life: 1.0, max: 1.9, slot: 0, active: false },
+      { x: 0, y: 0, life: 0.5, max: 1.8, slot: 1, active: false },
+      { x: 0, y: 0, life: 1.3, max: 2.0, slot: 1, active: false },
+      { x: 0, y: 0, life: 0.8, max: 1.7, slot: 2, active: false },
+      { x: 0, y: 0, life: 1.5, max: 2.1, slot: 2, active: false },
+    ],
   };
 
   function spawnSplash(x, y) {
@@ -1414,6 +1422,8 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
     renderFishToCanvas(toastCtx, fish, { x: 0, y: 0, scale: 2, shiny: Boolean(entry.shiny) });
     const r = RARITIES[fish.rarity];
     const badges = [`<span class="pf-tag pf-tag-${fish.rarity}">${r.label}</span>`];
+    const pair = Array.isArray(entry.doublePair) && entry.doublePair.length === 2 ? entry.doublePair : null;
+    if (pair) badges.push('<span class="pf-tag pf-tag-easter">双鱼 ×2</span>');
     if (entry.isNew) badges.push('<span class="pf-tag pf-tag-new">NEW</span>');
     if (entry.shiny) badges.push('<span class="pf-tag pf-tag-shiny">闪光</span>');
     if (entry.crown === 'gold') badges.push('<span class="pf-tag pf-tag-crown">金冠</span>');
@@ -1423,10 +1433,11 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
     const badgeIds = Array.isArray(entry.unlockedBadgeIds) ? entry.unlockedBadgeIds : [];
     const firstBadge = badgeIds.length && BADGE_BY_ID[badgeIds[0]];
     if (firstBadge) badges.push(`<span class="pf-tag pf-tag-easter">徽章·${firstBadge.name}</span>`);
-    textEl.innerHTML = `${fish.name} ${badges.join(' ')} <span class="pf-toast-cm">${entry.cm}cm</span>`;
+    const cmText = pair ? `${pair[0].cm}cm + ${pair[1].cm}cm` : `${entry.cm}cm`;
+    textEl.innerHTML = `${fish.name} ${badges.join(' ')} <span class="pf-toast-cm">${cmText}</span>`;
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('show'), (droppedRod || firstBadge) ? 4000 : 2600);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), (droppedRod || firstBadge || pair) ? 4000 : 2600);
   }
 
   function triggerFishLeap(entry) {
@@ -1447,7 +1458,8 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
     spawnSplash(g.bobberX, g.bobberY);
     spawnRipple(g.bobberX, g.bobberY, 32);
     const hasBadge = Array.isArray(entry.unlockedBadgeIds) && entry.unlockedBadgeIds.length > 0;
-    const isBig = hasBadge || Boolean(entry.droppedRodId) || fish.rarity === 'epic' || fish.rarity === 'legendary' || entry.shiny;
+    const isDouble = Array.isArray(entry.doublePair) && entry.doublePair.length === 2;
+    const isBig = isDouble || hasBadge || Boolean(entry.droppedRodId) || fish.rarity === 'epic' || fish.rarity === 'legendary' || entry.shiny;
     playSfx(isBig ? 'rare' : 'catch');
     showBriefToast(entry);
   }
@@ -1546,37 +1558,57 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
 
     if (manual.progress >= 100) {
       const qualityBonus = manual.totalHits > 0 ? manual.perfectHits / manual.totalHits : 0;
-      let { fish, cm, crown, shiny } = manual.hookedRoll;
-      if (qualityBonus >= 0.5) {
-        if (!shiny && Math.random() < 0.055 * qualityBonus) shiny = true;
-        if (crown !== 'gold') {
-          cm = Math.min(fish.maxCm, Math.round((cm + (fish.maxCm - fish.minCm) * 0.08 * qualityBonus) * 10) / 10);
-          const ratio = (cm - fish.minCm) / Math.max(1, fish.maxCm - fish.minCm);
-          crown = ratio >= 0.94 ? 'gold' : ratio >= 0.83 ? 'silver' : crown;
+      const rod = getEquippedRod();
+      const applyManualQuality = (rollObj) => {
+        let { cm: rCm, crown: rCrown, shiny: rShiny } = rollObj;
+        if (qualityBonus >= 0.5) {
+          if (!rShiny && Math.random() < 0.055 * qualityBonus) rShiny = true;
+          if (rCrown !== 'gold') {
+            rCm = Math.min(fish.maxCm, Math.round((rCm + (fish.maxCm - fish.minCm) * 0.08 * qualityBonus) * 10) / 10);
+            const ratio = (rCm - fish.minCm) / Math.max(1, fish.maxCm - fish.minCm);
+            rCrown = ratio >= 0.94 ? 'gold' : ratio >= 0.83 ? 'silver' : rCrown;
+          }
         }
-      }
+        return { cm: rCm, crown: rCrown, shiny: rShiny };
+      };
+      const fish = manual.hookedRoll.fish;
+      const first = applyManualQuality(manual.hookedRoll);
+      const rawBonus = rollDoubleCatch(fish, { mode: 'manual', qualityBonus: 0, rodId: rod.id, dex: snapshot?.dex });
+      const bonus = rawBonus ? applyManualQuality(rawBonus) : null;
+      const crownRank = { '': 0, silver: 1, gold: 2 };
+      const bestCrown = bonus && crownRank[bonus.crown || ''] > crownRank[first.crown || ''] ? bonus.crown : first.crown;
+      const anyShiny = Boolean(first.shiny || bonus?.shiny);
+      const maxHitCm = bonus ? Math.max(first.cm, bonus.cm) : first.cm;
+      const minHitCm = bonus ? Math.min(first.cm, bonus.cm) : first.cm;
+      const addCount = bonus ? 2 : 1;
+      const addShiny = (first.shiny ? 1 : 0) + (bonus?.shiny ? 1 : 0);
+
       const isNew = !(snapshot?.dex && snapshot.dex[fish.id]);
       const droppedRod = rollRodDrop({ ownedRods: getOwnedRods(), mode: 'manual', qualityBonus });
       const droppedRodId = droppedRod ? droppedRod.id : null;
       const unlockedBadgeIds = [];
       if (snapshot) {
         const prevRec = snapshot.dex?.[fish.id];
+        const mergedCrown = prevRec && crownRank[prevRec.crown || ''] > crownRank[bestCrown || ''] ? prevRec.crown : bestCrown;
         const nextDex = {
           ...(snapshot.dex || {}),
           [fish.id]: prevRec
             ? {
                 ...prevRec,
-                count: prevRec.count + 1,
-                maxCm: Math.max(prevRec.maxCm, cm),
-                shinyCount: prevRec.shinyCount + (shiny ? 1 : 0),
+                count: prevRec.count + addCount,
+                maxCm: Math.max(prevRec.maxCm, maxHitCm),
+                minCm: Math.min(prevRec.minCm ?? minHitCm, minHitCm),
+                shinyCount: prevRec.shinyCount + addShiny,
+                crown: mergedCrown,
               }
-            : { count: 1, maxCm: cm, minCm: cm, shinyCount: shiny ? 1 : 0, crown, unseen: true },
+            : { count: addCount, maxCm: maxHitCm, minCm: minHitCm, shinyCount: addShiny, crown: bestCrown, unseen: true },
         };
         const nextBadges = { ...getOwnedBadges() };
         const nextStats = {
           ...(snapshot.stats || {}),
-          totalCaught: (Number(snapshot.stats?.totalCaught) || 0) + 1,
-          manualCaught: (Number(snapshot.stats?.manualCaught) || 0) + 1,
+          totalCaught: (Number(snapshot.stats?.totalCaught) || 0) + addCount,
+          manualCaught: (Number(snapshot.stats?.manualCaught) || 0) + addCount,
+          shinyCaught: (Number(snapshot.stats?.shinyCaught) || 0) + addShiny,
         };
         for (const b of BADGE_LIST) {
           if (!nextBadges[b.id] && checkBadgeProgress(b, nextDex, nextStats).unlocked) {
@@ -1595,17 +1627,26 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
       }
       const localEntry = {
         fishId: fish.id,
-        cm,
-        crown,
-        shiny,
+        cm: first.cm,
+        crown: bestCrown,
+        shiny: anyShiny,
         mode: 'manual',
         rarity: fish.rarity,
         caughtAt: Date.now(),
         isNew,
         droppedRodId,
         unlockedBadgeIds,
+        doublePair: bonus ? [first, bonus] : null,
       };
-      onAction({ type: 'record_manual_catch', fishId: fish.id, cm, crown, shiny, droppedRodId });
+      onAction({
+        type: 'record_manual_catch',
+        fishId: fish.id,
+        cm: first.cm,
+        crown: first.crown,
+        shiny: first.shiny,
+        droppedRodId,
+        bonusFish: bonus ? { cm: bonus.cm, crown: bonus.crown, shiny: bonus.shiny } : null,
+      });
       manual.phase = 'idle';
       manual.hookedRoll = null;
       triggerFishLeap(localEntry);
@@ -1670,16 +1711,9 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
     ctx.ellipse(cx + 2, cy + 12, pw * 0.26, ph * 0.20, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Animated water surface shimmer bars
-    ctx.fillStyle = 'rgba(220, 250, 246, 0.36)';
-    for (let i = 0; i < 6; i++) {
-      const sx = left + 22 + ((i * 41 + Math.floor(t * 6)) % (pw - 44));
-      const sy = top + 28 + (i % 4) * 20;
-      ctx.fillRect(sx, sy, 10 + (i % 3) * 4, 2);
-    }
-
-    // Swimming underwater fish inside the pond (5★ companions swim as real pixel sprites; remaining slots stay subtle silhouettes!)
+    // Swimming underwater fish inside the pond (5★ companions swim as water-tinted submerged sprites; remaining slots stay subtle silhouettes)
     const companions = Array.isArray(snapshot?.companions) ? snapshot.companions : [];
+    const compPositions = [];
     for (let idx = 0; idx < anim.pondFish.length; idx++) {
       const pf = anim.pondFish[idx];
       pf.ox += pf.vx * 0.016;
@@ -1690,24 +1724,31 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
       const comp = companions[idx];
       const compFish = comp && FISH_BY_ID[comp.fishId];
       if (compFish) {
+        const flipX = pf.vx < 0;
+        const cScale = 1.6;
+        const sw = 16 * cScale;
+        const sh = 10 * cScale;
+        compPositions[idx] = { fx, fy, flipX };
         ctx.save();
-        // Soft underwater shadow beneath the swimming companion
-        ctx.fillStyle = 'rgba(14, 52, 62, 0.28)';
-        ctx.beginPath();
-        ctx.ellipse(fx, fy + 8, 12, 4, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = 0.90;
+        // Subtle trailing underwater wake behind the tail
+        const dir = flipX ? 1 : -1;
+        const tailX = fx + dir * (sw * 0.54);
+        const wOff = Math.floor(t * 14 + idx * 3) % 8;
+        ctx.fillStyle = 'rgba(210, 248, 246, 0.24)';
+        ctx.fillRect(Math.round(tailX + dir * (2 + wOff * 0.6)), Math.round(fy - 2), 5, 1);
+        ctx.fillRect(Math.round(tailX + dir * (5 + wOff * 0.9)), Math.round(fy + 2), 4, 1);
+        // Submerged companion tinted into pond teal with gentle row-wave sway (no hover drop shadow)
+        ctx.globalAlpha = 0.82;
         renderFishToCanvas(ctx, compFish, {
-          x: fx - 16,
-          y: fy - 10,
-          scale: 2,
+          x: fx - sw / 2,
+          y: fy - sh / 2,
+          scale: cScale,
           shiny: Boolean(comp.shiny),
-          flipX: pf.vx < 0,
+          flipX,
+          waterMix: 0.38,
+          rowWave: 0.45,
+          wavePhase: t * 4.2 + idx * 1.9,
         });
-        // Subtle water surface glint line passing lightly over the submerged companion
-        ctx.globalAlpha = 0.32;
-        ctx.fillStyle = '#dcfaf6';
-        ctx.fillRect(fx - 8, fy - 2, 14, 1);
         ctx.restore();
       } else {
         ctx.fillStyle = 'rgba(24, 84, 92, 0.36)';
@@ -1722,6 +1763,31 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
           ctx.fillRect(fx + s + 1, fy + 4, 3, 2);
         }
       }
+    }
+
+    // Gentle rising underwater bubbles drifting up from active 5★ companions
+    for (let i = 0; i < anim.compBubbles.length; i++) {
+      const b = anim.compBubbles[i];
+      const pos = compPositions[b.slot];
+      if (!pos) { b.active = false; continue; }
+      b.life += 0.016;
+      if (!b.active || b.life > b.max) {
+        b.active = true;
+        b.life = b.life > b.max ? 0 : b.life;
+        b.x = pos.fx + (pos.flipX ? -6 : 6) + ((i % 3) - 1) * 2.5;
+        b.y = pos.fy - 2;
+      }
+      const p = b.life / b.max;
+      ctx.fillStyle = `rgba(225, 252, 252, ${((1 - p) * 0.56).toFixed(3)})`;
+      ctx.fillRect(Math.round(b.x + Math.sin(p * 6 + i) * 1.5), Math.round(b.y - p * 12), 2, 2);
+    }
+
+    // Animated water surface shimmer bars (drawn OVER submerged companions so water glint passes above them)
+    ctx.fillStyle = 'rgba(220, 250, 246, 0.36)';
+    for (let i = 0; i < 6; i++) {
+      const sx = left + 22 + ((i * 41 + Math.floor(t * 6)) % (pw - 44));
+      const sy = top + 28 + (i % 4) * 20;
+      ctx.fillRect(sx, sy, 10 + (i % 3) * 4, 2);
     }
 
     // Animated Tiny Swords Water Rock inside upper-right of the pond (16 frames, 64x64)
@@ -3121,6 +3187,7 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
       const info = document.createElement('div');
       info.className = 'pf-loot-info';
       const tags = [`<span class="pf-tag pf-tag-${fish.rarity}">${r.label}</span>`];
+      if (entry.bonusDouble) tags.push('<span class="pf-tag pf-tag-easter">双鱼</span>');
       if (entry.isNew) tags.push('<span class="pf-tag pf-tag-new">NEW</span>');
       if (entry.shiny) tags.push('<span class="pf-tag pf-tag-shiny">闪光</span>');
       if (entry.crown === 'gold') tags.push('<span class="pf-tag pf-tag-crown">金冠</span>');
