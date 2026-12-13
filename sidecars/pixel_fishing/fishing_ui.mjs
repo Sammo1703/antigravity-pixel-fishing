@@ -404,13 +404,11 @@ export const FISHING_UI_CSS = `
   image-rendering: pixelated;
   pointer-events: none;
 }
-.pf-dex-card.mastered {
+.pf-dex-card.mastered,
+.pf-dex-card.mastered.shiny-view {
   background: linear-gradient(180deg, #fffdf5 0%, #eff8ff 100%);
   border-color: #0369a1;
   box-shadow: inset 0 0 0 1px #bae6fd, inset 0 -2px 0 #7dd3fc;
-}
-.pf-dex-card.mastered.shiny-view {
-  background: linear-gradient(180deg, #fffbe8 0%, #eef7ff 100%);
 }
 .pf-dex-stars {
   display: inline-flex;
