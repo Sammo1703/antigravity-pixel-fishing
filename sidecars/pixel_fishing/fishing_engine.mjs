@@ -42,7 +42,7 @@ export function createFishingEngine({ stateFile, onChange }) {
     offlineFishingEnabled: false,
     lastActiveAt: Date.now(),
     offlineSummary: null,
-    companions: [],
+    companions: [null, null, null],
     recentCatches: [],
     autoInbox: [],
     stats: {
@@ -163,21 +163,22 @@ export function createFishingEngine({ stateFile, onChange }) {
             settledAt: Number(rawSum.settledAt) || nowInit,
           }
         : null;
-      const companions = [];
+      const companions = [null, null, null];
       const seenComp = new Set();
       if (Array.isArray(raw.companions)) {
-        for (const item of raw.companions) {
+        for (let i = 0; i < Math.min(raw.companions.length, MAX_COMPANIONS); i++) {
+          const item = raw.companions[i];
+          if (!item) continue;
           const fid = typeof item === 'string' ? item : item?.fishId;
           const fish = fid && catalog.FISH_BY_ID[fid];
           const rec = fid && dex[fid];
           if (!fish || !rec || seenComp.has(fid)) continue;
           if (catalog.getFishMastery(fish, rec.count).stars < 5) continue;
           seenComp.add(fid);
-          companions.push({
+          companions[i] = {
             fishId: fid,
             shiny: Boolean((typeof item === 'object' && item?.shiny) && rec.shinyCount > 0),
-          });
-          if (companions.length >= MAX_COMPANIONS) break;
+          };
         }
       }
       const recent = Array.isArray(raw.recentCatches)
@@ -722,24 +723,48 @@ export function createFishingEngine({ stateFile, onChange }) {
         const fish = fishId && catalog.FISH_BY_ID[fishId];
         const rec = fishId && state.dex[fishId];
         if (!fish || !rec) return { ok: false };
-        const idx = state.companions.findIndex(c => c.fishId === fishId);
-        if (idx >= 0) {
-          // If shiny state toggled explicitly while already swimming, allow switching normal <-> shiny; otherwise remove
-          const wantShiny = action.shiny !== undefined ? Boolean(action.shiny && rec.shinyCount > 0) : state.companions[idx].shiny;
-          if (action.updateShinyOnly && state.companions[idx].shiny !== wantShiny) {
-            state.companions[idx].shiny = wantShiny;
+        // Ensure fixed 3-slot array [slot0(top), slot1(mid), slot2(bottom)]
+        while (state.companions.length < MAX_COMPANIONS) state.companions.push(null);
+        if (state.companions.length > MAX_COMPANIONS) state.companions.length = MAX_COMPANIONS;
+
+        const curIdx = state.companions.findIndex(c => c && c.fishId === fishId);
+        const hasExplicitSlot = Number.isInteger(action.slot) && action.slot >= 0 && action.slot < MAX_COMPANIONS;
+
+        if (hasExplicitSlot) {
+          if (catalog.getFishMastery(fish, rec.count).stars < 5) return { ok: false };
+          const slot = action.slot;
+          const useShiny = Boolean(action.shiny && rec.shinyCount > 0);
+          if (curIdx === slot) {
+            if (state.companions[slot].shiny !== useShiny) {
+              state.companions[slot] = { fishId, shiny: useShiny };
+            } else {
+              state.companions[slot] = null;
+            }
           } else {
-            state.companions.splice(idx, 1);
+            if (curIdx >= 0) state.companions[curIdx] = null;
+            state.companions[slot] = { fishId, shiny: useShiny };
           }
           touch();
           return { ok: true };
         }
+
+        if (curIdx >= 0) {
+          const wantShiny = action.shiny !== undefined ? Boolean(action.shiny && rec.shinyCount > 0) : state.companions[curIdx].shiny;
+          if (action.updateShinyOnly) {
+            if (state.companions[curIdx].shiny !== wantShiny) {
+              state.companions[curIdx].shiny = wantShiny;
+              touch();
+            }
+          } else {
+            state.companions[curIdx] = null;
+            touch();
+          }
+          return { ok: true };
+        }
         if (catalog.getFishMastery(fish, rec.count).stars < 5) return { ok: false };
         const useShiny = Boolean(action.shiny && rec.shinyCount > 0);
-        if (state.companions.length >= MAX_COMPANIONS) {
-          state.companions.shift();
-        }
-        state.companions.push({ fishId, shiny: useShiny });
+        const emptyIdx = state.companions.findIndex(c => !c);
+        state.companions[emptyIdx >= 0 ? emptyIdx : 0] = { fishId, shiny: useShiny };
         touch();
         return { ok: true };
       }
@@ -780,7 +805,7 @@ export function createFishingEngine({ stateFile, onChange }) {
         state.offlineFishingEnabled = false;
         state.offlineSummary = null;
         state.lastActiveAt = Date.now();
-        state.companions = [];
+        state.companions = [null, null, null];
         state.recentCatches = [];
         state.autoInbox = [];
         state.unreadCount = 0;

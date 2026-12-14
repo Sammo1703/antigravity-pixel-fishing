@@ -11,7 +11,7 @@ export function createFishCatalog() {
       bg: 'rgba(148, 163, 184, 0.18)',
       border: 'rgba(203, 213, 225, 0.35)',
       autoWeight: 30,
-      manualWeight: 30,
+      manualWeight: 20,
       hitsNeeded: 3,
       zoneWidth: 0.30,
       cursorSpeed: 0.85,
@@ -24,7 +24,7 @@ export function createFishCatalog() {
       bg: 'rgba(52, 211, 153, 0.16)',
       border: 'rgba(110, 231, 183, 0.42)',
       autoWeight: 29,
-      manualWeight: 29,
+      manualWeight: 20,
       hitsNeeded: 3,
       zoneWidth: 0.25,
       cursorSpeed: 1.02,
@@ -37,7 +37,7 @@ export function createFishCatalog() {
       bg: 'rgba(59, 130, 246, 0.18)',
       border: 'rgba(96, 165, 250, 0.48)',
       autoWeight: 22,
-      manualWeight: 22,
+      manualWeight: 20,
       hitsNeeded: 4,
       zoneWidth: 0.21,
       cursorSpeed: 1.18,
@@ -50,7 +50,7 @@ export function createFishCatalog() {
       bg: 'rgba(168, 85, 247, 0.20)',
       border: 'rgba(192, 132, 252, 0.52)',
       autoWeight: 13,
-      manualWeight: 13,
+      manualWeight: 20,
       hitsNeeded: 4,
       zoneWidth: 0.17,
       cursorSpeed: 1.34,
@@ -63,7 +63,7 @@ export function createFishCatalog() {
       bg: 'rgba(245, 158, 11, 0.22)',
       border: 'rgba(251, 191, 36, 0.62)',
       autoWeight: 6,
-      manualWeight: 6,
+      manualWeight: 20,
       hitsNeeded: 5,
       zoneWidth: 0.145,
       cursorSpeed: 1.48,
@@ -2917,6 +2917,80 @@ export function createFishCatalog() {
       '.....g....g.....',
       '................',
     ],
+    // --- 东方海错与童话奇谈 (6 shapes) ---
+    ink_fan_goldfish: [
+      '.ff.............',
+      'fllf.....ff.....',
+      'flblf..fbbbb....',
+      'flablfbbbbbbeb..',
+      'flbbabbbbbbggb..',
+      'flablfbbllllbb..',
+      'flblf..fbbbb....',
+      'fllf....fll.....',
+      '.ff......ff.....',
+      '................',
+    ],
+    cloud_mallow_seal: [
+      '................',
+      '....lll..ll.....',
+      '..llbbbbbbbll...',
+      '.lbbbbbbbbbebl..',
+      '.lbbbbbbbbbbgb..',
+      '.fbbbbbaaabbb...',
+      '..fbllaaaallf...',
+      '...ffllllff.....',
+      '....ff..ff......',
+      '................',
+    ],
+    parasol_jelly_princess: [
+      '.......g........',
+      '.....ffaff......',
+      '...ffbbabbff....',
+      '.ffblbbabblbff..',
+      'fllbbbbbbbbllf..',
+      '...l.lebel.l....',
+      '..a..f.l.f..a...',
+      '..f.a..l..a.f...',
+      '.a..f..a..f..a..',
+      '....a.....a.....',
+    ],
+    penglai_baby_kun: [
+      '.....ll..ll.....',
+      '....lggllggl....',
+      'f...laabbaal....',
+      'ff.bbbbbbbbbbf..',
+      '.ffbbbbbbbbebb..',
+      '.ffbbllllllggb..',
+      'ff..bbllllbb....',
+      'f....ffbbff.....',
+      '......f..f......',
+      '................',
+    ],
+    azure_phoenix_fish: [
+      'g........gg.....',
+      '.aa.....fffa....',
+      'g.ffa..bbbbbf...',
+      '.a.ffbbbabbbeb..',
+      'g.ffbbbbbbbbggb.',
+      '.a.ffbbllllbbb..',
+      'g.ffa..fbbbbf...',
+      '.aa.....ff.ff...',
+      'g...............',
+      '................',
+    ],
+    moon_rabbit_slug: [
+      '....ff..ff......',
+      '....ll..ll......',
+      '....ll..ll......',
+      '...lllllll..gg..',
+      '..lllelllelgggg.',
+      '..llbllllllgggg.',
+      '.fllllbbllllgg..',
+      '.ffllllllllff...',
+      '..ffffffffff....',
+      '................',
+    ],
+
   };
 
   // Helper to construct each fish species with clean defaults & bespoke shiny colors
@@ -4119,6 +4193,32 @@ export function createFishCatalog() {
       { b: '#312e81', l: '#c7d2fe', f: '#1e1b4b', a: '#38bdf8', e: '#fde047', g: '#fef08a' },
       { b: '#065f46', l: '#fef9c3', f: '#022c22', a: '#f472b6', e: '#ffffff', g: '#fde047' },
       '生于北冥浩瀚星渊的远古巨鲲，背负金色星冠与苍穹云翼，一朝振鳍便化鹏扶摇九万里。'),
+    // --- 东方海错与童话奇谈 (6 species) ---
+    mk('ink_fan_goldfish', '水墨折扇金鱼', 'Ink Fan Goldfish', 'rare', '秘境', 'any', 'any', 12, 34, 'ink_fan_goldfish',
+      { b: '#334155', l: '#f8fafc', f: '#0f172a', a: '#dc2626', e: '#f59e0b', g: '#e2e8f0' },
+      { b: '#065f46', l: '#fef08a', f: '#022c22', a: '#f59e0b', e: '#ffffff', g: '#fde047' },
+      '尾鳍如宣纸水墨折扇缓缓舒展的灵韵金鱼，转弯时会在池中晕开一抹淡雅朱砂红。'),
+    mk('cloud_mallow_seal', '云朵棉花糖海豹', 'Cloud Mallow Seal', 'rare', '星海', 'any', 'any', 45, 118, 'cloud_mallow_seal',
+      { b: '#e0f2fe', l: '#ffffff', f: '#93c5fd', a: '#f472b6', e: '#1e293b', g: '#fde047' },
+      { b: '#fbcfe8', l: '#fff1f2', f: '#f472b6', a: '#fbbf24', e: '#4c1d95', g: '#ffffff' },
+      '圆滚滚如漂浮云团的棉花糖小海豹，晒太阳时软绵绵的肚皮会泛出淡淡虹彩微光。'),
+    mk('parasol_jelly_princess', '纸伞水母姬', 'Parasol Jelly Princess', 'epic', '秘境', 'any', 'any', 22, 62, 'parasol_jelly_princess',
+      { b: '#f43f5e', l: '#fff1f2', f: '#9f1239', a: '#fbbf24', e: '#1e1b4b', g: '#fde047' },
+      { b: '#312e81', l: '#fbcfe8', f: '#1e1b4b', a: '#facc15', e: '#fde047', g: '#ffffff' },
+      '伞盖绘满绯红花纹的优雅水母仙姬，游动时伞檐下垂落的丝绸流苏随波轻舞。'),
+    mk('penglai_baby_kun', '蓬莱幼鲲', 'Penglai Baby Kun', 'epic', '星海', 'any', 'any', 120, 360, 'penglai_baby_kun',
+      { b: '#0284c7', l: '#f0f9ff', f: '#0c4a6e', a: '#38bdf8', e: '#fde047', g: '#fef08a' },
+      { b: '#1e293b', l: '#fef3c7', f: '#0f172a', a: '#f59e0b', e: '#ffffff', g: '#fde047' },
+      '介于灵鱼与大鹏之间的幼年蓬莱小鲲，背鳍刚冒出一对蓬松云翼，总想迎风试飞。'),
+    mk('azure_phoenix_fish', '青鸾海凤鱼', 'Azure Sea Phoenix', 'legendary', '星海', 'any', 'any', 95, 240, 'azure_phoenix_fish',
+      { b: '#0d9488', l: '#ccfbf1', f: '#0284c7', a: '#f472b6', e: '#fde047', g: '#facc15' },
+      { b: '#ea580c', l: '#fef9c3', f: '#b91c1c', a: '#facc15', e: '#ffffff', g: '#fef08a' },
+      '头戴鎏金凤冠、拖曳五彩长翎的沧海青鸾神鱼，每每掠过水面便漾开满池霞光涟漪。'),
+    mk('moon_rabbit_slug', '龙宫玉兔海兔', 'Moon Palace Bunny Slug', 'legendary', '星海', 'any', 'any', 18, 46, 'moon_rabbit_slug',
+      { b: '#cbd5e1', l: '#ffffff', f: '#475569', a: '#fb7185', e: '#e11d48', g: '#fde047' },
+      { b: '#f59e0b', l: '#fef3c7', f: '#92400e', a: '#f97316', e: '#dc2626', g: '#e0f2fe' },
+      '怀抱发光满月明珠的玉白海兔仙灵，长耳轻颤间仿佛能听见月宫捣药的叮咚回响。'),
+
   ];
 
   const FISH_BY_ID = Object.fromEntries(FISH_LIST.map(f => [f.id, f]));
@@ -4215,7 +4315,7 @@ export function createFishCatalog() {
       rarity: 'legendary',
       dropWeight: 7,
       starter: false,
-      perkText: '挂机 -10% · 稀有+20% · 闪光 ×1.4 · 体型 +15% · 判定区 +10% · 15%双鱼',
+      perkText: '挂机 -10% · 稀有+20% · 闪光 ×1.4 · 体型 +15% · 判定区 +10% · 双鱼(100/80/60/40/20%)',
       desc: '由星海流光锻造的大师钓竿，全能加持，竿尖常伴星尘微光，有几率一竿双鱼。',
       colors: { b: '#8b5cf6', f: '#312e81', r: '#67e8f9', l: '#e0e7ff', a: '#38bdf8', w: '#fde047', g: '#fde047' },
       pond: { rod: '#8b5cf6', line: '#ddd6fe', bobTop: '#38bdf8', bobBot: '#fde047', sparkle: '#fde047' },
@@ -4227,7 +4327,7 @@ export function createFishCatalog() {
         crownTriggerMult: 1.15,
         sizeBoost: 0.03,
         zoneWidthMult: 1.10,
-        doubleCatchChance: 0.15,
+        doubleCatchChance: { common: 1.0, uncommon: 0.8, rare: 0.6, epic: 0.4, legendary: 0.2 },
       },
     },
   ];
@@ -4683,6 +4783,14 @@ export function createFishCatalog() {
     wenyao_fish: '它坚称自己现身代表今年风调雨顺、代码零报错，但要是你忘记保存文件断电了，它表示这不在保修范围。',
     xuangu_turtle: '听说随身带着它走路不累脚，小渔夫刚想请它帮个忙，它晃了晃蛇尾淡淡回绝：“先帮我把鱼线解开再谈。”',
     beiming_kun: '书上说它不知其几千里也，其实每天在池塘里都在偷偷练缩骨功，只为了能准时蹭上小渔夫甩下的这一竿。',
+    // 东方海错与童话奇谈 (6)
+    ink_fan_goldfish: '它每次甩尾都像在池水里题了一幅行书，可惜游得太快，水底小虾连落款都没看清就被墨浪扇翻了。',
+    cloud_mallow_seal: '有次它飘在水面睡午觉，池边小羊误以为天上掉下一大团棉花糖，伸舌头舔了两口才被它拍肚皮吓跑。',
+    parasol_jelly_princess: '每逢池塘下雨它就把伞盖撑到最大替小鱼挡雨，虽然大家本来就在水里，但还是感动得鼓了半天腮。',
+    penglai_baby_kun: '它天天苦练扶摇直上九万里，结果目前最高纪录是离水面跳起三十厘米，刚好够着偷吃浮标上的饵料。',
+    azure_phoenix_fish: '它每次出场都自带三秒霞光特效，害得隔壁极光锦鲤连夜加练甩尾姿势，生怕被抢了池塘颜值榜首。',
+    moon_rabbit_slug: '别看它抱着满月明珠仙气飘飘，其实晚上睡迷糊时经常把珍珠滚到池底，第二天满池塘找珠子找得耳朵打结。',
+
   };
 
   const HABITAT_LORE_POOL = {
@@ -4793,8 +4901,11 @@ export function createFishCatalog() {
 
   function rollDoubleCatch(fish, { mode = 'auto', qualityBonus = 0, rodId = DEFAULT_ROD_ID, dex = null } = {}) {
     if (!fish) return null;
-    const chance = getRod(rodId).stats?.doubleCatchChance || 0;
-    if (chance <= 0 || Math.random() >= chance) return null;
+    const rawChance = getRod(rodId).stats?.doubleCatchChance;
+    const chance = typeof rawChance === 'number'
+      ? rawChance
+      : (rawChance && typeof rawChance === 'object' ? (rawChance[fish.rarity] || 0) : 0);
+    if (chance <= 0 || (chance < 1 && Math.random() >= chance)) return null;
     return rollFishAttributes(fish, { mode, qualityBonus, rodId, dex });
   }
 
@@ -5177,6 +5288,8 @@ export function createFishCatalog() {
     'coin_turtle', 'porcelain_koi', 'chiru_fish', 'wenyao_fish', 'xuangu_turtle', 'beiming_kun',
     // Existing fantasy sanctuary species also count toward shiny fantasy achievement
     'luna_jelly', 'aurora_koi', 'star_whale', 'penglai_turtle', 'clockwork_fish', 'kraken_ling', 'leviathan_serpent', 'siren_pearl_dragon',
+    // 东方海错与童话奇谈 (6)
+    'ink_fan_goldfish', 'cloud_mallow_seal', 'parasol_jelly_princess', 'penglai_baby_kun', 'azure_phoenix_fish', 'moon_rabbit_slug',
   ];
 
   const BADGE_LIST = [

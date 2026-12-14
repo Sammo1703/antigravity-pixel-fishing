@@ -464,9 +464,14 @@ export const FISHING_UI_CSS = `
   color: #6b5338;
   font-variant-numeric: tabular-nums;
 }
+.pf-comp-wrap {
+  position: relative;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+}
 .pf-comp-btn {
   appearance: none;
-  margin-left: auto;
   padding: 0 7px;
   height: 18px;
   border-radius: 4px;
@@ -483,6 +488,70 @@ export const FISHING_UI_CSS = `
   background: #2f7d32;
 }
 .pf-comp-btn.active:hover { background: #256628; }
+.pf-comp-pop {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translate(-50%, 4px);
+  padding-bottom: 6px;
+  z-index: 20;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 100ms ease, transform 100ms ease, visibility 0ms linear 100ms;
+}
+.pf-comp-wrap.open .pf-comp-pop {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+  transition: opacity 110ms ease, transform 110ms ease, visibility 0ms linear 0ms;
+}
+.pf-comp-pop-box {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 6px;
+  background: #efe0be;
+  border: 2px solid #1c2330;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(28, 35, 48, 0.30), inset 0 -2px 0 #d5bc8f;
+}
+.pf-comp-slot {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 2px solid #1c2330;
+  border-radius: 5px;
+  background: #f5e6c8;
+  color: #2b2623;
+  box-shadow: inset 0 -2px 0 #c9ad7f, 0 2px 0 rgba(28, 35, 48, 0.35);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 80ms ease, background-color 100ms ease;
+}
+.pf-comp-slot:hover { background: #fff4dd; }
+.pf-comp-slot:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 -1px 0 #c9ad7f;
+}
+.pf-comp-slot.filled {
+  background: #d8f3c6;
+  color: #1f4d2b;
+  box-shadow: inset 0 -2px 0 #8ec274, 0 2px 0 rgba(28, 35, 48, 0.35);
+}
+.pf-comp-slot.filled:hover { background: #e8fad9; }
+.pf-comp-slot.filled:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 -1px 0 #8ec274;
+}
 .pf-dex-card.shiny-view {
   background: #fff9e3;
   box-shadow: inset 0 -2px 0 #e6c36e;
@@ -1320,6 +1389,7 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
   let selectedRodId = null;
   let selectedBadgeId = null;
   let previewShiny = false;
+  let compPopOpen = false;
   let toastTimer = null;
   let disposed = false;
 
@@ -1384,9 +1454,9 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
     leapingFish: null,
     nextRippleAt: 1.2,
     pondFish: [
-      { ox: -34, oy: 18, vx: 11, dir: 1, size: 12 },
-      { ox: 22, oy: -12, vx: -8, dir: -1, size: 10 },
-      { ox: -6, oy: 36, vx: 7, dir: 1, size: 14 },
+      { ox: 22, oy: -12, vx: -8, dir: -1, size: 10 }, // 1号位（上方）
+      { ox: -34, oy: 18, vx: 11, dir: 1, size: 12 },  // 2号位（中间）
+      { ox: -6, oy: 36, vx: 7, dir: 1, size: 14 },    // 3号位（下方）
     ],
     compBubbles: [
       { x: 0, y: 0, life: 0.2, max: 1.7, slot: 0, active: false },
@@ -2456,6 +2526,7 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
     selectedFishId = null;
     selectedRodId = null;
     previewShiny = false;
+    compPopOpen = false;
     renderDexFilters();
     renderDexGrid();
     $('[data-el="dex-grid"]').scrollTop = 0;
@@ -2571,10 +2642,29 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
         return `<span class="${cls}">★</span>`;
       }).join('');
       const progText = mastery.nextTarget ? `${rec.count}/${mastery.nextTarget}` : '已满星';
-      const companions = Array.isArray(snapshot?.companions) ? snapshot.companions : [];
-      const isCompanion = companions.some(c => c && c.fishId === fish.id);
+      const rawComps = Array.isArray(snapshot?.companions) ? snapshot.companions : [];
+      const compSlots = [rawComps[0] || null, rawComps[1] || null, rawComps[2] || null];
+      const activeSlotIdx = compSlots.findIndex(c => c && c.fishId === fish.id);
+      const isCompanion = activeSlotIdx >= 0;
+      const slotBtnsHtml = [0, 1, 2].map(si => {
+        const occ = compSlots[si];
+        const occFish = occ && FISH_BY_ID[occ.fishId];
+        const isFilled = Boolean(occFish);
+        const isSelf = isFilled && occ.fishId === fish.id;
+        const tip = isSelf
+          ? `${si + 1}号位：${occFish.name}（当前伴游 · 点击取消）`
+          : isFilled
+            ? `${si + 1}号位：${occFish.name}（点击替换）`
+            : `${si + 1}号位：空置（点击放入）`;
+        return `<button type="button" class="pf-comp-slot${isFilled ? ' filled' : ''}" data-comp-slot="${si}" title="${tip}" aria-label="${tip}">${si + 1}</button>`;
+      }).join('');
       const compBtnHtml = mastery.stars >= 5
-        ? `<button type="button" class="pf-comp-btn${isCompanion ? ' active' : ''}" data-el="toggle-companion" title="最多同时放 3 种满星鱼进池塘伴游">${isCompanion ? '伴游中 ✓' : '池塘伴游'}</button>`
+        ? `<span class="pf-comp-wrap${compPopOpen ? ' open' : ''}" data-el="comp-wrap">
+            <div class="pf-comp-pop" data-el="comp-pop" role="group" aria-label="选择伴游位置">
+              <div class="pf-comp-pop-box">${slotBtnsHtml}</div>
+            </div>
+            <button type="button" class="pf-comp-btn${isCompanion ? ' active' : ''}" data-el="toggle-companion" aria-expanded="${compPopOpen ? 'true' : 'false'}" title="点击选择 1 / 2 / 3 号伴游位置">${isCompanion ? `伴游中 #${activeSlotIdx + 1}` : '池塘伴游'}</button>
+          </span>`
         : '';
       const loreHtml = mastery.stars >= 4
         ? `<div class="pf-dex-lore">✦ 秘闻：${getFishLore(fish)}</div>`
@@ -2597,6 +2687,11 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
           ev.stopPropagation();
           previewShiny = !previewShiny;
           if (isCompanion) {
+            if (snapshot) {
+              const nextSlots = [compSlots[0], compSlots[1], compSlots[2]];
+              if (nextSlots[activeSlotIdx]) nextSlots[activeSlotIdx] = { ...nextSlots[activeSlotIdx], shiny: Boolean(hasShiny && previewShiny) };
+              snapshot = { ...snapshot, companions: nextSlots };
+            }
             onAction({ type: 'toggle_companion', fishId: fish.id, shiny: previewShiny, updateShinyOnly: true });
           }
           renderDexDetail();
@@ -2606,21 +2701,33 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
       if (compBtn) {
         compBtn.addEventListener('click', ev => {
           ev.stopPropagation();
-          const wantShiny = Boolean(hasShiny && previewShiny);
-          if (snapshot) {
-            const nextList = Array.isArray(snapshot.companions) ? [...snapshot.companions] : [];
-            const idx = nextList.findIndex(c => c && c.fishId === fish.id);
-            if (idx >= 0) nextList.splice(idx, 1);
-            else {
-              if (nextList.length >= 3) nextList.shift();
-              nextList.push({ fishId: fish.id, shiny: wantShiny });
-            }
-            snapshot = { ...snapshot, companions: nextList };
-          }
-          onAction({ type: 'toggle_companion', fishId: fish.id, shiny: wantShiny });
+          compPopOpen = !compPopOpen;
           renderDexDetail();
         });
       }
+      bodyEl.querySelectorAll('[data-comp-slot]').forEach(slotBtn => {
+        slotBtn.addEventListener('click', ev => {
+          ev.stopPropagation();
+          const slot = Number(slotBtn.getAttribute('data-comp-slot'));
+          if (!Number.isInteger(slot) || slot < 0 || slot > 2) return;
+          const wantShiny = Boolean(hasShiny && previewShiny);
+          if (snapshot) {
+            const nextSlots = [compSlots[0], compSlots[1], compSlots[2]];
+            const curIdx = nextSlots.findIndex(c => c && c.fishId === fish.id);
+            if (curIdx === slot) {
+              if (nextSlots[slot].shiny !== wantShiny) nextSlots[slot] = { fishId: fish.id, shiny: wantShiny };
+              else nextSlots[slot] = null;
+            } else {
+              if (curIdx >= 0) nextSlots[curIdx] = null;
+              nextSlots[slot] = { fishId: fish.id, shiny: wantShiny };
+            }
+            snapshot = { ...snapshot, companions: nextSlots };
+          }
+          compPopOpen = false;
+          onAction({ type: 'toggle_companion', fishId: fish.id, shiny: wantShiny, slot });
+          renderDexDetail();
+        });
+      });
     }
   }
 
@@ -2808,6 +2915,7 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
           selectedFishId = fish.id;
           previewShiny = showCardShiny;
         }
+        compPopOpen = false;
         renderDexGrid();
         renderDexDetail();
       });
@@ -3312,7 +3420,17 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
     ev.stopPropagation();
     selectedFishId = null;
     selectedRodId = null;
+    compPopOpen = false;
     renderDexGrid();
+    renderDexDetail();
+  });
+
+  // Clicking inside the detail drawer outside the companion selector closes the 1/2/3 popover
+  $('[data-el="dex-detail"]').addEventListener('click', ev => {
+    if (!compPopOpen) return;
+    if (ev.target.closest('.pf-comp-wrap')) return;
+    ev.stopPropagation();
+    compPopOpen = false;
     renderDexDetail();
   });
 
@@ -3322,6 +3440,7 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
     if (ev.target.closest('.pf-dex-detail, .pf-dex-card, .pf-chip, .pf-ts-btn')) return;
     selectedFishId = null;
     selectedRodId = null;
+    compPopOpen = false;
     renderDexGrid();
     renderDexDetail();
   });
@@ -3346,6 +3465,11 @@ export function createPixelFishingApp(rootEl, { catalog, sprites = {}, onAction,
     }
     if (dexOpen && ev.code === 'Escape' && (selectedFishId || selectedRodId)) {
       ev.preventDefault();
+      if (compPopOpen) {
+        compPopOpen = false;
+        renderDexDetail();
+        return;
+      }
       selectedFishId = null;
       selectedRodId = null;
       renderDexGrid();
